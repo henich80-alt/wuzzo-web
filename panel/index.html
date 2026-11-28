@@ -417,6 +417,7 @@ async function autoRefresh(force){
       rpc("admin_stats"), rpc("admin_reports", { p_status: null }), rpc("admin_users", { p_search: S.q })
     ]);
     S.stats = stats; S.reports = reports || []; S.users = users || [];
+    await loadReleased();
     try { S.home = await rpc("admin_home"); } catch(e){}
     try { S.feedback = await rpc("admin_feedback") || []; } catch(e){}
     _autoLast = Date.now();
@@ -444,6 +445,7 @@ async function loadAll(){
     rpc("admin_stats"), rpc("admin_reports", { p_status: null }), rpc("admin_users", { p_search: S.q })
   ]);
   S.stats = stats; S.reports = reports || []; S.users = users || [];
+  await loadReleased(); // ✅ freigegebene Version
   try { S.feedback = await rpc("admin_feedback") || []; } catch(e){ S.feedback = []; }
   try { S.home = await rpc("admin_home"); } catch(e){
     // ältere Datenbank ohne plus47.sql: das Nötigste aus admin_stats
@@ -802,11 +804,11 @@ function legacyCards(main, list){
   // Versionen auf einen Blick: wer ist aktuell?
   if (want("versions")) {
   const echte = (S.users || []).filter(u => u.display_name && u.display_name !== "Wuzzo Bot");
-  const neueste = Math.max(0, ...echte.map(u => u.app_build || 0));
+  const neueste = newestBuild(echte);
   const aktuell = echte.filter(u => u.app_build && u.app_build >= neueste).length;
   const vb = $("div","card"); vb.style.margin = "10px 0 4px";
   vb.append($("b",null,"📲 Versionen: " + aktuell + " von " + echte.length + " sind aktuell" + (neueste ? " (Build " + neueste + ")" : "")));
-  vb.append($("p","note","🟢 aktuell · 🟡 aus Google Play, aber älter · 🔴 alte Version (noch nicht umgestiegen oder ganz alt). Wer 🔴 hat, bekommt bei jedem Update die grüne Nachricht vom Wuzzo Bot – am besten zusätzlich kurz anschreiben."));
+  vb.append($("p","note","🟢 aktuell (von Google freigegeben) · 🧪 Test-Version (neuer als freigegeben, nur interne Tester) · 🟡 aus Google Play, aber älter · 🔴 alte Version (noch nicht umgestiegen oder ganz alt). Wer 🔴 hat, bekommt bei jedem Update die grüne Nachricht vom Wuzzo Bot – am besten zusätzlich kurz anschreiben."));
   main.append(vb);
   }
   // 📲 ab 27.11.2026: An alle mit alter Version senden (Wuzzo erkennt selbst, wer veraltet ist)
@@ -1449,19 +1451,57 @@ function ampel(){
   return { lvl, ein, kosten: k, erg: ein - k.sum, plus, goal: Number(m.reserve_goal_eur || 3000), monate };
 }
 
+/* ---------- ✅ Freigegebene Version (ab 28.11.2026) ----------
+   „Neueste“ = was Google freigegeben hat – NICHT die höchste Version irgendeines Testers.
+   Wer eine noch neuere (interne) Version hat, bekommt 🧪. */
+function newestBuild(list){
+  const r = S.released && S.released.build;
+  if (r) return r;
+  return Math.max(0, ...((list || S.users || []).map(u => u.app_build || 0)));
+}
+function verIcon(u, newest){
+  if (!u.app_build) return "🔴";
+  if (u.app_build > newest) return "🧪";
+  return u.app_build >= newest ? "🟢" : "🟡";
+}
+async function loadReleased(){ try { S.released = await rpc("release_info"); } catch(e){ S.released = null; } }
+async function setReleased(users){
+  if (S.mode !== "live"){ alertNote("Geht nur mit echter Verbindung (nicht im Demo-Modus)."); return; }
+  const hoechste = Math.max(0, ...(users || []).map(u => u.app_build || 0));
+  const jetzt = S.released && S.released.build ? S.released.build : "";
+  const eing = prompt("✅ Welche Version hat Google freigegeben?\n\nVersionscode eingeben (die Zahl in Klammern, z. B. 86).\n" +
+    "Jetzt eingetragen: " + (jetzt || "nichts") + " · höchste bei Testern: " + (hoechste || "–"), String(jetzt || hoechste || ""));
+  if (eing === null) return;
+  const b = parseInt(String(eing).trim(), 10);
+  if (!b || b < 1){ alertNote("❌ Bitte nur die Zahl eingeben, z. B. 86."); return; }
+  const v = ((users || []).find(u => u.app_build === b) || {}).app_version || "";
+  try {
+    await rpc("admin_set_released", { p_build: b, p_version: v });
+    await loadReleased(); drawUserRows();
+    const y = scrollY; render(); scrollTo(0, y);
+    alertNote("✅ Eingetragen: Google hat " + (v ? v + " (" + b + ")" : "Versionscode " + b) + " freigegeben.");
+  } catch(e){ alertNote("❌ Hat nicht geklappt: " + (e.message || e)); }
+}
+
 /* ---------- 👥 Nutzer ---------- */
 function renderUsers(main){
   const users = (S.users || []).filter(u => u.display_name !== "Wuzzo Bot");
   const inv = S.mode === "live" ? (S.invites || []) : [];
-  const newest = Math.max(0, ...users.map(u => u.app_build || 0));
+  const newest = newestBuild(users);
   const inviteBtn = $("button","btn","➕ Person einladen"); inviteBtn.onclick = openInvite;
   const playBtn = $("a","btn","▶️ Tester in Google Play"); playBtn.href = "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/tracks/4699127706214811081?tab=testers"; playBtn.target = "_blank"; playBtn.rel = "noopener"; playBtn.style.textDecoration = "none";
   // 📲 ab 28.11.2026: Update für ALLE erzwingen (einzeln geht weiter über die Person → „📲 Update erzwingen“)
   const forceAllBtn = $("button","btn","📲 Update für alle erzwingen");
   forceAllBtn.id = "wz-force-all";
   forceAllBtn.onclick = () => forceAllUpdate(users);
+  // ✅ ab 28.11.2026: freigegebene Version eintragen (danach richten sich Farben und „Update für alle“)
+  const relBtn = $("button","btn", S.released && S.released.build
+    ? "✅ Freigegeben: " + (S.released.version ? S.released.version + " (" + S.released.build + ")" : S.released.build)
+    : "✅ Freigabe eintragen");
+  relBtn.title = "Wenn Google eine neue Version freigegeben hat: hier eintragen";
+  relBtn.onclick = () => setReleased(users);
   pageHead(main, "👥 Nutzer", nf(users.length) + " Nutzer" + (inv.length ? " · " + nf(inv.length) + " eingeladen" : "") + " · auf eine Person tippen = alles ändern",
-    darf("admin") ? (darf("programmierer") ? [forceAllBtn, inviteBtn, playBtn] : [forceAllBtn, inviteBtn]) : []);
+    darf("admin") ? (darf("programmierer") ? [relBtn, forceAllBtn, inviteBtn, playBtn] : [relBtn, forceAllBtn, inviteBtn]) : []);
   const F = [
     ["all","Alle", u => true],
     ["free","🏅 Für immer kostenlos", u => planOf(u).k === "free"],
@@ -1500,8 +1540,14 @@ async function forceAllUpdate(users){
     const rels = d.releases || [];
     // neueste Version = grün: höchste Version, die jemand hat oder die eingetragen ist
     let ziel = 0, zielV = "";
-    (users || []).forEach(u => { if ((u.app_build || 0) > ziel){ ziel = u.app_build; zielV = u.app_version || ""; } });
-    rels.forEach(r => { if (r.build > ziel){ ziel = r.build; zielV = r.version; } });
+    await loadReleased();
+    if (S.released && S.released.build){
+      // ✅ ab 28.11.2026: nur auf die von Google FREIGEGEBENE Version zwingen (nicht auf eine interne Test-Version)
+      ziel = S.released.build; zielV = S.released.version || "";
+    } else {
+      (users || []).forEach(u => { if ((u.app_build || 0) > ziel){ ziel = u.app_build; zielV = u.app_version || ""; } });
+      rels.forEach(r => { if (r.build > ziel){ ziel = r.build; zielV = r.version; } });
+    }
     if (!ziel){ alertNote("Keine Version gefunden."); return; }
     if (d.min_build && d.min_build >= ziel){
       if (confirm("Pflicht-Update für alle ist schon AN (neueste Version " + (zielV || ziel) + ").\n\nWieder AUSschalten?")){
@@ -1513,7 +1559,7 @@ async function forceAllUpdate(users){
     const gelb = (users || []).filter(u => u.app_build && u.app_build < ziel);
     const rot  = (users || []).filter(u => !u.app_build);
     const rel = rels.find(r => r.build === ziel);
-    const nochNicht = !rel || !rel.ready; // nicht als „verteilt“ eingetragen → vielleicht noch bei Google in Prüfung
+    const nochNicht = !(S.released && S.released.build === ziel) && (!rel || !rel.ready); // nicht als freigegeben eingetragen
     const msg = "Update erzwingen auf die neueste Version " + (zielV || ziel) + ":\n\n" +
       "🟡 " + gelb.length + " Person(en) mit alter Version\n" +
       "🔴 " + rot.length + " Person(en) mit unbekannter Version (noch nie geöffnet – bekommen es beim ersten Öffnen)\n\n" +
@@ -1535,7 +1581,7 @@ function drawUserRows(){
   const list = document.getElementById("urows"); if (!list) return; list.replaceChildren();
   const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Paket"), $("span","c3",null), $("span","c4",null), $("span"));
   head.children[2].textContent = "Version"; head.children[3].textContent = "Zuletzt aktiv"; list.append(head);
-  const newest = Math.max(0, ...(S.users || []).map(u => u.app_build || 0));
+  const newest = newestBuild();
   if (S.ufilter === "inv" || S.ufilter === "all"){
     (S.mode === "live" ? (S.invites || []) : []).forEach(i => {
       const r = $("button","urow"); const nm = $("span","nm"); nm.append($("b",null,"⏳ " + (i.display_name || "(ohne Namen)")), $("small",null,i.email || i.gmail || ""));
@@ -1556,7 +1602,7 @@ function drawUserRows(){
     nm.append($("b",null,(SPRACHE[u.language] ? SPRACHE[u.language] + " " : "") + (u.display_name || "(ohne Namen)") + (u.admin_role ? " " + (ROLLEN[u.admin_role] || "").split(" ")[0] : "") + (u.banned ? " 🚫" : "")),
               $("small",null,u.phone || ""));
     const pl = $("span"); pl.append($("span","pill " + p.c, p.k === "free" ? "🏅 " + (FREI[u.free_label] || "kostenlos") : p.k === "vip" ? "👑 VIP" : p.k === "premium" ? "⭐ Premium" : "🙂 Normal"));
-    const v = !u.app_build ? "🔴 unbekannt" : (u.app_build >= newest ? "🟢 " : "🟡 ") + (u.app_version || "Build " + u.app_build);
+    const v = !u.app_build ? "🔴 unbekannt" : verIcon(u, newest) + " " + (u.app_version || "Build " + u.app_build);
     // 🔍 ab 28.11.2026: dazu, WANN die App ihre Version gemeldet hat (Versionen vor 0.51.4 melden nur beim Start)
     const vc = $("span","c3"); vc.append(document.createTextNode(v));
     if (u.app_seen_at){
@@ -2972,11 +3018,12 @@ async function loadInvites(box){
 }
 function versionCell(u){
   const echte = (S.users || []).filter(x => x.display_name && x.display_name !== "Wuzzo Bot");
-  const neueste = Math.max(0, ...echte.map(x => x.app_build || 0));
+  const neueste = newestBuild(echte);
   const td = $("td");
   if (u.display_name === "Wuzzo Bot"){ td.textContent = "–"; return td; }
   let ico = "🔴", txt = "alt / unbekannt";
-  if (u.app_build && u.app_build >= neueste){ ico = "🟢"; txt = u.app_version || ("Build " + u.app_build); }
+  if (u.app_build && u.app_build > neueste){ ico = "🧪"; txt = u.app_version || ("Build " + u.app_build); }
+  else if (u.app_build && u.app_build >= neueste){ ico = "🟢"; txt = u.app_version || ("Build " + u.app_build); }
   else if (u.app_build){ ico = "🟡"; txt = u.app_version || ("Build " + u.app_build); }
   td.textContent = ico + " " + txt;
   if (u.app_seen_at) td.title = "Zuletzt geöffnet: " + fmtDate(u.app_seen_at);
