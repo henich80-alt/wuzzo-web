@@ -1470,7 +1470,7 @@ async function setReleased(users){
   const hoechste = Math.max(0, ...(users || []).map(u => u.app_build || 0));
   const jetzt = S.released && S.released.build ? S.released.build : "";
   const eing = prompt("✅ Welche Version hat Google freigegeben?\n\nVersionscode eingeben (die Zahl in Klammern, z. B. 86).\n" +
-    "Jetzt eingetragen: " + (jetzt || "nichts") + " · höchste bei Testern: " + (hoechste || "–"), String(jetzt || hoechste || ""));
+    "Jetzt eingetragen: " + (jetzt || "nichts") + " · höchste bei Testern: " + (hoechste || "–"), String(hoechste || jetzt || ""));
   if (eing === null) return;
   const b = parseInt(String(eing).trim(), 10);
   if (!b || b < 1){ alertNote("❌ Bitte nur die Zahl eingeben, z. B. 86."); return; }
