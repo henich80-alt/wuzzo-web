@@ -1469,8 +1469,11 @@ async function setReleased(users){
   if (S.mode !== "live"){ alertNote("Geht nur mit echter Verbindung (nicht im Demo-Modus)."); return; }
   const hoechste = Math.max(0, ...(users || []).map(u => u.app_build || 0));
   const jetzt = S.released && S.released.build ? S.released.build : "";
-  const eing = prompt("✅ Welche Version hat Google freigegeben?\n\nVersionscode eingeben (die Zahl in Klammern, z. B. 86).\n" +
-    "Jetzt eingetragen: " + (jetzt || "nichts") + " · höchste bei Testern: " + (hoechste || "–"), String(hoechste || jetzt || ""));
+  // ⚠️ ab 29.11.2026: Vorschlag = was schon eingetragen ist (NICHT die höchste Tester-Version) –
+  // interne Tester haben oft eine Version, die Google noch prüft. Die darf nicht als „freigegeben“ gelten.
+  const eing = prompt("✅ Welche Version hat Google freigegeben?\n\n⚠️ Nur eintragen, wenn in der Play Console bei „Geschlossener Test – Alpha“ " +
+    "neben der Version „Für ausgewählte Tester verfügbar“ steht – NICHT „wird überprüft“.\n\nVersionscode eingeben (die Zahl in Klammern, z. B. 88).\n" +
+    "Jetzt eingetragen: " + (jetzt || "nichts") + " · höchste bei internen Testern: " + (hoechste || "–"), String(jetzt || ""));
   if (eing === null) return;
   const b = parseInt(String(eing).trim(), 10);
   if (!b || b < 1){ alertNote("❌ Bitte nur die Zahl eingeben, z. B. 86."); return; }
@@ -1565,6 +1568,7 @@ async function forceAllUpdate(users){
       "🔴 " + rot.length + " Person(en) mit unbekannter Version (noch nie geöffnet – bekommen es beim ersten Öffnen)\n\n" +
       "Alle müssen beim nächsten Öffnen sofort aktualisieren und bekommen eine Nachricht vom Wuzzo-Bot mit Link zum Play Store.\n" +
       (nochNicht ? "\n⚠️ Nur drücken, wenn Google " + (zielV || ziel) + " schon freigegeben hat! Sonst sehen die Tester das Fenster, können aber noch nicht aktualisieren.\n" : "") +
+      "\nℹ️ Google braucht nach der Freigabe oft einige Stunden, bis das Update bei allen im Play Store auftaucht. Ab Wuzzo 0.52.6 sperrt die App erst, wenn der Play Store das Update wirklich anbietet.\n" +
       "\nJetzt für alle erzwingen?";
     if (!confirm(msg)) return;
     await rpc("admin_set_min_build", { p_build: ziel });
