@@ -1781,6 +1781,163 @@ function dienstKostenCard(A){
   c.append(sum);
   return c;
 }
+/* ---------- 🧭 ab 02.12.2026: Geld auf einen Blick – wann wird was bezahlt + was geht ans Finanzamt ---------- */
+const ZAHLUNGEN_STD = [
+  // id, Name, wofür, Schlüssel in fixKosten (oder fester Betrag), wie oft, Standard-Tag, Monat (bei jährlich), wie bezahlt, Link
+  { id:"claude",   n:"🧠 Claude-Abo", w:"Programmier-Helfer: baut Wuzzo, Panel, Webseite", k:"claude", every:"monat", day:12, how:"Karte, automatisch", link:"https://claude.ai/settings/billing" },
+  { id:"supabase", n:"🟢 Supabase Pro", w:"Datenbank, Speicher, Server", k:"supabase", every:"monat", day:1, how:"Karte, automatisch", link:"https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/billing" },
+  { id:"domain",   n:"🌐 Domain wuzzo.de", w:"Webseite, Panel, E-Mail-Adressen", k:"domain", every:"jahr", day:1, month:1, how:"Domain-Anbieter, jährlich", link:null },
+  { id:"livekit",  n:"📞 LiveKit", w:"Sprach- und Videoanrufe", k:"livekit", every:"monat", day:1, how:"kostenloser Tarif", link:"https://cloud.livekit.io/" },
+  { id:"gcloud",   n:"☁️ Google Cloud / Firebase", w:"Push, Google-Play-Schnittstelle", k:"gcloud", every:"monat", day:1, how:"kostenloser Rahmen", link:"https://console.cloud.google.com/billing" },
+];
+const BEI_BEDARF = [
+  { n:"🤖 Claude KI (API)", w:"Skyline, KI-Übersetzen, Brief-Erklärer", how:"Guthaben aufladen, wenn es knapp wird – das Panel warnt dich", link:"https://console.anthropic.com/settings/billing", key:"ai" },
+  { n:"📱 Brevo SMS", w:"SMS-Codes zum Bestätigen der Nummer", how:"Guthaben aufladen, wenn es knapp wird", link:"https://app.brevo.com/", key:"sms" },
+  { n:"▶️ Google Play", w:"behält 15 % jedes Kaufs", how:"wird automatisch von der Auszahlung abgezogen", link:"https://play.google.com/console/u/1/developers/8787141740191790937/payments-profile", key:null },
+];
+function naechsterTermin(z){
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (z.every === "jahr"){
+    let d = new Date(now.getFullYear(), (z.month || 1) - 1, z.day || 1);
+    if (d < today) d = new Date(now.getFullYear() + 1, (z.month || 1) - 1, z.day || 1);
+    return d;
+  }
+  let d = new Date(now.getFullYear(), now.getMonth(), z.day || 1);
+  if (d < today) d = new Date(now.getFullYear(), now.getMonth() + 1, z.day || 1);
+  return d;
+}
+function renderBlick(main){
+  const plan = S.plan || {};
+  const F = fixKosten();
+  const days = plan.paydays || {};
+  const satz = Number(plan.tax_pct ?? 30);
+  const klein = plan.klein !== false; // Standard: Kleinunternehmer (Nebenerwerb, kleine Umsätze)
+
+  // ---------- 1) Zahlen Monat + Jahr (aus der Buchhaltung) ----------
+  const zahl = $("div"); main.append(zahl);
+  const fz = $("div"); // Finanzamt + Termine – kommt unter „Wann wird was bezahlt“
+  zahl.append($("p","note","Lädt die Zahlen …"));
+  Promise.all([rpc("admin_finance_series", { p_unit:"month", p_count:1 }), rpc("admin_finance_series", { p_unit:"year", p_count:1 })]).then(([mo, ja]) => {
+    zahl.replaceChildren();
+    const sum = r => {
+      r = (r || [])[0] || {};
+      const n = k => Number(r[k] || 0);
+      const brutto = n("google_brutto") + n("apple_brutto");
+      const aus = n("ki") + n("sms") + n("feste_kosten") + n("sonstige_ausgaben");
+      const ein = n("einnahmen_netto") + n("sonstige_einnahmen");
+      const gewinn = ein - aus;
+      return { brutto, mwst:n("mwst"), store:n("store_gebuehr"), netto:n("einnahmen_netto"), sonst:n("sonstige_einnahmen"),
+               fest:n("feste_kosten"), ki:n("ki"), sms:n("sms"), sonstAus:n("sonstige_ausgaben"), aus, ein, gewinn, kaeufe:n("kaeufe"),
+               est: Math.max(0, gewinn) * satz / 100 };
+    };
+    const M = sum(mo), J = sum(ja);
+    const monat = new Date().toLocaleDateString("de-DE", { month:"long", year:"numeric" }), jahr = new Date().getFullYear();
+    const tiles = $("div","tiles6");
+    const tile = (k, v, s, cls) => { const t = $("div","tile" + (cls ? " " + cls : "")); t.append($("div","k",k), $("div","v",v)); if (s) t.append($("div","s",s)); tiles.append(t); };
+    tile("💰 Einnahmen " + monat, eur(M.ein), "Kunden zahlten " + eur(M.brutto) + " · " + nf(M.kaeufe) + " Käufe");
+    tile("💸 Ausgaben " + monat, eur(M.aus), "fest " + eur(M.fest) + " · KI " + eur(M.ki) + " · SMS " + eur(M.sms));
+    tile("📈 Gewinn " + monat, eur(M.gewinn), "", M.gewinn >= 0 ? "good" : "bad");
+    tile("💰 Einnahmen " + jahr, eur(J.ein), "Kunden zahlten " + eur(J.brutto));
+    tile("💸 Ausgaben " + jahr, eur(J.aus));
+    tile("🏛️ Fürs Finanzamt " + jahr + " zurücklegen", eur(J.est), satz + " % vom Gewinn (Einkommensteuer)", J.est > 0 ? "bad" : "");
+    zahl.append(tiles);
+
+    // ---------- 3) Finanzamt-Tabelle ----------
+    const fa = $("div","card wide"); fa.style.marginTop = "12px";
+    fa.append($("b",null,"🏛️ Was geht ans Finanzamt? – " + monat + " und ganzes Jahr " + jahr));
+    const tab = $("div"); tab.style.cssText = "display:grid;grid-template-columns:2.4fr 1fr 1fr;gap:4px 12px;margin-top:8px;font-size:14px";
+    const row = (t, a, b, strong, note) => {
+      const l = $(strong ? "b" : "span", null, t); if (note) l.title = note;
+      const x = $(strong ? "b" : "span", null, a), y = $(strong ? "b" : "span", null, b);
+      x.style.textAlign = y.style.textAlign = "right";
+      [l, x, y].forEach(e => { e.style.padding = "5px 0"; e.style.borderBottom = "1px solid #1d2a5c"; });
+      tab.append(l, x, y);
+    };
+    row("", monat, "Jahr " + jahr, true);
+    row("🛒 Kunden haben bezahlt (brutto)", eur(M.brutto), eur(J.brutto));
+    row("   − darin enthaltene MwSt – führt Google selbst ans Finanzamt ab", "− " + eur(M.mwst), "− " + eur(J.mwst));
+    row("   − Google-Gebühr (15 %)", "− " + eur(M.store), "− " + eur(J.store));
+    row("= 💶 Auszahlung von Google an dich", eur(M.netto), eur(J.netto), true);
+    row("+ sonstige Einnahmen (Buchhaltung)", eur(M.sonst), eur(J.sonst));
+    row("− feste Kosten (Supabase, Claude-Abo, Domain …)", "− " + eur(M.fest), "− " + eur(J.fest));
+    row("− KI-Verbrauch", "− " + eur(M.ki), "− " + eur(J.ki));
+    row("− SMS", "− " + eur(M.sms), "− " + eur(J.sms));
+    row("− sonstige Ausgaben (Buchhaltung)", "− " + eur(M.sonstAus), "− " + eur(J.sonstAus));
+    row("= 📈 Gewinn", eur(M.gewinn), eur(J.gewinn), true);
+    row("🏛️ Einkommensteuer – zurücklegen (" + satz + " %)", eur(M.est), eur(J.est), true,
+      "Der Gewinn kommt zu deinem Gehalt dazu. " + satz + " % ist eine vorsichtige Schätzung für deinen Steuersatz.");
+    const gew = J.gewinn > 24500 ? (J.gewinn - 24500) * 0.035 * 4 : 0;
+    row("🏢 Gewerbesteuer", "0,00 €", eur(gew), false, "Erst ab 24.500 € Gewinn im Jahr (Freibetrag). Grob geschätzt mit Hebesatz 400 %.");
+    row("🧾 Umsatzsteuer aus App-Verkäufen", "0,00 €", "0,00 €", false,
+      "Bei Google-Play-Käufen in der EU führt Google die MwSt selbst ab – du verkaufst an Google (Irland).");
+    if (klein){
+      const ausland = (F.supabase + F.livekit) + (M.ki || 0);
+      row("🧾 Umsatzsteuer auf Auslands-Dienste (§ 13b) – möglich", eur(ausland * 0.19), eur(ausland * 0.19 * 12), false,
+        "Als Kleinunternehmer musst du für Rechnungen aus dem Ausland ohne deutsche MwSt (z. B. Supabase, KI-API) evtl. selbst 19 % ans Finanzamt zahlen. Bitte mit Steuerberater klären.");
+    }
+    fa.append(tab);
+    const set = $("div"); set.style.cssText = "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px";
+    const inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.max = "50"; inp.step = "1"; inp.value = satz; inp.style.cssText = IN_STYLE + ";max-width:80px";
+    inp.onchange = () => act_(() => savePlan({ tax_pct: Math.max(0, Math.min(50, Number(inp.value) || 30)) })).then(() => render());
+    const kl = document.createElement("input"); kl.type = "checkbox"; kl.checked = klein;
+    kl.onchange = () => act_(() => savePlan({ klein: kl.checked })).then(() => render());
+    const kll = $("label"); kll.style.cssText = "display:flex;gap:6px;align-items:center"; kll.append(kl, $("span",null,"Kleinunternehmer (keine Umsatzsteuer-Voranmeldung)"));
+    set.append($("span",null,"Steuersatz für die Rücklage:"), inp, $("span","note","%"), kll);
+    fa.append(set);
+    fa.append($("p","note","ℹ️ Schätzung zum Planen – kein Steuerrat. Die genauen Beträge legt das Finanzamt mit deiner Steuererklärung fest. Lass es dir einmal von einem Steuerberater bestätigen."));
+    fz.append(fa);
+
+    // ---------- 4) Termine beim Finanzamt ----------
+    const tm = $("div","card wide"); tm.style.marginTop = "12px";
+    tm.append($("b",null,"📆 Termine beim Finanzamt"));
+    [["Steuererklärung " + jahr + " mit EÜR (Einnahmen-Überschuss-Rechnung)", "bis 31.07." + (jahr + 1) + " (mit Steuerberater später)", "🧾 Buchhaltung (EÜR) → Drucken"],
+     ["Steuer-Rücklage", "jeden Monat den Betrag oben auf ein eigenes Konto legen", eur(M.est) + " diesen Monat"],
+     klein ? ["Umsatzsteuer-Voranmeldung", "nicht nötig als Kleinunternehmer (Vorjahr unter 25.000 € Umsatz)", "✅"]
+           : ["Umsatzsteuer-Voranmeldung", "jeden Monat bzw. jedes Quartal bis zum 10. (ELSTER)", "⚠️ nicht vergessen"],
+     ["Gewerbe", "noch anmelden, bevor verkauft wird – dann bekommst du die Steuernummer", "👤 Valentin"]]
+      .forEach(([a, b, c]) => { const r = $("div","kv"); const l = $("span"); l.append($("b",null,a), document.createElement("br"), $("span","note",b)); r.append(l, $("b",null,c)); tm.append(r); });
+    fz.append(tm);
+  }).catch(() => { zahl.replaceChildren($("p","note","Die Zahlen konnten nicht geladen werden (plus50b-finanzen.sql nötig).")); });
+
+  // ---------- 2) Wann wird was bezahlt ----------
+  const pc = $("div","card wide"); pc.style.marginTop = "12px";
+  pc.append($("b",null,"📅 Wann wird was bezahlt?"),
+    $("p","note","Nach Datum sortiert – oben kommt als Nächstes. Den Tag kannst du ändern, falls er anders auf der Rechnung steht."));
+  const list = ZAHLUNGEN_STD.map(z => Object.assign({}, z, days[z.id] || {}));
+  list.sort((a, b) => naechsterTermin(a) - naechsterTermin(b));
+  list.forEach(z => {
+    const betrag = Number(F[z.k] || 0);
+    const r = $("div"); r.style.cssText = "display:grid;grid-template-columns:110px minmax(140px,1.2fr) 2fr 110px 1.3fr;gap:8px;padding:7px 0;border-bottom:1px solid #1d2a5c;font-size:13.5px;align-items:center";
+    const d = naechsterTermin(z);
+    const bald = (d - new Date()) / 86400000 < 4;
+    const dt = $("b",null,(bald ? "⏰ " : "") + d.toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" }));
+    const nm = $("b",null,z.n); if (z.link){ const a = $("a",null," ↗"); a.href = z.link; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--volt)"; nm.append(a); }
+    const how = $("span","note",(z.every === "jahr" ? "jährlich · " : "monatlich am " + z.day + ". · ") + z.how);
+    if (darf("programmierer")){
+      const di = document.createElement("input"); di.type = "number"; di.min = "1"; di.max = "28"; di.value = z.day; di.title = "Tag im Monat ändern"; di.style.cssText = IN_STYLE + ";max-width:58px;margin-left:6px;padding:2px 6px";
+      di.onchange = () => { const pd = Object.assign({}, (S.plan || {}).paydays || {}); pd[z.id] = Object.assign({}, pd[z.id] || {}, { day: Math.max(1, Math.min(28, Number(di.value) || 1)) });
+        act_(() => savePlan({ paydays: pd })).then(() => render()); };
+      how.append(di);
+    }
+    r.append(dt, nm, $("span","note",z.w), $("b",null,betrag ? eur(betrag) : "0 €"), how);
+    pc.append(r);
+  });
+  BEI_BEDARF.forEach(z => {
+    const r = $("div"); r.style.cssText = "display:grid;grid-template-columns:110px minmax(140px,1.2fr) 2fr 110px 1.3fr;gap:8px;padding:7px 0;border-bottom:1px solid #1d2a5c;font-size:13.5px;align-items:center";
+    const nm = $("b",null,z.n); if (z.link){ const a = $("a",null," ↗"); a.href = z.link; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--volt)"; nm.append(a); }
+    const A = ampel();
+    const v = z.key === "ai" ? eur(A.kosten.ai) : z.key === "sms" ? eur(A.kosten.sms) : "15 %";
+    r.append($("span","note","bei Bedarf"), nm, $("span","note",z.w), $("b",null,v), $("span","note",z.how));
+    pc.append(r);
+  });
+  const tot = $("div","kv"); tot.style.marginTop = "6px";
+  tot.append($("b",null,"💸 Feste Kosten pro Monat zusammen"), $("b",null,eur(fixSumme(F))));
+  pc.append(tot);
+  pc.append($("p","note","Beträge ändern: 💶 Einnahmen & Kosten → 🚦 Cockpit → „Feste Kosten pro Monat“. Rechnungen als PDF unter 🧾 Buchhaltung (EÜR) hochladen."));
+  main.append(pc);
+  main.append(fz);
+}
+
 function drawer(build){
   const d = document.getElementById("drawer"); d.replaceChildren(); d.hidden = false;
   const p = $("div","dp"); d.append(p);
@@ -1940,6 +2097,7 @@ function renderInbox(main){
 function renderMoney(main){
   pageHead(main, "💶 Geld", "Einnahmen, Kosten, Jahrespass, Rücklage – bis zum letzten Cent");
   const sub = subnav(main, "money", [
+    { id:"blick", t:"🧭 Auf einen Blick", need:"programmierer" },
     { id:"cockpit", t:"🚦 Cockpit" },
     { id:"flow", t:"📊 Einnahmen & Ausgaben", need:"programmierer" },
     { id:"pass", t:"🎟️ Jahrespass", n:(S.money || {}).expiring_30d },
@@ -1949,7 +2107,8 @@ function renderMoney(main){
     { id:"credit", t:"🔋 Guthaben & Verbrauch", need:"programmierer" },
     { id:"books", t:"🧾 Buchhaltung (EÜR)", need:"programmierer" },
   ]);
-  if (sub === "cockpit") renderCockpit(main);
+  if (sub === "blick") renderBlick(main); // 🧭 ab 02.12.2026: wann wird was bezahlt + Finanzamt
+  else if (sub === "cockpit") renderCockpit(main);
   else if (sub === "flow") renderFlow(main);
   else if (sub === "pass") renderPass(main);
   else if (sub === "calc") renderCalc(main);
