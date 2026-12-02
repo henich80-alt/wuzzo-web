@@ -1485,6 +1485,8 @@ async function setReleased(users){
   if (S.mode !== "live"){ alertNote("Geht nur mit echter Verbindung (nicht im Demo-Modus)."); return; }
   const hoechste = Math.max(0, ...(users || []).map(u => u.app_build || 0));
   const jetzt = S.released && S.released.build ? S.released.build : "";
+  // 🛡️ ab 02.12.2026: Freigabe trägt Claude ein – Sicherheitsfrage, damit nichts aus Versehen passiert
+  if (!confirm("ℹ️ Die Freigabe trägt normalerweise Claude für dich ein (nach Prüfung in der Play Console).\n\nTrotzdem selbst eintragen?")) return;
   // ⚠️ ab 29.11.2026: Vorschlag = was schon eingetragen ist (NICHT die höchste Tester-Version) –
   // interne Tester haben oft eine Version, die Google noch prüft. Die darf nicht als „freigegeben“ gelten.
   const eing = prompt("✅ Welche Version hat Google freigegeben?\n\n⚠️ Nur eintragen, wenn in der Play Console bei „Geschlossener Test – Alpha“ " +
@@ -1493,6 +1495,10 @@ async function setReleased(users){
   if (eing === null) return;
   const b = parseInt(String(eing).trim(), 10);
   if (!b || b < 1){ alertNote("❌ Bitte nur die Zahl eingeben, z. B. 86."); return; }
+  // 🛡️ Noch niemand hat diese Version → Google hat sie mit großer Sicherheit noch NICHT freigegeben
+  if (b > hoechste && !confirm("⚠️ Achtung: Noch kein einziger Nutzer hat Version " + b + " (höchste gemeldete: " + (hoechste || "–") + ").\n\n" +
+      "Das heißt fast immer: Google prüft sie noch („wird überprüft“). Dann darf sie NICHT als freigegeben eingetragen werden – " +
+      "sonst gelten alle als „alte Version“.\n\nWirklich " + b + " eintragen?")) return;
   const v = ((users || []).find(u => u.app_build === b) || {}).app_version || "";
   try {
     await rpc("admin_set_released", { p_build: b, p_version: v });
