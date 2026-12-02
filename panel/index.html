@@ -231,20 +231,31 @@ tr:last-child td{border-bottom:none}
   #print .r{text-align:right} #print .small{font-size:9pt;color:#333}
   #print .sum td{font-weight:700}
 }
+  /* 🧹 ab 0.53: Gruppen-Überschriften in der Seitenleiste */
+  .navlbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;padding:12px 12px 4px;font-weight:800}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #1d2a5c;font-size:14px}
+  .kv b{text-align:right}
+  .ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+  .ugrid > div{background:#0c1433;border:1px solid #22306a;border-radius:12px;padding:8px 10px;font-size:12.5px;opacity:.95}
+  .ugrid b{display:block;font-size:16px;margin-top:2px}
 </style>
 
 <div class="app">
   <aside class="side" id="side" hidden>
     <div class="brand">WU<span>ZZ</span>O <small>Panel</small></div>
     <nav id="tabs" class="nav" role="tablist">
-      <button class="tab" data-tab="start"><i>🏠</i><span>Start</span></button>
-      <button class="tab" data-tab="users"><i>👥</i><span>Nutzer</span></button>
-      <button class="tab" data-tab="pay"><i>💳</i><span>Bezahlen</span><b class="badge" id="b-pay"></b></button>
-      <button class="tab" data-tab="launch"><i>🚀</i><span>Start 17.12.</span><b class="badge" id="b-launch"></b></button>
+      <div class="navlbl">Jeden Tag</div>
+      <button class="tab" data-tab="start"><i>🏠</i><span>Übersicht</span></button>
+      <button class="tab" data-tab="users"><i>👥</i><span>Nutzer &amp; Einladungen</span></button>
       <button class="tab" data-tab="inbox"><i>📥</i><span>Meldungen</span><b class="badge" id="b-inbox"></b></button>
-      <button class="tab" data-tab="money"><i>💶</i><span>Geld</span></button>
-      <button class="tab" data-tab="system"><i>⚙️</i><span>System</span><b class="badge" id="b-system"></b></button>
-      <button class="tab" data-tab="links"><i>🔗</i><span>Dienste</span></button>
+      <div class="navlbl">Geld</div>
+      <button class="tab" data-tab="money"><i>💶</i><span>Einnahmen &amp; Kosten</span></button>
+      <button class="tab" data-tab="pay"><i>💳</i><span>Bezahlen &amp; Preise</span><b class="badge" id="b-pay"></b></button>
+      <div class="navlbl">Technik</div>
+      <button class="tab" data-tab="system"><i>⚙️</i><span>System &amp; Updates</span><b class="badge" id="b-system"></b></button>
+      <button class="tab" data-tab="links"><i>🔗</i><span>Dienste &amp; Konten</span></button>
+      <div class="navlbl">Sonstiges</div>
+      <button class="tab" data-tab="launch"><i>🚀</i><span>Start 17.12.</span><b class="badge" id="b-launch"></b></button>
       <button class="tab" data-tab="authority"><i>⚖️</i><span>Behörden</span></button>
     </nav>
     <div id="who" class="note" style="padding:0 8px;margin-top:auto"></div>
@@ -453,6 +464,8 @@ async function loadAll(){
       reports_open:s0.reports_open, daily:s0.daily, feedback_open:(S.feedback || []).filter(f => !f.done).length };
   }
   await loadInvitesQuiet();
+  // 🎁 ab 0.53: Einlade-Aktion (plus53)
+  try { S.invStats = await rpc("admin_invite_stats"); } catch(e){ S.invStats = null; }
   if (darf("programmierer")){
     const fin = await S.client.from("finance_entries").select("*").order("booked_on", { ascending:false });
     if (!fin.error) S.fin = fin.data || [];
@@ -1505,6 +1518,12 @@ function renderUsers(main){
   relBtn.onclick = () => setReleased(users);
   pageHead(main, "👥 Nutzer", nf(users.length) + " Nutzer" + (inv.length ? " · " + nf(inv.length) + " eingeladen" : "") + " · auf eine Person tippen = alles ändern",
     darf("admin") ? (darf("programmierer") ? [relBtn, forceAllBtn, inviteBtn, playBtn] : [relBtn, forceAllBtn, inviteBtn]) : []);
+  // 🎁 ab 0.53: Unterseite „Einladungen“ (wer hat wen mitgebracht, Zähler bis 10 / 25)
+  const usub = subnav(main, "users", [
+    { id:"list", t:"👥 Alle Nutzer" },
+    { id:"invites", t:"🎁 Einladungen", n:((S.invStats || {}).items || []).length },
+  ]);
+  if (usub === "invites"){ renderInviteStats(main); return; }
   const F = [
     ["all","Alle", u => true],
     ["free","🏅 Für immer kostenlos", u => planOf(u).k === "free"],
@@ -1616,10 +1635,141 @@ function drawUserRows(){
       if (alt) sm.title = "Diese alte Wuzzo-Version meldet sich nur beim Neustart. Nach dem Update ist die Anzeige immer aktuell.";
       vc.append(sm);
     }
+    // 🎁 ab 0.53: Einladungs-Zähler direkt in der Zeile
+    const inv = invOf(u.user_id);
+    if (inv && inv.total) pl.append($("span","pill", "🎁 " + inv.counted + "/" + inv.total));
     r.append(nm, pl, vc, $("span","c4",ago(u.last_seen || u.app_seen_at)), $("span","ch","›"));
     r.onclick = () => openUser(u);
     list.append(r);
   });
+}
+/* ---------- 🎁 ab 0.53: Einlade-Aktion + 📊 Nutzer-Details ---------- */
+function invOf(id){ return ((S.invStats || {}).items || []).find(x => x.user_id === id) || null; }
+function euroUsd(usd){ return eur((Number(usd) || 0) * 0.92); }
+function renderInviteStats(main){
+  const st = S.invStats;
+  if (!st){ main.append($("p","note","Noch nicht eingerichtet – plus53-knock-request-einladen.sql in Supabase ausführen.")); return; }
+  const lv = (st.levels || []).map(l => (l.plan === "vip" ? "👑 " : "⭐ ") + l.n + " Leute → " + (l.months || 12) + " Monate " + (l.plan === "vip" ? "VIP-Familie" : "Premium")).join(" · ");
+  const info = $("div","card wide"); info.style.marginBottom = "12px";
+  info.append($("b",null,"🎁 Einlade-Aktion: " + lv),
+    $("p","note","Gezählt wird ein Eingeladener erst, wenn er seine Handynummer bestätigt hat, nicht gesperrt ist und 7 Tage nach der Anmeldung noch Wuzzo benutzt. " +
+      "Die Belohnung kommt dann automatisch (jeden Morgen um 9:20 Uhr und beim Öffnen von „Freunde einladen“) – der Wuzzo Bot sagt Bescheid. ✅ = zählt · ⏳ = wartet noch."));
+  main.append(info);
+  const items = st.items || [];
+  if (!items.length){ main.append($("div","empty","Noch hat niemand jemanden über seinen Einladungs-Code mitgebracht.")); return; }
+  items.forEach(it => {
+    const c = $("div","card wide"); c.style.marginBottom = "10px";
+    const top = $("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap";
+    const rw = (it.rewards || []).map(x => x >= 25 ? "👑 VIP erhalten" : "⭐ Premium erhalten").join(" · ");
+    top.append($("b",null,"🎁 " + it.name + (it.code ? "  · Code " + it.code : "")), $("span","pill", it.counted + " zählen · " + it.total + " eingeladen" + (rw ? " · " + rw : "")));
+    c.append(top);
+    const next = (st.levels || []).map(l => l.n).filter(n => n > it.counted).sort((a,b) => a - b)[0];
+    if (next){
+      const bar = $("div"); bar.style.cssText = "height:10px;border-radius:6px;background:#1d2a5c;overflow:hidden;margin:8px 0";
+      const fill = $("div"); fill.style.cssText = "height:100%;width:" + Math.min(100, it.counted / next * 100) + "%;background:var(--volt)"; bar.append(fill);
+      c.append(bar, $("p","note","Noch " + (next - it.counted) + " bis zur nächsten Belohnung (" + next + ")."));
+    }
+    (it.people || []).forEach(pp => {
+      const r = $("div","kv");
+      const why = pp.counts ? "✅ zählt" : pp.banned ? "🚫 gesperrt" : !pp.phone_ok ? "⏳ Nummer nicht bestätigt" : "⏳ wartet (7 Tage)";
+      r.append($("span",null,pp.name + " · dabei seit " + fmtDate(pp.since) + (pp.seen ? " · zuletzt " + ago(pp.seen) : "")), $("b",null,why));
+      c.append(r);
+    });
+    main.append(c);
+  });
+}
+function userDetailSection(u){
+  const s = $("div","dsec"); s.append($("h3",null,"📊 Alles über diese Person"));
+  const st = $("p","note","Lädt …"); s.append(st);
+  rpc("admin_user_detail", { p_user:u.user_id }).then(d => {
+    st.remove();
+    if (!d){ s.append($("p","note","–")); return; }
+    const g = $("div","ugrid");
+    const box = (k, v, sub) => { const x = $("div",null,k); x.append($("b",null,v)); if (sub) x.append($("span",null,sub)); g.append(x); };
+    const ai = d.ai || {}, ms = d.messages || {}, ca = d.calls || {}, iv = d.invite || {};
+    box("🤖 KI heute", nf(ai.today || 0));
+    box("🤖 KI diesen Monat", nf(ai.month || 0), "≈ " + euroUsd(ai.cost_month_usd));
+    box("🤖 KI gesamt", nf(ai.total || 0), "≈ " + euroUsd(ai.cost_total_usd));
+    box("💬 Nachrichten heute", nf(ms.today || 0));
+    box("💬 Nachrichten 30 Tage", nf(ms.days30 || 0));
+    box("💬 Nachrichten gesamt", nf(ms.total || 0));
+    box("📞 Anrufe gestartet", nf(ca.started || 0), ca.video ? "davon 🎥 " + nf(ca.video) : "");
+    box("⏱️ Anruf-Minuten", nf(ca.minutes || 0));
+    box("📲 Anrufe bekommen", nf(ca.received || 0));
+    box("✨ Momente", nf(d.moments || 0));
+    box("👨‍👩‍👧 Gruppen", nf(d.groups || 0));
+    box("📱 Nummer bestätigt", d.phone_ok ? "✅ ja" : "❌ nein");
+    box("📨 SMS-Codes", nf(d.sms || 0));
+    box("💡 Feedback", nf(d.feedback || 0));
+    box("🚩 Hat gemeldet", nf(d.reported_others || 0));
+    box("🎁 Eingeladen", nf(iv.counted || 0) + " / " + nf(iv.total || 0), "zählen / gesamt");
+    s.append(g);
+    const by = Object.entries(ai.by_action || {}).sort((a, b) => b[1] - a[1]);
+    if (by.length){
+      const AIN = { assistant:"🤖 Skyline", translate:"🌍 Übersetzen", transcribe:"📝 Sprache → Text", explain:"📄 Brief-Erklärer", interpret:"🗣️ Dolmetscher", flowtalk:"🗣️ FlowTalk" };
+      s.append($("p","note","🤖 KI benutzt für: " + by.map(([k, n]) => (AIN[k] || k) + " " + nf(n) + "×").join(" · ") + (ai.last ? " · zuletzt " + ago(ai.last) : "")));
+    }
+    const kinds = Object.entries(ms.by_kind || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (kinds.length){
+      const KN = { text:"💬 Text", image:"📷 Foto", audio:"🎤 Sprache", video:"🎬 Video", file:"📎 Datei", sticker:"🎨 Sticker", clip:"⭕ Video-Nachricht", knock:"👋 Anklopfen", request:"✅ Bitte", nudge:"👉 Anstupser", heart:"💓 HeartBeat", poll:"📊 Umfrage", event:"📅 Ereignis" };
+      s.append($("p","note","💬 Schickt am meisten: " + kinds.map(([k, n]) => (KN[k] || k) + " " + nf(n)).join(" · ")));
+    }
+    const pl = d.plan || {};
+    const until = [["⭐ Premium bis", pl.premium_until], ["👑 VIP bis", pl.vip_until], ["🎟️ Jahrespass bis", pl.pass_until], ["🎫 Start-Pass bis", pl.start_until]]
+      .filter(([, v]) => v && new Date(v) > new Date()).map(([k, v]) => k + " " + fmtDate(v));
+    if (until.length) s.append($("p","note",until.join(" · ")));
+    s.append($("p","note","🎁 Einladungs-Code: " + (iv.code || "noch keiner (entsteht beim ersten Öffnen von „Freunde einladen“)") +
+      " · eingeladen von: " + (iv.invited_by || "–") + (iv.invited_by ? (iv.counts_self ? " (✅ zählt dort)" : " (⏳ zählt dort noch nicht)") : "") +
+      ((iv.rewards || []).length ? " · Belohnung erhalten bei: " + iv.rewards.join(", ") : "")));
+    if (darf("admin")){
+      const b = $("button","opt","🎁 Einlader ändern");
+      b.onclick = () => {
+        const name = prompt("Wer hat " + (u.display_name || "diese Person") + " eingeladen? Namen eintippen (leer = keiner):", iv.invited_by || "");
+        if (name === null) return;
+        const n = name.trim().toLowerCase();
+        const who = n ? (S.users || []).filter(x => (x.display_name || "").toLowerCase().includes(n)) : [];
+        if (n && who.length !== 1){ alert(who.length ? "Mehrere passen: " + who.map(x => x.display_name).join(", ") + "\nBitte genauer schreiben." : "Niemand mit diesem Namen gefunden."); return; }
+        if (!confirm(n ? "Als Einlader eintragen: " + who[0].display_name + "?" : "Einlader entfernen?")) return;
+        act_(() => rpc("admin_set_inviter", { p_user:u.user_id, p_inviter: n ? who[0].user_id : null })).then(() => openUser(u));
+      };
+      const o = $("div","opts"); o.append(b); s.append(o);
+    }
+    if (darf("programmierer") && (d.purchases || []).length){
+      s.append($("p","note","💰 Käufe: " + d.purchases.map(x => x.product + " " + euro(x.cents) + " (" + fmtDate(x.at) + ")" + (x.refunded ? " ↩️ erstattet" : "")).join(" · ")));
+    }
+    if ((d.devices || []).length) s.append($("p","note","📱 Geräte: " + d.devices.map(x => (x.platform || "?") + " (" + ago(x.at) + ")").join(" · ")));
+  }).catch(() => { st.textContent = "Noch nicht eingerichtet – plus53-knock-request-einladen.sql ausführen."; });
+  return s;
+}
+/* 🧾 ab 0.53: Jeder Dienst auf einen Blick – wofür, was es kostet, wie und wann bezahlt wird */
+function dienstKostenCard(A){
+  const c = $("div","card wide"); c.style.marginBottom = "12px";
+  c.append($("b",null,"🧾 Alle Dienste & Kosten auf einen Blick"),
+    $("p","note","Was Wuzzo braucht, wofür, was es kostet und wie du bezahlst. KI und SMS „diesen Monat“ kommen live aus Wuzzo."));
+  const F = fixKosten();
+  const rows = [
+    ["🟢 Supabase Pro", "Datenbank, Speicher, Server – das Herz von Wuzzo", eur(F.supabase || 23) + " / Monat", "monatlich, Karte (automatisch)", "https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/billing"],
+    ["🤖 Claude KI (Anthropic)", "Skyline, KI-Übersetzen, Brief-Erklärer, Sprache → Text", eur(A.kosten.ai) + " diesen Monat", "Guthaben vorher aufladen", "https://console.anthropic.com/settings/billing"],
+    ["📱 Brevo SMS", "SMS-Codes zum Bestätigen der Handynummer", eur(A.kosten.sms) + " diesen Monat", "Guthaben vorher aufladen", "https://app.brevo.com/"],
+    ["📞 LiveKit", "Sprach- und Videoanrufe, Gruppenanrufe", (F.livekit ? eur(F.livekit) : "0 €") + " / Monat", F.livekit ? "monatlich" : "kostenloser Tarif", "https://cloud.livekit.io/"],
+    ["🌐 Domain wuzzo.de", "Webseite, Hilfe, Panel, E-Mail-Adressen", (F.domain ? eur(F.domain) + " / Monat" : "siehe Rechnung"), "jährlich beim Domain-Anbieter", null],
+    ["🐙 GitHub Pages", "Die Webseite wuzzo.de selbst", "0 €", "kostenlos", "https://github.com/henich80-alt/wuzzo-web"],
+    ["🔔 Firebase (Google)", "Push-Benachrichtigungen", "0 €", "kostenlos", "https://console.firebase.google.com/"],
+    ["▶️ Google Play", "App-Verkauf: Google behält 15 % jedes Kaufs", "15 % pro Kauf", "wird automatisch abgezogen", "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/app-dashboard"],
+    ["▶️ Google-Entwicklerkonto", "Damit Wuzzo bei Google Play sein darf", "25 $ einmalig", "✅ schon bezahlt", null],
+    ["🍎 Apple (später)", "App Store – erst wenn die iPhone-Version kommt", "99 € / Jahr", "noch nicht nötig", null],
+  ];
+  rows.forEach(([n, w, k, z, u]) => {
+    const r = $("div"); r.style.cssText = "display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr 1fr 1.2fr;gap:8px;padding:7px 0;border-bottom:1px solid #1d2a5c;font-size:13.5px;align-items:center";
+    const nm = $("b",null,n);
+    if (u){ const a = $("a",null," ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--volt)"; nm.append(a); }
+    r.append(nm, $("span","note",w), $("b",null,k), $("span","note",z));
+    c.append(r);
+  });
+  const sum = $("div","kv"); sum.style.marginTop = "6px";
+  sum.append($("b",null,"💸 Summe diesen Monat (geschätzt)"), $("b",null,eur(A.kosten.sum)));
+  c.append(sum);
+  return c;
 }
 function drawer(build){
   const d = document.getElementById("drawer"); d.replaceChildren(); d.hidden = false;
@@ -1667,6 +1817,8 @@ function openUser(u){
      ...(darf("programmierer") ? [["Käufe",nf(u.purchases || 0) + " · " + euro(u.spent_cents || 0)]] : []),["Nutzer-ID",String(u.user_id).slice(0,8) + "…"]]
      .forEach(([k,v]) => { const d = $("div",null,k); d.append($("b",null,v)); f.append(d); });
     p.append(f);
+    // 📊 ab 0.53: ALLES über diese Person (KI, Nachrichten, Anrufe, Einladungen, Käufe, Geräte)
+    if (S.mode === "live") p.append(userDetailSection(u));
     const live = S.mode === "live" && darf("admin");
     // Paket (ab 🛡️ Admin)
     const s1 = $("div","dsec"); if (!live) s1.style.display = "none"; s1.append($("h3",null,"🎛️ Paket"));
@@ -2259,6 +2411,7 @@ function renderCockpit(main){
     const a = $("a","btn",t); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.style.textDecoration = "none"; payRow.append(a);
   });
   pay.append(payRow); main.append(pay);
+  main.append(dienstKostenCard(A)); // 🧾 ab 0.53: jeder Dienst – wofür, was kostet es, wie/wann zahlen
   const tiles = $("div","tiles6");
   const tile = (k, v, sub, cls) => { const t = $("div","tile" + (cls ? " " + cls : "")); t.append($("div","k",k), $("div","v",v)); if (sub) t.append($("div","s",sub)); tiles.append(t); };
   tile("💰 Einnahmen Monat (netto)", eur(A.ein), "brutto " + euro(m.revenue_month_cents) + " – MwSt – 15 % Google");
@@ -2783,6 +2936,13 @@ const TEST_LISTE = [
   ["bigcall","📞 Anrufe","🆕 📞 Anruf groß bei offenem Handy","Handy entsperrt, z. B. YouTube offen → von anderem Handy anrufen → großer Anruf-Bildschirm mit Annehmen/Ablehnen erscheint sofort (vorher einmal „Über anderen Apps einblenden“ erlauben)",2],
   ["sky_wissen","🧠 Skyline","🆕 Skyline kennt Wuzzo","Skyline fragen: „Wie scanne ich ein Dokument?“ und „Was kostet VIP?“ → richtige Schritte (📎 → Scannen) und Preis 24,99 € / 6 Monate",1],
   ["sky_voice","🧠 Skyline","🆕 Natürlichere Stimme","Skyline etwas fragen, vorlesen lassen → klingt natürlicher als vorher; ohne Internet trotzdem Ton",1],
+  ["voice_scroll","💬 Chats","🆕 🎤 Sprachnachricht läuft beim Scrollen weiter","Lange Sprachnachricht abspielen → nach oben/unten scrollen → sie spielt weiter, oben steht eine kleine Leiste mit ⏸ / 1,5× / ✕",2],
+  ["foto_wisch","💬 Chats","🆕 🖼️ Fotos durchwischen + Album","5 Fotos auf einmal schicken → im Chat ein Album mit „+1“ → antippen → alle untereinander scrollen; ein Foto öffnen → nach links/rechts wischen, nach unten ziehen = zu",2],
+  ["knock","💬 Chats","🆕 👋 Anklopfen","📎 → Anklopfen → Grund wählen → beim anderen vibriert „klopf-klopf“ (auch Bildschirm aus) → er tippt „✅ Ich habe Zeit“ → bei dir „📞 Jetzt anrufen“",2],
+  ["request","💬 Chats","🆕 ✅ Bitte / Aufgabe","📎 → Bitte / Aufgabe → „Kinder abholen“ · Heute 15:30 → anderer tippt „👍 Ich übernehme“ (Erinnerung anbieten) → später „✅ Erledigt“ → beide sehen es",2],
+  ["lock","📞 Anrufe","🆕 📱 Sperrbildschirm & Anrufe","Profil → Privatsphäre → 📱 Sperrbildschirm & Anrufe → alles ✅? Handy sperren → Nachricht schicken lassen → Name + Text auf dem Sperrbildschirm",2],
+  ["invite","🎁 Einladen","🆕 🎁 Freunde einladen","Profil → Hilfe & Neues → 🎁 Freunde einladen → Code sehen → „Einladen“ teilen; neues Handy: Code bei der Anmeldung eingeben → im Panel unter Nutzer → 🎁 Einladungen erscheint der Name",2],
+  ["mystyle","🎨 Aussehen","🆕 🎨 MyStyle + 2 neue Designs","Profil → Aussehen & Töne → MyStyle → 🔮 Schwarz-Violett und 🌊 Blau-Türkis wählen → „Skyline“ ausblenden → Leiste unten ohne Skyline → „Standard wiederherstellen“",1],
   ["ocr","💬 Chats","🆕 📷 Foto-Text übersetzen","📎 → Foto-Text → einen deutschen Brief fotografieren → Text erscheint → bei russischer App-Sprache gleich auf Russisch → Original/Übersetzt umschalten → 📋 kopieren. Auch: Foto im Chat öffnen → oben 🌍",2],
   ["scan","💬 Chats","🆕 📄 Dokument scannen","📎 → Scannen → Blatt abfotografieren → Fertig → PDF „Scan_…“ kommt im Chat an und lässt sich beim anderen öffnen",2],
   ["calllink","📞 Anrufe","🆕 🔗 Anruf-Link","Gruppe → ⋮ → Anruf-Link → In diesen Chat schreiben → senden → anderer tippt Link → kann Anruf starten → dritte Person tippt Link → kommt in den laufenden Anruf",2],
