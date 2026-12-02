@@ -1014,7 +1014,7 @@ function legacyCards(main, list){
       const netto = brutto * 0.85;
       const ai = Number(D.ai_usd_month || 0) * 0.92;
       const sms = Number(D.sms_month || 0) * 0.08;
-      const kosten = ai + sms + F.supabase + F.livekit + F.domain;
+      const kosten = ai + sms + fixSumme(F);
       const zahl = Math.max(1, (D.users || 0) - (D.team || 0));
       const rows = [
         ["👥 Nutzer", nf(D.users) + " (aktiv 30 Tage: " + nf(D.active_30d) + ", neu diesen Monat: " + nf(D.new_month) + ")"],
@@ -1022,7 +1022,7 @@ function legacyCards(main, list){
         ["💰 Einnahmen", eur(brutto) + " brutto → " + eur(netto) + " nach Google (15 %)"],
         ["🤖 KI (Claude + Deepgram)", eur(ai)],
         ["📲 SMS (ca. 8 Cent)", nf(D.sms_month) + " SMS ≈ " + eur(sms)],
-        ["🏢 Feste Kosten", eur(F.supabase + F.livekit + F.domain)],
+        ["🏢 Feste Kosten", eur(fixSumme(F))],
         [(netto - kosten >= 0 ? "🟢" : "🔴") + " Ergebnis", eur(netto - kosten)],
       ];
       for (const [k, v] of rows) {
@@ -1281,8 +1281,10 @@ function fixKosten(){
   // ab 0.49.9: auf dem Server gespeichert (damit der Geld-Wächter rechnen kann) – sonst wie früher aus dem Browser
   let f = (S.plan && S.plan.fixed) || null;
   if (!f){ f = {}; try { f = JSON.parse(localStorage.getItem("wz_fixkosten") || "{}"); } catch(e){} }
-  return { supabase: f.supabase ?? 23, livekit: f.livekit ?? 0, domain: f.domain ?? 1 };
+  // ☁️ ab 02.12.2026: auch Claude-Abo (zum Programmieren) und Google Cloud / Firebase
+  return { supabase: f.supabase ?? 23, livekit: f.livekit ?? 0, domain: f.domain ?? 1, claude: f.claude ?? 0, gcloud: f.gcloud ?? 0 };
 }
+function fixSumme(F){ return Object.values(F || fixKosten()).reduce((a, v) => a + (Number(v) || 0), 0); }
 /* ---------- 🏷️ Preise (ab 0.49.9 im Panel einstellbar) ---------- */
 const PREIS_STD = { wuzzo_startpass:499, wuzzo_start:999, wuzzo_jahr:999, wuzzo_premium_6m:999, wuzzo_vip_6m:2499 }; // ab 0.51: 4 Pakete
 function preis(id){ return Number(((S.prices || {})[id] ?? PREIS_STD[id])) / 100; }
@@ -1380,7 +1382,7 @@ function renderStart(main){
   main.append($("h2",null,"📊 Zahlen"));
   const F = fixKosten();
   const netto = netOf(h.revenue_month_cents || 0);
-  const kosten = Number(h.ai_usd_month || 0) * 0.92 + (h.sms_month || 0) * 0.08 + F.supabase + F.livekit + F.domain;
+  const kosten = Number(h.ai_usd_month || 0) * 0.92 + (h.sms_month || 0) * 0.08 + fixSumme(F);
   const erg = netto - kosten;
   const tiles = $("div","tiles6");
   const tile = (k, v, s, cls, fn) => { const t = $("div","tile" + (cls ? " " + cls : "")); t.append($("div","k",k), $("div","v",v)); if (s) t.append($("div","s",s));
@@ -1449,7 +1451,8 @@ function netOf(cents){ return (Number(cents || 0) / 100) / 1.19 * 0.85; }
 function monatsKosten(){
   const h = S.home || {}, F = fixKosten(), m = S.money || {};
   const ai = Number(m.ai_usd_month ?? h.ai_usd_month ?? 0) * 0.92, sms = Number(m.sms_month ?? h.sms_month ?? 0) * 0.08;
-  return { fix: F.supabase + F.livekit + F.domain, ai, sms, sum: F.supabase + F.livekit + F.domain + ai + sms };
+  const fix = fixSumme(F);
+  return { fix, ai, sms, sum: fix + ai + sms };
 }
 function ampel(){
   const m = S.money || {}, k = monatsKosten();
@@ -1753,8 +1756,9 @@ function dienstKostenCard(A){
     ["📱 Brevo SMS", "SMS-Codes zum Bestätigen der Handynummer", eur(A.kosten.sms) + " diesen Monat", "Guthaben vorher aufladen", "https://app.brevo.com/"],
     ["📞 LiveKit", "Sprach- und Videoanrufe, Gruppenanrufe", (F.livekit ? eur(F.livekit) : "0 €") + " / Monat", F.livekit ? "monatlich" : "kostenloser Tarif", "https://cloud.livekit.io/"],
     ["🌐 Domain wuzzo.de", "Webseite, Hilfe, Panel, E-Mail-Adressen", (F.domain ? eur(F.domain) + " / Monat" : "siehe Rechnung"), "jährlich beim Domain-Anbieter", null],
+    ["🧠 Claude-Abo (claude.ai)", "Dein Programmier-Helfer: baut Wuzzo, Panel, Webseite, prüft Fehler", F.claude ? eur(F.claude) + " / Monat" : "⚠️ bitte unten eintragen", "monatlich, Karte (automatisch)", "https://claude.ai/settings/billing"],
+    ["☁️ Google Cloud / Firebase", "Push-Benachrichtigungen, Google-Play-Schnittstelle (Käufe prüfen)", F.gcloud ? eur(F.gcloud) + " / Monat" : "0 € (kostenloser Rahmen)", F.gcloud ? "monatlich, Karte" : "kostenlos, solange im Gratis-Rahmen", "https://console.cloud.google.com/billing"],
     ["🐙 GitHub Pages", "Die Webseite wuzzo.de selbst", "0 €", "kostenlos", "https://github.com/henich80-alt/wuzzo-web"],
-    ["🔔 Firebase (Google)", "Push-Benachrichtigungen", "0 €", "kostenlos", "https://console.firebase.google.com/"],
     ["▶️ Google Play", "App-Verkauf: Google behält 15 % jedes Kaufs", "15 % pro Kauf", "wird automatisch abgezogen", "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/app-dashboard"],
     ["▶️ Google-Entwicklerkonto", "Damit Wuzzo bei Google Play sein darf", "25 $ einmalig", "✅ schon bezahlt", null],
     ["🍎 Apple (später)", "App Store – erst wenn die iPhone-Version kommt", "99 € / Jahr", "noch nicht nötig", null],
@@ -2436,7 +2440,8 @@ function renderCockpit(main){
   // Feste Kosten (im Browser gemerkt)
   const fk = $("div","card wide"); fk.style.marginTop = "12px"; const F = fixKosten();
   fk.append($("b",null,"🧾 Feste Kosten pro Monat (für die Ampel)"), $("p","note","Trag hier ein, was du jeden Monat zahlst. Wird auf dem Server gespeichert – der 🚨 Geld-Wächter rechnet jeden Morgen damit."));
-  [["supabase","Supabase (Pro 25 $ ≈ 23 €)"],["livekit","LiveKit (Anrufe)"],["domain","Domain wuzzo.de"]].forEach(([k,t]) => {
+  [["supabase","Supabase (Pro 25 $ ≈ 23 €)"],["livekit","LiveKit (Anrufe)"],["domain","Domain wuzzo.de"],
+   ["claude","🧠 Claude-Abo (zum Programmieren)"],["gcloud","☁️ Google Cloud / Firebase"]].forEach(([k,t]) => {
     const r = $("div"); r.style.cssText = "display:flex;gap:8px;align-items:center;margin:4px 0";
     const i2 = document.createElement("input"); i2.type = "number"; i2.step = "0.5"; i2.value = F[k]; i2.style.cssText = IN_STYLE + ";max-width:110px";
     i2.onchange = () => { const f = fixKosten(); f[k] = Number(i2.value) || 0; try { localStorage.setItem("wz_fixkosten", JSON.stringify(f)); } catch(e){}
