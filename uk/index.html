@@ -60,12 +60,13 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><img src="../icon.png" alt=""><a class="logo" href="./">WU<span>ZZ</span>O</a></div>
+    <div class="brand"><a class="logo" href="./"><img class="brandlogo" src="/wuzzo-logo.png" alt="WUZZO"></a></div>
     <nav class="nav"><a href="./" class="on">Головна</a><a href="hilfe.html">Допомога</a><select class="lang" aria-label="Мова" onchange="var v=this.value.split('|');wzLang(v[0],v[1])"><option value="de|/">🇩🇪 Deutsch</option><option value="uk|/uk/" selected>🇺🇦 Українська</option><option value="ru|/ru/">🇷🇺 Русский</option><option value="en|/en/">🇬🇧 English</option><option value="pl|/pl/">🇵🇱 Polski</option><option value="tr|/tr/">🇹🇷 Türkçe</option><option value="es|/es/">🇪🇸 Español</option><option value="fr|/fr/">🇫🇷 Français</option><option value="it|/it/">🇮🇹 Italiano</option><option value="pt|/pt/">🇵🇹 Português</option></select></nav>
   </header>
 
   <section class="hero2">
     <div>
+      <img class="herologo" src="/wuzzo-logo.png" alt="WUZZO">
       <h1>Спілкування без мовних кордонів</h1>
       <p>Месенджер для тебе й твоєї родини – зашифрований, з перекладачем, голосовими й відеодзвінками.</p>
       <a class="btn" href="https://wuzzo.de/app/">▶️ Завантажити Wuzzo з Google Play</a>
