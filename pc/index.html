@@ -122,6 +122,54 @@ a{color:var(--volt)}
 #keys td+td{white-space:nowrap;text-align:right}
 #keys kbd{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font:inherit;font-size:13px}
 #keys .ok{margin-top:16px;width:100%;padding:10px;border:0;border-radius:12px;background:var(--volt);color:#060a1f;font-weight:800}
+/* ---------- ab 0.54.6: Antworten, Reaktionen, Bearbeiten, Löschen, neuer Chat ---------- */
+.bw{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:min(620px,72%)}
+.m.me .bw{align-items:flex-end}
+.bw .bub{max-width:100%}
+.m.hit .bub{box-shadow:0 0 0 2px var(--volt)}
+.acts{position:absolute;top:-16px;right:6px;display:none;gap:2px;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:2px;z-index:3;box-shadow:0 4px 14px #0008}
+.m.me .acts{right:auto;left:6px}
+.m:hover .acts,.acts.keep{display:flex}
+.acts button{background:none;border:0;color:var(--text);font-size:15px;padding:3px 7px;border-radius:9px}
+.acts button:hover{background:var(--panel)}
+@media(hover:none){.acts{display:flex;opacity:.75}}
+.quote{border-left:3px solid var(--volt);background:rgba(0,0,0,.18);border-radius:8px;padding:4px 8px;margin:2px 0 6px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.m.me .quote{border-left-color:#0c1433;background:rgba(255,255,255,.35)}
+.quote b{display:block;font-size:12px}
+.rx{display:flex;gap:4px;flex-wrap:wrap;margin-top:-4px;padding:0 6px;position:relative;z-index:2}
+.rx button{background:var(--deep);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:0 7px;font-size:13px;line-height:22px}
+.rx button.mine{border-color:var(--volt);background:rgba(46,230,255,.15)}
+.pop{position:fixed;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:40;box-shadow:0 12px 40px #000c;min-width:200px}
+.pop .emos{display:flex;gap:2px;padding:2px 2px 6px}
+.pop .emos button{background:none;border:0;font-size:22px;border-radius:10px;padding:3px 5px}
+.pop .emos button:hover,.pop .emos button.mine{background:var(--panel)}
+.pop .it{display:flex;gap:10px;width:100%;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:9px;text-align:left;font-size:14px}
+.pop .it:hover{background:var(--panel)}
+.pop .it.red{color:#ff6b8b}
+#replybar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--deep);border-top:1px solid var(--line)}
+#replybar .rb{flex:1;min-width:0;border-left:3px solid var(--volt);padding-left:10px}
+#replybar .rb b{color:var(--volt);font-size:12.5px}
+#replybar .rb div{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nc{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:26}
+#nc .box{background:var(--deep);border:1px solid var(--line);border-radius:18px;width:min(440px,94vw);max-height:86vh;display:flex;flex-direction:column}
+#nc .hd{display:flex;align-items:center;gap:8px;padding:16px 18px 8px}
+#nc .hd h3{margin:0;flex:1}
+#nc .tabs{display:flex;gap:6px;padding:0 18px 8px}
+#nc .tabs button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px}
+#nc .tabs button.on{border-color:var(--volt);color:var(--volt)}
+#nc input.f{margin:0 18px 8px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);outline:none}
+#nc input.f:focus{border-color:var(--volt)}
+#ncList{overflow-y:auto;flex:1;padding:0 8px}
+#ncList .p{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;cursor:pointer}
+#ncList .p:hover{background:var(--panel)}
+#ncList .p .av{width:40px;height:40px;font-size:16px}
+#ncList .p .nm{flex:1;font-weight:600}
+#ncList .p .ck{font-size:18px}
+#ncList .none{color:var(--muted);text-align:center;padding:20px}
+#nc .ft{padding:10px 18px 16px;display:flex;gap:8px}
+#nc .ft button{flex:1;padding:10px;border:0;border-radius:12px;font-weight:800}
+#nc .ok{background:var(--volt);color:#060a1f}
+#nc .no{background:var(--panel);color:var(--text)}
 body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
 </style>
 </head>
@@ -150,10 +198,12 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
     <div class="shead">
       <img class="brand" src="../wuzzo-logo.png" alt="WUZZO" onerror="this.outerHTML='<div class=&quot;logo&quot;>WUZ<span>ZO</span></div>'">
       <div style="flex:1"></div>
+      <button class="icon" id="newBtn" title="Neuer Chat oder neue Gruppe">✏️</button>
       <button class="icon" id="notifBtn" title="Benachrichtigungen einschalten">🔔</button>
       <button class="icon" id="menuBtn" title="Menü" style="font-size:22px">☰</button>
     </div>
     <div id="menu" class="hide">
+      <button id="mNew"><span class="mi">✏️</span>Neuer Chat / Gruppe<span class="ms">Strg+N</span></button>
       <button id="mNotif"><span class="mi">🔔</span>Benachrichtigungen<span class="ms" id="mNotifS"></span></button>
       <button id="mFont"><span class="mi">🔤</span>Schriftgröße<span class="ms" id="mFontS"></span></button>
       <button id="mKeys"><span class="mi">⌨️</span>Tastenkürzel</button>
@@ -163,7 +213,7 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
       <a href="../datenschutz.html" target="_blank" rel="noopener"><span class="mi">🔒</span>Datenschutz</a>
       <hr>
       <button id="mLogout"><span class="mi">🚪</span>Am PC abmelden</button>
-      <div class="ver">Wuzzo am PC · Chats, Fotos, Dateien und Sprachnachrichten</div>
+      <div class="ver">Wuzzo am PC · Chats, Gruppen, Fotos, Dateien, Sprachnachrichten, Antworten und Reaktionen</div>
     </div>
     <input id="search" placeholder="🔎 Chats suchen …">
     <div id="chats"></div>
@@ -178,6 +228,7 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
         <div style="min-width:0"><div class="t" id="chattitle"></div><div class="s" id="chatsub"></div></div>
       </div>
       <div id="msgs"></div>
+      <div id="replybar" class="hide"><span id="rbIcon">↩️</span><div class="rb"><b id="rbWho"></b><div id="rbText"></div></div><button class="icon" id="rbClose" title="Abbrechen (Esc)">✕</button></div>
       <div id="composer">
         <button class="icon" id="emojiBtn" title="Smileys">😊</button>
         <button class="icon" id="fileBtn" title="Foto oder Datei senden">📎</button>
@@ -191,11 +242,22 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
   </main>
 </div>
 <div id="toast" class="hide"></div>
+<div id="nc" class="hide"><div class="box">
+  <div class="hd"><h3>✏️ Neuer Chat</h3><button class="icon" id="ncClose">✕</button></div>
+  <div class="tabs"><button id="ncT1" class="on">💬 Chat</button><button id="ncT2">👥 Neue Gruppe</button></div>
+  <input class="f hide" id="ncName" maxlength="60" placeholder="Name der Gruppe">
+  <input class="f" id="ncFilter" placeholder="🔎 Name suchen …">
+  <div id="ncList"></div>
+  <div class="ft hide" id="ncFt"><button class="no" id="ncCancel">Abbrechen</button><button class="ok" id="ncCreate">Gruppe erstellen</button></div>
+</div></div>
 <div id="keys" class="hide"><div class="box"><h3>⌨️ Tastenkürzel</h3><table>
 <tr><td>Nachricht senden</td><td><kbd>Enter</kbd></td></tr>
 <tr><td>Neue Zeile</td><td><kbd>Umschalt</kbd> + <kbd>Enter</kbd></td></tr>
 <tr><td>Foto aus der Zwischenablage senden</td><td><kbd>Strg</kbd> + <kbd>V</kbd></td></tr>
 <tr><td>Chat suchen</td><td><kbd>Strg</kbd> + <kbd>K</kbd></td></tr>
+<tr><td>Neuer Chat</td><td><kbd>Strg</kbd> + <kbd>N</kbd></td></tr>
+<tr><td>Letzte eigene Nachricht bearbeiten</td><td><kbd>↑</kbd> (leeres Feld)</td></tr>
+<tr><td>Antworten, Reaktion, Löschen</td><td>Maus über Nachricht / Rechtsklick</td></tr>
 <tr><td>Menü / Bild / Fenster schließen</td><td><kbd>Esc</kbd></td></tr>
 <tr><td>Sprachnachricht</td><td>🎤 gedrückt halten</td></tr>
 </table><button class="ok" id="keysOk">Alles klar</button></div></div>
@@ -466,7 +528,8 @@ function renderChats() {
 $("search").oninput = renderChats;
 
 async function openChat(c) {
-  if (current) drafts[current.chat_id] = $("text").value.trim() ? $("text").value : undefined;
+  if (current && !editing) drafts[current.chat_id] = $("text").value.trim() ? $("text").value : undefined;
+  if (editing) { $("text").value = ""; }
   current = c; msgs = []; names = {};
   $("app").classList.add("open"); $("empty").classList.add("hide"); $("chatview").classList.remove("hide");
   $("chattitle").textContent = titleOf(c);
@@ -487,6 +550,9 @@ async function openChat(c) {
   if (current !== c) return;
   if (error) { $("msgs").innerHTML = '<p style="text-align:center;color:var(--muted)">Nachrichten konnten nicht geladen werden.</p>'; return; }
   msgs = (data || []).reverse();
+  cancelCompose(true);
+  await Promise.all([loadReactions(c), loadHidden(c)]);
+  if (current !== c) return;
   await renderMsgs(true);
   markRead();
   $("text").focus();
@@ -548,8 +614,10 @@ async function renderMsgs(scrollEnd) {
   const box = $("msgs");
   const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   const c = current; const views = await Promise.all(msgs.map(view)); if (c !== current) return;
+  viewById = new Map(views.map(v => [v.id, v]));
   box.innerHTML = ""; let lastDay = "";
   for (const m of views) {
+    if (hidden.has(m.id)) continue;
     const d = new Date(m.created_at); const dl = dayLabel(d);
     if (dl !== lastDay) { lastDay = dl; const x = document.createElement("div"); x.className = "day"; x.innerHTML = `<span>${esc(dl)}</span>`; box.append(x); }
     box.append(bubble(m));
@@ -563,6 +631,10 @@ function bubble(m) {
   const b = document.createElement("div"); b.className = "bub";
   const tm = new Date(m.created_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + (m.edited_at ? " · bearbeitet" : "") + (mine ? " ✓" : "");
   let who = current && current.is_group && !mine ? `<div class="who">${esc(names[m.sender_id] || "Wuzzo-Nutzer")}</div>` : "";
+  if (m.reply_to && !m.deleted) {
+    const q = viewById.get(m.reply_to);
+    who += `<div class="quote" data-q="${Number(m.reply_to)}"><b>${esc(q ? whoName(q.sender_id) : "Antwort")}</b>${esc(q ? shortText(q) : "Ältere Nachricht")}</div>`;
+  }
   const kind = m.kind || "text"; const path = m.attachment_path;
   const eff = m.effect; const ed = m.effect_data || {};
   const timeEl = `<div class="tm">${esc(tm)}</div>`;
@@ -611,7 +683,35 @@ function bubble(m) {
       b.innerHTML = who + `<div class="${m.locked ? "locked" : ""}">${fmt(body)}</div>` + timeEl;
     }
   }
-  row.append(b); return row;
+  row.dataset.id = m.id;
+  const bw = document.createElement("div"); bw.className = "bw"; bw.append(b);
+  b.addEventListener("click", ev => { const q = ev.target.closest(".quote"); if (q) jumpTo(Number(q.dataset.q)); });
+  if (!m.deleted && !m.pending) {
+    const acts = document.createElement("div"); acts.className = "acts";
+    acts.innerHTML = `<button title="Reagieren">😊</button><button title="Antworten">↩️</button><button title="Mehr">⋯</button>`;
+    const [bR, bA, bM] = acts.querySelectorAll("button");
+    bR.onclick = ev => { ev.stopPropagation(); openPop(m, ev.currentTarget, true); };
+    bA.onclick = ev => { ev.stopPropagation(); startReply(m); };
+    bM.onclick = ev => { ev.stopPropagation(); openPop(m, ev.currentTarget, false); };
+    bw.append(acts);
+    bw.addEventListener("contextmenu", ev => { if (ev.target.closest("a,video,audio")) return; ev.preventDefault(); openPop(m, { x: ev.clientX, y: ev.clientY }, false); });
+    bw.addEventListener("dblclick", ev => { if (ev.target.closest("a,img,video,audio,button")) return; reactTo(m, "❤️"); });
+  }
+  const rxs = reactions.get(m.id);
+  if (rxs && rxs.size && !m.deleted) {
+    const counts = new Map(); for (const e of rxs.values()) counts.set(e, (counts.get(e) || 0) + 1);
+    const mineE = rxs.get(Me.id);
+    const rx = document.createElement("div"); rx.className = "rx";
+    for (const [e, n] of counts) {
+      const btn = document.createElement("button"); btn.textContent = e + (n > 1 ? " " + n : "");
+      if (e === mineE) btn.className = "mine";
+      btn.title = [...rxs].filter(([, x]) => x === e).map(([u]) => u === Me.id ? "Du" : whoName(u)).join(", ");
+      btn.onclick = () => reactTo(m, e);
+      rx.append(btn);
+    }
+    bw.append(rx);
+  }
+  row.append(bw); return row;
 }
 $("viewer").onclick = () => $("viewer").classList.add("hide");
 
@@ -629,6 +729,12 @@ function listen() {
         if (p.eventType === "INSERT" && m.sender_id !== Me.id) { markRead(); if (document.hidden) notify(m); }
       } else if (p.eventType === "INSERT" && m.sender_id !== Me.id) notify(m);
       reloadChatsSoon();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "message_reactions" }, p => {
+      const r = (p.new && p.new.chat_id) ? p.new : p.old || {};
+      if (!current) return;
+      if (r.chat_id && r.chat_id !== current.chat_id) return;
+      clearTimeout(rxT); rxT = setTimeout(async () => { const c = current; if (!c) return; await loadReactions(c); if (c === current) renderMsgs(false); }, 250);
     })
     .subscribe();
 }
@@ -673,14 +779,237 @@ $("menu").onclick = e => e.stopPropagation();
 document.addEventListener("click", closeMenu);
 $("mNotif").onclick = async () => { closeMenu(); await $("notifBtn").onclick(); };
 $("mFont").onclick = () => { fsIdx = (fsIdx + 1) % FS.length; try { localStorage.setItem("wz_pc_fs", String(fsIdx)); } catch (_) {} applyFont(); };
+$("mNew").onclick = () => openNewChat();
 $("mKeys").onclick = () => { closeMenu(); $("keys").classList.remove("hide"); };
 $("keysOk").onclick = () => $("keys").classList.add("hide");
 $("keys").onclick = e => { if (e.target === $("keys")) $("keys").classList.add("hide"); };
 $("mLogout").onclick = () => { closeMenu(); if (confirm("Wuzzo an diesem PC abmelden?")) logout(); };
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeMenu(); $("keys").classList.add("hide"); $("viewer").classList.add("hide"); $("emojis").classList.add("hide"); }
+  if (e.key === "Escape") { closePop(); $("nc").classList.add("hide"); closeMenu(); $("keys").classList.add("hide"); $("viewer").classList.add("hide"); $("emojis").classList.add("hide"); }
+  if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "n" && !$("app").classList.contains("hide")) { e.preventDefault(); openNewChat(); }
   if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "k" && !$("app").classList.contains("hide")) { e.preventDefault(); $("app").classList.remove("open"); $("search").focus(); $("search").select(); }
 });
+
+// ---------------------------------------------------------------------
+// ↩️ Antworten · 😊 Reaktionen · ✏️ Bearbeiten · 🗑️ Löschen (ab 0.54.6)
+//   Genau wie in der App: gleiche Tabellen, gleiche Regeln (Bearbeiten 24 h, nur eigene Texte).
+// ---------------------------------------------------------------------
+const REACTS = ["❤️", "👍", "😂", "😮", "😢", "🙏"];
+let viewById = new Map(), reactions = new Map(), hidden = new Set(), rxT = null;
+let replyTo = null, editing = null, popEl = null;
+
+function whoName(uid) {
+  if (uid === Me.id) return "Du";
+  if (names[uid]) return names[uid];
+  if (current && !current.is_group) return titleOf(current);
+  return "Wuzzo-Nutzer";
+}
+function shortText(v) {
+  if (v.deleted) return "🚫 Nachricht gelöscht";
+  const k = v.kind || "text";
+  if (k === "image") return "📷 Foto"; if (k === "audio") return "🎤 Sprachnachricht"; if (k === "video") return "🎬 Video";
+  if (k === "file") return "📄 " + (v.file_name || "Datei");
+  if (v.effect === "gif") return "🎞️ GIF"; if (v.effect === "poll") return "📊 Umfrage";
+  return String(v.body || "").replace(/\s+/g, " ").slice(0, 140);
+}
+async function loadReactions(c) {
+  const map = new Map();
+  try {
+    const { data, error } = await sb.from("message_reactions").select("message_id,user_id,emoji").eq("chat_id", c.chat_id).limit(3000);
+    if (!error) for (const r of data || []) { if (!map.has(r.message_id)) map.set(r.message_id, new Map()); map.get(r.message_id).set(r.user_id, r.emoji); }
+  } catch {}
+  if (c === current) reactions = map;
+}
+async function loadHidden(c) {
+  const set = new Set();
+  try {
+    const { data, error } = await sb.from("hidden_messages").select("message_id").eq("user_id", Me.id).eq("chat_id", c.chat_id).limit(5000);
+    if (!error) for (const r of data || []) set.add(r.message_id);
+  } catch {}
+  if (c === current) hidden = set;
+}
+async function reactTo(m, emoji) {
+  if (!current || m.deleted) return;
+  const rx = reactions.get(m.id); const mine = rx && rx.get(Me.id);
+  // sofort anzeigen, dann speichern
+  if (!reactions.has(m.id)) reactions.set(m.id, new Map());
+  if (mine === emoji) reactions.get(m.id).delete(Me.id); else reactions.get(m.id).set(Me.id, emoji);
+  renderMsgs(false);
+  try {
+    const q = mine === emoji
+      ? sb.from("message_reactions").delete().eq("message_id", m.id).eq("user_id", Me.id)
+      : sb.from("message_reactions").upsert({ message_id: m.id, user_id: Me.id, chat_id: m.chat_id, emoji });
+    const { error } = await q; if (error) throw error;
+  } catch { toast("Reaktion hat nicht geklappt."); const c = current; await loadReactions(c); if (c === current) renderMsgs(false); }
+}
+function canEdit(m) {
+  return m.sender_id === Me.id && !m.deleted && !m.pending && (m.kind || "text") === "text" && !m.capsule_at && !m.effect && !m.locked
+    && Date.now() - new Date(m.created_at).getTime() < 24 * 3600 * 1000;
+}
+function setBar(icon, who, text) {
+  $("rbIcon").textContent = icon; $("rbWho").textContent = who; $("rbText").textContent = text; $("replybar").classList.remove("hide");
+}
+function cancelCompose(keepText) {
+  replyTo = null; editing = null; $("replybar").classList.add("hide");
+  if (!keepText) {/* Text bleibt so, wie er ist */}
+}
+function startReply(v) {
+  if (!current) return;
+  editing && ($("text").value = drafts[current.chat_id] || "");
+  editing = null; replyTo = { id: v.id, chat_id: v.chat_id };
+  setBar("↩️", "Antwort an " + whoName(v.sender_id), shortText(v));
+  tx.focus(); autosize(); updateSendBtn();
+}
+function startEdit(v) {
+  if (!current || !canEdit(v)) return;
+  if (!editing) drafts[current.chat_id] = tx.value.trim() ? tx.value : undefined;
+  replyTo = null; editing = { id: v.id, body: String(v.body || "") };
+  setBar("✏️", "Nachricht bearbeiten", String(v.body || ""));
+  tx.value = String(v.body || ""); autosize(); updateSendBtn(); tx.focus(); tx.setSelectionRange(tx.value.length, tx.value.length);
+}
+$("rbClose").onclick = () => { if (editing) { tx.value = drafts[current?.chat_id] || ""; autosize(); updateSendBtn(); } cancelCompose(false); tx.focus(); };
+function jumpTo(id) {
+  const el = $("msgs").querySelector(`.m[data-id="${id}"]`);
+  if (!el) { toast("Die Nachricht ist weiter oben – am Handy findest du sie."); return; }
+  el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1600);
+}
+function closePop() { if (popEl) { popEl.remove(); popEl = null; } document.querySelectorAll(".acts.keep").forEach(a => a.classList.remove("keep")); }
+document.addEventListener("click", closePop);
+document.addEventListener("scroll", closePop, true);
+window.addEventListener("resize", closePop);
+function openPop(v, anchor, onlyEmoji) {
+  closePop();
+  const p = document.createElement("div"); p.className = "pop"; p.onclick = e => e.stopPropagation();
+  const mine = v.sender_id === Me.id; const myE = reactions.get(v.id)?.get(Me.id);
+  const emos = document.createElement("div"); emos.className = "emos";
+  for (const e of REACTS) { const b = document.createElement("button"); b.textContent = e; if (e === myE) b.className = "mine"; b.onclick = () => { closePop(); reactTo(v, e); }; emos.append(b); }
+  p.append(emos);
+  if (!onlyEmoji) {
+    const item = (icon, label, fn, red) => { const b = document.createElement("button"); b.className = "it" + (red ? " red" : ""); b.innerHTML = `<span>${icon}</span>${esc(label)}`; b.onclick = () => { closePop(); fn(); }; p.append(b); };
+    item("↩️", "Antworten", () => startReply(v));
+    if ((v.kind || "text") === "text" && !v.locked && v.body) item("📋", "Kopieren", async () => { try { await navigator.clipboard.writeText(String(v.body)); toast("📋 Kopiert"); } catch { toast("Kopieren hat nicht geklappt."); } });
+    if (canEdit(v)) item("✏️", "Bearbeiten", () => startEdit(v));
+    item("🗑️", "Für mich löschen", () => hideForMe(v));
+    if (mine) item("🗑️", "Für alle löschen", () => deleteForAll(v), true);
+  }
+  document.body.append(p); popEl = p;
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y };
+  if (anchor.closest) anchor.closest(".acts")?.classList.add("keep");
+  const w = p.offsetWidth, h = p.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+  let y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  p.style.left = x + "px"; p.style.top = y + "px";
+}
+async function hideForMe(v) {
+  if (!confirm("Für mich löschen?\n\nDie Nachricht verschwindet nur bei dir – die anderen sehen sie weiter.")) return;
+  try {
+    const { error } = await sb.from("hidden_messages").upsert({ user_id: Me.id, message_id: v.id, chat_id: v.chat_id }); if (error) throw error;
+    hidden.add(v.id); renderMsgs(false); toast("🗑️ Bei dir gelöscht.");
+  } catch { toast("Löschen hat nicht geklappt."); }
+}
+async function deleteForAll(v) {
+  if (!confirm("Für alle löschen?\n\nDie Nachricht verschwindet bei allen im Chat. Das kann man nicht rückgängig machen.")) return;
+  try {
+    const { error } = await sb.from("messages").update({ deleted: true, e2e: false, body: "·", kind: "text", attachment_path: null }).eq("id", v.id).eq("sender_id", Me.id);
+    if (error) throw error;
+    if (v.attachment_path) { try { await sb.storage.from(BUCKET).remove([v.attachment_path]); } catch {} }
+    if (editing && editing.id === v.id) { tx.value = ""; cancelCompose(false); }
+    if (replyTo && replyTo.id === v.id) cancelCompose(true);
+    toast("🗑️ Für alle gelöscht.");
+  } catch { toast("Löschen hat nicht geklappt."); }
+}
+
+// ---------------------------------------------------------------------
+// ✏️ Neuer Chat / 👥 neue Gruppe (ab 0.54.6)
+//   Am PC gibt es kein Adressbuch – deshalb: Leute aus deinen Chats und Gruppen.
+// ---------------------------------------------------------------------
+let ncPeople = [], ncGroup = false, ncSel = new Set(), ncBusy = false;
+async function openNewChat() {
+  closeMenu(); closePop();
+  ncGroup = false; ncSel = new Set(); $("ncName").value = ""; $("ncFilter").value = "";
+  ncTab(false); $("nc").classList.remove("hide");
+  $("ncList").innerHTML = '<div class="none">Lade …</div>';
+  const people = new Map();
+  for (const c of chats) {
+    if (!c.is_group && !c.is_self && c.other_id && c.other_id !== BOT_ID)
+      people.set(c.other_id, { id: c.other_id, name: c.title || "Wuzzo-Nutzer", avatar_url: c.avatar_url, chat: c, n: 0 });
+  }
+  try {
+    const { data } = await sb.rpc("frequent_contacts");
+    for (const f of Array.isArray(data) ? data : []) {
+      const p = people.get(f.id) || { id: f.id, name: f.name, avatar_url: f.avatar_url, n: 0 };
+      p.n = Number(f.n || 0); people.set(f.id, p);
+    }
+  } catch {}
+  try {
+    const gids = chats.filter(c => c.is_group).map(c => c.chat_id).slice(0, 60);
+    if (gids.length) {
+      const { data } = await sb.from("chat_members").select("user_id, profiles(display_name, avatar_url)").in("chat_id", gids).limit(2000);
+      for (const r of data || []) {
+        if (r.user_id === Me.id || r.user_id === BOT_ID || people.has(r.user_id)) continue;
+        const pr = r.profiles || {};
+        if (!pr.display_name) continue;
+        people.set(r.user_id, { id: r.user_id, name: pr.display_name, avatar_url: pr.avatar_url, n: 0 });
+      }
+    }
+  } catch {}
+  ncPeople = [...people.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
+  ncRender(); $("ncFilter").focus();
+}
+function ncTab(group) {
+  ncGroup = group; $("ncT1").classList.toggle("on", !group); $("ncT2").classList.toggle("on", group);
+  $("ncName").classList.toggle("hide", !group); $("ncFt").classList.toggle("hide", !group);
+  $("nc").querySelector("h3").textContent = group ? "👥 Neue Gruppe" : "✏️ Neuer Chat";
+  ncRender(); (group ? $("ncName") : $("ncFilter")).focus();
+}
+function ncRender() {
+  const q = $("ncFilter").value.trim().toLowerCase(); const box = $("ncList"); box.innerHTML = "";
+  const list = ncPeople.filter(p => !q || p.name.toLowerCase().includes(q));
+  if (!list.length) { box.innerHTML = `<div class="none">${ncPeople.length ? "Niemand gefunden." : "Noch keine Kontakte. Neue Kontakte fügst du am Handy hinzu (Adressbuch)."}</div>`; return; }
+  for (const p of list) {
+    const row = document.createElement("div"); row.className = "p";
+    const av = document.createElement("div"); av.className = "av"; avatar(av, { title: p.name, avatar_url: p.avatar_url });
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p.name + (p.n >= 5 && !ncGroup ? " ⭐" : "");
+    row.append(av, nm);
+    if (ncGroup) { const ck = document.createElement("div"); ck.className = "ck"; ck.textContent = ncSel.has(p.id) ? "✅" : "⬜"; row.append(ck); }
+    row.onclick = () => ncPick(p);
+    box.append(row);
+  }
+  $("ncCreate").textContent = "Gruppe erstellen" + (ncSel.size ? " (" + ncSel.size + ")" : "");
+}
+async function ncPick(p) {
+  if (ncGroup) { if (!ncSel.delete(p.id)) ncSel.add(p.id); ncRender(); return; }
+  if (ncBusy) return; ncBusy = true;
+  try {
+    let c = chats.find(x => !x.is_group && x.other_id === p.id);
+    if (!c) {
+      const { data: id, error } = await sb.rpc("start_direct_chat", { p_other: p.id }); if (error || !id) throw error || new Error("x");
+      await loadChats(); c = chats.find(x => x.chat_id === id) || { chat_id: id, title: p.name, other_id: p.id, avatar_url: p.avatar_url, is_group: false };
+    }
+    $("nc").classList.add("hide"); openChat(c);
+  } catch { toast("Chat mit dieser Person ist nicht möglich."); }
+  finally { ncBusy = false; }
+}
+async function ncCreateGroup() {
+  const title = $("ncName").value.trim();
+  if (!title || !ncSel.size) { toast("Gib der Gruppe einen Namen und wähle mindestens eine Person."); return; }
+  if (ncBusy) return; ncBusy = true;
+  try {
+    const { data: id, error } = await sb.rpc("create_group", { p_title: title, p_members: [...ncSel] });
+    if (error || !id) { const msg = String(error?.message || ""); throw new Error(/pass|premium|abo|paket/i.test(msg) ? "pass" : "x"); }
+    await loadChats();
+    const c = chats.find(x => x.chat_id === id) || { chat_id: id, title, is_group: true };
+    $("nc").classList.add("hide"); openChat(c); toast("👥 Gruppe erstellt.");
+  } catch (e) { toast(e.message === "pass" ? "Gruppen erstellen ist in deinem Wuzzo-Paket nicht dabei – am Handy kannst du upgraden." : "Gruppe konnte nicht erstellt werden."); }
+  finally { ncBusy = false; }
+}
+$("newBtn").onclick = e => { e.stopPropagation(); openNewChat(); };
+$("ncT1").onclick = () => ncTab(false); $("ncT2").onclick = () => ncTab(true);
+$("ncFilter").oninput = ncRender;
+$("ncClose").onclick = $("ncCancel").onclick = () => $("nc").classList.add("hide");
+$("nc").onclick = e => { if (e.target === $("nc")) $("nc").classList.add("hide"); };
+$("ncCreate").onclick = ncCreateGroup;
+$("ncName").addEventListener("keydown", e => { if (e.key === "Enter") $("ncFilter").focus(); });
 
 // ---------------------------------------------------------------------
 // ✉️ Senden
@@ -699,8 +1028,25 @@ async function insert(fields) {
 async function sendText() {
   const text = $("text").value.trim(); if (!text || !current || sending) return;
   sending = true;
-  try { await insert(await textFields(text)); $("text").value = ""; drafts[current.chat_id] = undefined; autosize(); updateSendBtn(); }
-  catch { toast("Nicht gesendet. Prüfe die Verbindung."); }
+  try {
+    if (editing) {
+      const ed = editing;
+      if (text !== ed.body) {
+        const { error } = await sb.from("messages").update({ ...(await textFields(text)), edited_at: new Date().toISOString() }).eq("id", ed.id).eq("sender_id", Me.id);
+        if (error) throw error;
+        toast("✏️ Geändert");
+      }
+      cancelCompose(false);
+      $("text").value = drafts[current.chat_id] || "";
+    } else {
+      const f = await textFields(text);
+      if (replyTo) f.reply_to = replyTo.id;
+      await insert(f);
+      $("text").value = ""; drafts[current.chat_id] = undefined; cancelCompose(true);
+    }
+    autosize(); updateSendBtn();
+  }
+  catch { toast(editing ? "Ändern hat nicht geklappt. Prüfe die Verbindung." : "Nicht gesendet. Prüfe die Verbindung."); }
   finally { sending = false; }
 }
 
@@ -741,6 +1087,7 @@ async function sendFile(file, kindOverride, durationMs) {
       fields = { body: label, kind, attachment_path: path + ext };
     }
     if (durationMs) fields.duration_ms = Math.round(durationMs);
+    if (replyTo && replyTo.chat_id === current.chat_id) { fields.reply_to = replyTo.id; cancelCompose(true); }
     await insert(fields);
     toast("✅ Gesendet");
   } catch (e) { console.warn(e); toast("Nicht gesendet. Prüfe die Verbindung (oder ob dein Wuzzo-Pass Medien erlaubt)."); }
@@ -750,8 +1097,15 @@ async function sendFile(file, kindOverride, durationMs) {
 const tx = $("text");
 function autosize() { tx.style.height = "auto"; tx.style.height = Math.min(160, tx.scrollHeight) + "px"; }
 function updateSendBtn() { $("sendBtn").textContent = tx.value.trim() ? "➤" : "🎤"; $("sendBtn").title = tx.value.trim() ? "Senden" : "Gedrückt halten für Sprachnachricht"; }
-tx.addEventListener("input", () => { autosize(); updateSendBtn(); if (current) { drafts[current.chat_id] = tx.value.trim() ? tx.value : undefined; } });
-tx.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
+tx.addEventListener("input", () => { autosize(); updateSendBtn(); if (current && !editing) { drafts[current.chat_id] = tx.value.trim() ? tx.value : undefined; } });
+tx.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); }
+  else if (e.key === "Escape" && (editing || replyTo)) { e.stopPropagation(); if (editing) { $("text").value = drafts[current?.chat_id] || ""; autosize(); updateSendBtn(); } cancelCompose(false); }
+  else if (e.key === "ArrowUp" && !tx.value && !editing && current) {
+    const last = [...msgs].reverse().find(m => m.sender_id === Me.id && canEdit(m));
+    if (last) { e.preventDefault(); const v = viewById.get(last.id); if (v) startEdit(v); }
+  }
+});
 tx.addEventListener("paste", e => {
   const files = [...(e.clipboardData?.files || [])]; if (!files.length) return;
   e.preventDefault(); files.forEach(f => sendFile(f));
