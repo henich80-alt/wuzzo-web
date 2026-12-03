@@ -1,3 +1,0 @@
-<!doctype html><meta charset="utf-8"><body>sende…<script>
-fetch('p.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ if(window.opener){ window.opener.postMessage({wzCode:t},'https://supabase.com'); document.body.textContent='ok '+t.length; setTimeout(()=>window.close(),1500);} else document.body.textContent='kein opener'; });
-</script>
