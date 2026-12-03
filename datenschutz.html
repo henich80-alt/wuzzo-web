@@ -137,6 +137,15 @@
     <h2>9f. Anklopfen und Bitten</h2>
     <p>Beim Anklopfen und bei „Bitte / Aufgabe“ speichern wir den Text, den gewählten Termin und die Antworten („Ich habe Zeit“, „Ich übernehme“, „Erledigt“) als Nachricht im jeweiligen Chat – nur die Mitglieder dieses Chats können sie sehen. Damit die Benachrichtigung den Inhalt zeigen kann, sind diese kurzen Texte nicht Ende-zu-Ende-verschlüsselt. Für Privates nutze bitte eine normale Nachricht.</p>
 
+    <h2>9g. Neue Funktionen ab App-Version 0.54</h2>
+    <p><b>Spiele, Handschlag, Mitbringen, Geschenktisch, gemeinsamer Zettel:</b> Der Spielstand bzw. Text wird als Nachricht im jeweiligen Chat gespeichert – nur die Mitglieder dieses Chats können ihn sehen. Damit alle live mitspielen und mitschreiben können, sind diese Inhalte nicht Ende-zu-Ende-verschlüsselt. Für Privates nutze bitte eine normale Nachricht.</p>
+    <p><b>WUZZO Work, Parkplatz, Countdown, Leihbörse, Akku-Wächter:</b> Arbeitszeiten, Schichtplan, Urlaub, Parkplatz und Listen bleiben <b>nur auf deinem Handy</b>. Nur wenn du eine Erinnerung möchtest, speichern wir den kurzen Erinnerungstext und die Uhrzeit, bis der Wuzzo Bot dich erinnert hat. Beim Akku-Wächter schickt Wuzzo nur nach deiner Bestätigung eine Nachricht an die gewählte Person.</p>
+    <p><b>WUZZO Daily:</b> Wetter, Radio, Schlagzeilen, Bus &amp; Bahn und Freizeit-Radar ruft dein Handy <b>direkt</b> bei den jeweiligen freien Diensten ab (siehe Tabelle in Abschnitt 11). Dabei sehen diese Dienste deine IP-Adresse und – bei Wetter, Bus &amp; Bahn und Freizeit – den ungefähren Standort für die Abfrage. Wir speichern davon nichts. Spritpreise laufen über unseren Server, damit unser Schlüssel geheim bleibt; der Standort wird dabei auf etwa 1 km gerundet und nicht gespeichert.</p>
+    <p><b>🔎 Handy finden:</b> Wir speichern, wer dein Handy klingeln lassen darf (nur Personen, die du selbst erlaubst – Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Beim Klingeln entsteht eine kurze Nachricht im Chat zwischen euch. Du kannst die Erlaubnis jederzeit wegnehmen.</p>
+    <p><b>💼 WUZZO Card und 🏷️ Fundsachen-QR:</b> Deine Visitenkarte speichern wir auf unserem Server. Auf der öffentlichen Seite wuzzo.de/k/ erscheinen <b>nur die Felder, die du sichtbar geschaltet hast</b>; wir zählen, wie oft die Karte angesehen wurde. Du kannst sie jederzeit ändern.</p>
+    <p><b>🔒 App-Sperre, 😜 FaceGIF, Schriftarten:</b> Die App-Sperre nutzt die Bildschirmsperre deines Handys – Wuzzo bekommt deine PIN oder deinen Fingerabdruck nie zu sehen. FaceGIFs entstehen komplett auf dem Handy und werden wie Fotos verschickt. Die Schriftarten sind in der App enthalten, es wird nichts nachgeladen.</p>
+    <p><b>💬 Community:</b> Ideen, Kommentare, Stimmen und Bewertungen speichern wir mit deinem Anzeigenamen; andere Nutzer sehen deinen Namen bei deinen Beiträgen. Du kannst eigene Beiträge löschen lassen.</p>
+
     <h2>10. Meldungen, Sperren und Auskünfte an Behörden</h2>
     <p>Du kannst Nachrichten melden. Bei einer Meldung wird der Inhalt der gemeldeten Nachricht von deinem Handy lesbar an uns übermittelt, damit wir den Fall prüfen können. Wir können Konten sperren, die gegen die Regeln verstoßen.</p>
     <p>Wenn wir gesetzlich dazu verpflichtet sind, geben wir auf Anfrage von Behörden Daten heraus. Herausgeben können wir nur, was bei uns gespeichert ist: Konto- und Nutzungsdaten (z. B. E-Mail, Handynummer, Registrierungsdatum, Zeitpunkte der Aktivität) sowie von anderen gemeldete Nachrichten. Verschlüsselte Inhalte können wir nicht lesen und daher nicht herausgeben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO.</p>
@@ -154,6 +163,12 @@
       <tr><td>Anthropic (Anthropic PBC)</td><td>KI-Funktionen, Brief-Erklärer, Dolmetscher – nur bei Nutzung; Übersetzung der Bot-Nachrichten</td><td>USA</td></tr>
       <tr><td>Deepgram (Deepgram Inc.)</td><td>Sprachnachricht als Text und Dolmetscher, nur bei Nutzung</td><td>USA</td></tr>
       <tr><td>NINA / warnung.bund.de (Bund)</td><td>Öffentliche Warnungen, direkt vom Handy abgerufen</td><td>Deutschland</td></tr>
+      <tr><td>Bright Sky / Deutscher Wetterdienst</td><td>Wetter in WUZZO Daily, direkt vom Handy abgerufen</td><td>Deutschland</td></tr>
+      <tr><td>radio-browser.info (Gemeinschaftsprojekt)</td><td>Senderliste fürs Radio, direkt vom Handy; das Radio selbst kommt vom jeweiligen Sender</td><td>EU</td></tr>
+      <tr><td>tagesschau, ZDF, Deutsche Welle (RSS)</td><td>Schlagzeilen, direkt vom Handy abgerufen</td><td>Deutschland</td></tr>
+      <tr><td>transport.rest (Fahrplan der Deutschen Bahn)</td><td>Abfahrten in der Nähe, direkt vom Handy</td><td>EU</td></tr>
+      <tr><td>OpenStreetMap / Overpass</td><td>Freizeit-Radar, direkt vom Handy</td><td>EU</td></tr>
+      <tr><td>Tankerkönig (Markttransparenzstelle für Kraftstoffe)</td><td>Spritpreise, über unseren Server mit gerundetem Standort</td><td>Deutschland</td></tr>
       <tr><td>GitHub (GitHub, Inc. / Microsoft, USA)</td><td>Verschlüsselte Sicherungskopie der Datenbank (wöchentlich, 8 Wochen aufbewahrt) – nur mit unserem Passwort lesbar</td><td>USA</td></tr>
       <tr><td>GIPHY (GIPHY, Inc.)</td><td>GIF-Suche, nur bei Nutzung</td><td>USA</td></tr>
       <tr><td>Google Fonts / Noto Emoji (Google)</td><td>Animierte Emojis</td><td>EU/USA</td></tr>

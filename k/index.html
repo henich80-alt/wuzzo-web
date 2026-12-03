@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WUZZO Card</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.png">
+<style>
+  :root{--bg:#07050d;--card:#1c1331;--line:#33245a;--text:#f3edff;--muted:#a897d0;--vi:#b06cff;--volt:#2ee6ff}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 30% 0%,#2a1650,#07050d 60%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+  .c{width:100%;max-width:420px;background:linear-gradient(160deg,#3a2363,var(--card));border:1px solid var(--line);border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 20px 60px #0008}
+  .ph{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--vi);background:#120c1e}
+  h1{margin:12px 0 2px;font-size:28px} .job{color:var(--vi);font-weight:700;font-size:18px} .firm{color:var(--muted);margin-top:2px}
+  .btns{display:flex;justify-content:center;gap:16px;margin:20px 0 10px;flex-wrap:wrap}
+  .b{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text);text-decoration:none;font-size:13.5px}
+  .b i{width:56px;height:56px;border-radius:50%;background:#5b3c94;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+  .row{display:flex;gap:10px;text-align:left;padding:8px 0;border-top:1px solid #ffffff14;font-size:15px;white-space:pre-wrap}
+  .main{display:block;margin-top:16px;padding:14px;border-radius:16px;background:var(--vi);color:#fff;font-weight:800;text-decoration:none;font-size:16px;border:0;width:100%;cursor:pointer}
+  .alt{background:transparent;border:1px solid var(--vi)}
+  .foot{margin-top:18px;color:var(--muted);font-size:12.5px} .foot a{color:var(--volt)}
+  .err{color:var(--muted);padding:40px 0}
+.found{background:#fff6d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;line-height:1.4}.found b{display:block;font-size:17px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="c" id="c"><div class="err">Lädt …</div></div>
+<script>
+(function(){
+  var SB = "https://hbusxiioorpsskzvjxza.supabase.co", KEY = "sb_publishable_ZUZ5BuGvwXJWtzaN9OrASQ_mzcCslb1";
+  var qs = new URLSearchParams(location.search), code = qs.get("c") || "", found = qs.get("f") === "1"; // 🏷️ f=1 = Fundsachen-QR
+  var box = document.getElementById("c");
+  function el(t, cls, txt){ var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function fail(t){ box.innerHTML = ""; box.append(el("div","err",t), foot()); }
+  function foot(){ var f = el("div","foot"); f.append("Digitale Visitenkarte von "); var a = el("a",null,"WUZZO"); a.href = "https://wuzzo.de/"; f.append(a, " – dem Messenger für Familie & Alltag"); return f; }
+  if (!/^[a-z0-9]{6,12}$/.test(code)){ fail("Diese Visitenkarte gibt es nicht."); return; }
+  fetch(SB + "/rest/v1/rpc/card_public", { method:"POST", headers:{ apikey:KEY, "Content-Type":"application/json" }, body: JSON.stringify({ p_code: code }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(c){
+      if (!c){ fail("Diese Visitenkarte gibt es nicht (mehr)."); return; }
+      var d = c.data || {}; box.innerHTML = "";
+      if (found){
+        var fb = el("div","found");
+        fb.append(el("b",null,"🙏 Etwas gefunden? Danke!"), el("div",null,"Das gehört " + (d.name || "einem WUZZO-Nutzer") + ". Schreib ihm/ihr einfach über WUZZO – deine und seine Nummer bleiben dabei geheim."));
+        box.append(fb);
+      }
+      document.title = (d.name || "Visitenkarte") + " – WUZZO Card";
+      if (c.photo){ var img = el("img","ph"); img.src = c.photo; img.alt = ""; box.append(img); }
+      if (d.name) box.append(el("h1",null,d.name));
+      if (d.beruf) box.append(el("div","job",d.beruf));
+      if (d.firma) box.append(el("div","firm",d.firma));
+      var bt = el("div","btns");
+      function btn(icon, label, href){ var a = el("a","b"); a.href = href; var i = el("i",null,icon); a.append(i, document.createTextNode(label)); bt.append(a); }
+      if (d.phone) btn("📞","Anrufen","tel:" + d.phone.replace(/[^+0-9]/g,""));
+      if (c.add) btn("💬","Chat","https://wuzzo.de/?add=" + encodeURIComponent(c.add));
+      if (d.email) btn("✉️","E-Mail","mailto:" + d.email);
+      if (d.web) btn("🌐","Webseite", /^https?:/.test(d.web) ? d.web : "https://" + d.web);
+      if (bt.children.length) box.append(bt);
+      [["📍","adresse"],["🕒","zeiten"],["📝","text"]].forEach(function(x){ if (d[x[1]]){ var r = el("div","row"); r.append(el("span",null,x[0]), el("span",null,d[x[1]])); box.append(r); } });
+      // 📇 In Kontakte speichern (vCard – bleibt auf deinem Handy)
+      var save = el("button","main","📇 In Kontakte speichern");
+      save.onclick = function(){
+        var esc = function(s){ return String(s || "").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); };
+        var v = ["BEGIN:VCARD","VERSION:3.0","FN:" + esc(d.name || "Kontakt"),"N:" + esc(d.name || "") + ";;;;"];
+        if (d.firma) v.push("ORG:" + esc(d.firma)); if (d.beruf) v.push("TITLE:" + esc(d.beruf));
+        if (d.phone) v.push("TEL;TYPE=CELL:" + d.phone); if (d.email) v.push("EMAIL:" + d.email);
+        if (d.web) v.push("URL:" + d.web); if (d.adresse) v.push("ADR;TYPE=WORK:;;" + esc(d.adresse) + ";;;;");
+        v.push("NOTE:" + esc("WUZZO Card: " + location.href), "END:VCARD");
+        var blob = new Blob([v.join("\r\n")], { type:"text/vcard" }), a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = (d.name || "kontakt").replace(/[^\wäöüÄÖÜß -]/g,"") + ".vcf"; a.click();
+      };
+      if (!found) box.append(save);
+      if (c.add){ var w = el("a", found ? "main" : "main alt", found ? "💬 Besitzer über WUZZO benachrichtigen" : "💬 In WUZZO schreiben"); w.href = "https://wuzzo.de/?add=" + encodeURIComponent(c.add); box.append(w); }
+      box.append(foot());
+    }).catch(function(){ fail("Gerade keine Verbindung – bitte später nochmal öffnen."); });
+})();
+</script>
+</body>
+</html>
