@@ -393,6 +393,7 @@ function demoRpc(name, p){
     if (!p.p_start && run){ run.ended_at = new Date().toISOString(); run.minutes = Math.max(1, Math.round((Date.now() - new Date(run.started_at)) / 60000)); }
     return null; }
   if (name === "admin_worklog_add"){ (S.demoWork = S.demoWork || []).unshift({ id:Date.now(), day:p.p_day, minutes:p.p_minutes, kind:"manuell", note:p.p_note || "" }); return null; }
+  if (name === "admin_dev_rate"){ if (p && p.p_rate != null) S.demoRate = p.p_rate; return S.demoRate ?? 60; }
   if (name === "admin_worklog_delete"){ S.demoWork = (S.demoWork || []).filter(r => r.id !== p.p_id); return null; }
   if (name === "admin_recurring_list") return S.demoRec || (S.demoRec = [
     { id:1, kind:"ausgabe", category:"Apple Entwicklerkonto", counterparty:"Apple", amount:99, currency:"USD", every:"jahr", day:1, month:1, active:true },
@@ -1825,7 +1826,8 @@ function renderWorktime(main){
   const dayOf = d => new Date(d + "T12:00:00");
   const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const KIND = { geschaetzt:"🤖 geschätzt", stempel:"⏱️ gestempelt", manuell:"✍️ nachgetragen" };
-  const load = () => rpc("admin_worklog").then(rows => draw(rows || [])).catch(e => { box.replaceChildren($("p","note","Noch nicht eingerichtet: plus54d-arbeitszeit.sql fehlt in Supabase. (" + e.message + ")")); });
+  let rate = 60; // 💶 Programmierer-Stundensatz (in der Datenbank gespeichert)
+  const load = () => Promise.all([rpc("admin_worklog"), rpc("admin_dev_rate", {}).catch(() => 60)]).then(([rows, r]) => { rate = Number(r) || 60; draw(rows || []); }).catch(e => { box.replaceChildren($("p","note","Noch nicht eingerichtet: plus54d-arbeitszeit.sql fehlt in Supabase. (" + e.message + ")")); });
   const act = (fn) => Promise.resolve(fn()).then(load).catch(e => alert("Das hat nicht geklappt: " + e.message));
   let tick = null;
   function draw(rows){
@@ -1847,24 +1849,23 @@ function renderWorktime(main){
     tile("📅 Diese Woche", hm(week), week > 20 * 60 ? "🔴 über 20 Std. – Nebenerwerb im Blick behalten" : week > 15 * 60 ? "🟡 nah an 20 Std." : "🟢 unter 20 Std.");
     tile("🗓️ " + now.toLocaleDateString("de-DE", { month:"long" }), hm(month), "");
     tile("⌀ pro Arbeitstag", hm(days ? total / days : 0), "");
-    // 💶 Was ist die Zeit wert? (Stundensatz merkt sich dieser Browser)
-    let rate = 0; try { rate = Number(localStorage.getItem("wz_rate")) || 0; } catch (_) {}
-    tile("💶 Wert deiner Zeit", rate ? eur(total / 60 * rate) : "–", rate ? "bei " + eur(rate) + " pro Std." : "Stundensatz unten eintragen");
+    tile("💶 Wert deiner Arbeit", eur(total / 60 * rate), "als Programmierer · " + eur(rate) + " pro Std.");
+    tile("💶 Diesen Monat wert", eur(month / 60 * rate), "");
     tiles.style.gridTemplateColumns = "repeat(auto-fit,minmax(180px,1fr))";
     box.append(tiles);
 
     // Stundensatz einstellen
-    const rc = $("div","card"); rc.append($("b",null,"💶 Was kostet eine Stunde?"));
+    const rc = $("div","card"); rc.append($("b",null,"💶 Dein Stundensatz als Programmierer"));
     const rl = $("div"); rl.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px";
-    const ri = $("input"); ri.type = "number"; ri.step = "0.5"; ri.min = "0"; ri.value = rate ? String(rate) : ""; ri.placeholder = "z. B. 22"; ri.style.width = "120px";
-    const rb = $("button","btn","Übernehmen");
-    rb.onclick = () => { try { localStorage.setItem("wz_rate", String(parseFloat(String(ri.value).replace(",", ".")) || 0)); } catch (_) {} draw(rows); };
+    const ri = $("input"); ri.type = "number"; ri.step = "1"; ri.min = "0"; ri.value = String(rate); ri.style.width = "120px";
+    const rb = $("button","btn primary","Speichern");
+    rb.onclick = () => { const v = parseFloat(String(ri.value).replace(",", ".")); if (!(v >= 0)) return; act(() => rpc("admin_dev_rate", { p_rate:v })); };
     rl.append($("span",null,"€ pro Stunde:"), ri, rb);
-    [["Mindestlohn", 13.9], ["App-Entwickler (Markt)", 75]].forEach(([t, v]) => {
+    [["Einsteiger", 45], ["Freiberufler üblich", 60], ["Erfahren", 80], ["Profi / Agentur", 100]].forEach(([t, v]) => {
       const q = $("button","btn", t + " " + eur(v)); q.onclick = () => { ri.value = String(v); rb.onclick(); }; rl.append(q);
     });
     rc.append(rl);
-    rc.append($("p","note","Trag deinen eigenen Stundenlohn ein (Monatslohn brutto ÷ ca. 173 Std.) – er bleibt nur in diesem Browser gespeichert. Freie App-Entwickler nehmen in Deutschland meist 60–100 €/Std."));
+    rc.append($("p","note","So viel würde deine Arbeit an Wuzzo kosten, wenn du einen Programmierer dafür bezahlen müsstest. Freie App-Entwickler nehmen in Deutschland meist 60–100 € pro Stunde. Der Wert ist eine Übersicht für dich – kein Lohn und keine Steuer-Ausgabe."));
     box.append(rc);
 
     // Stempeluhr
@@ -1902,7 +1903,7 @@ function renderWorktime(main){
       const lab = $("span",null,"ab " + new Date(k + "T12:00:00").toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit" })); lab.style.width = "80px";
       const bar = $("div"); bar.style.cssText = "flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden";
       const fill = $("div"); fill.style.cssText = "height:100%;width:" + (m / max * 100) + "%;background:" + (m > 1200 ? "#ff5f7a" : m > 900 ? "#ffc94d" : "#2ee59d"); bar.append(fill);
-      const v = $("b",null,hm(m)); v.style.width = "90px"; v.style.textAlign = "right";
+      const v = $("b",null,hm(m) + " · " + eur(m / 60 * rate)); v.style.width = "190px"; v.style.textAlign = "right";
       r.append(lab, bar, v); wc.append(r);
     });
     wc.append($("p","note","Grün unter 15 Std., gelb 15–20 Std., rot über 20 Std. pro Woche (Richtwert für „nebenberuflich“ bei der Krankenkasse – keine Rechtsberatung)."));
@@ -1914,15 +1915,15 @@ function renderWorktime(main){
     head.append($("b",null,"🧾 Alle Einträge"));
     const csv = $("button","btn","⬇️ Als Tabelle (CSV) speichern");
     csv.onclick = () => {
-      const lines = [["Datum","Minuten","Stunden","Art","Notiz"].join(";")].concat(rows.map(r => [r.day, Math.round(live(r)), (live(r) / 60).toFixed(2).replace(".", ","), (KIND[r.kind] || r.kind).replace(/^\S+ /, ""), '"' + String(r.note || "").replace(/"/g, '""') + '"'].join(";")));
+      const lines = [["Datum","Minuten","Stunden","Wert (" + String(rate).replace(".", ",") + " €/Std.)","Art","Notiz"].join(";")].concat(rows.map(r => [r.day, Math.round(live(r)), (live(r) / 60).toFixed(2).replace(".", ","), (live(r) / 60 * rate).toFixed(2).replace(".", ","), (KIND[r.kind] || r.kind).replace(/^\S+ /, ""), '"' + String(r.note || "").replace(/"/g, '""') + '"'].join(";")));
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv" })); a.download = "wuzzo-arbeitszeit.csv"; a.click();
     };
     head.append(csv); lc.append(head);
     const tw = $("div","tablewrap"); const tbl = $("table"); tbl.style.minWidth = "0"; tw.append(tbl); tw.style.marginTop = "8px";
-    const th = $("tr"); ["Datum","Dauer","Art","Notiz",""].forEach(x => th.append($("th",null,x))); tbl.append(th);
+    const th = $("tr"); ["Datum","Dauer","Wert","Art","Notiz",""].forEach(x => th.append($("th",null,x))); tbl.append(th);
     rows.forEach(r => {
       const tr = $("tr");
-      tr.append($("td",null,dayOf(r.day).toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit", year:"numeric" })), $("td",null,hm(live(r)) + (r === run ? " ⏳" : "")), $("td",null,KIND[r.kind] || r.kind), $("td",null,r.note || ""));
+      tr.append($("td",null,dayOf(r.day).toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit", year:"numeric" })), $("td",null,hm(live(r)) + (r === run ? " ⏳" : "")), $("td",null,eur(live(r) / 60 * rate)), $("td",null,KIND[r.kind] || r.kind), $("td",null,r.note || ""));
       const del = $("button","btn","🗑️"); del.title = "Eintrag löschen";
       del.onclick = () => { if (confirm("Diesen Eintrag löschen?")) act(() => rpc("admin_worklog_delete", { p_id:r.id })); };
       const td = $("td"); td.append(del); tr.append(td); tbl.append(tr);
