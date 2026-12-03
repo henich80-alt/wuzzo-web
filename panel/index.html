@@ -2371,7 +2371,7 @@ function openInviteDetail(i){
       .forEach(([k,v]) => { const d = $("div",null,k); d.append($("b",null,v)); f.append(d); });
     p.append(f);
     const s = $("div","dsec"); s.append($("h3",null,"So geht's weiter"));
-    s.append($("p","note","1. „Einladung kopieren“ und per WhatsApp schicken. 2. Gmail in der Play Console bei den Testern eintragen und hier „In Play eingetragen“ antippen. Sobald sich die Person anmeldet, steht sie normal in der Liste."));
+    s.append($("p","note","1. „Einladung kopieren“ und per Nachricht oder E-Mail schicken. 2. Gmail in der Play Console bei den Testern eintragen und hier „In Play eingetragen“ antippen. Sobald sich die Person anmeldet, steht sie normal in der Liste."));
     const o = $("div","opts");
     const b1 = $("button","opt","📋 Einladung kopieren"); b1.onclick = () => copyText(inviteText(i, S.inviteApk), b1);
     const b2 = $("button","opt" + (i.play_added ? " on" : ""), i.play_added ? "▶️ Doch nicht in Play" : "▶️ In Play eingetragen");
@@ -3657,7 +3657,7 @@ function inviteCard(){
     out.textContent = "";
     try {
       await rpc("admin_add_invite", { p_name:fName.value, p_email:fMail.value, p_gmail:fGmail.value, p_note:fNote.value });
-      out.textContent = "✅ " + fName.value + " ist eingetragen. Jetzt bei der Person „📋 Einladung“ antippen und per WhatsApp schicken.";
+      out.textContent = "✅ " + fName.value + " ist eingetragen. Jetzt bei der Person „📋 Einladung“ antippen und per Nachricht oder E-Mail schicken.";
       fName.value = fMail.value = fGmail.value = fNote.value = "";
       loadInvites(listBox);
     } catch(e){ out.textContent = "❌ " + e.message.replace(/^.*?:\s*/, ""); }
