@@ -6,7 +6,7 @@
 <title>Wuzzo am PC</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icon.png">
-<!-- 💻 Wuzzo 0.49.8 – Wuzzo am PC. Kosten: 0 €. -->
+<!-- 💻 Wuzzo am PC (Menü ab 0.54.5). Kosten: 0 €. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -104,6 +104,25 @@ a{color:var(--volt)}
   .back{display:inline-block}
   #msgs{padding:12px 10px}
 }
+/* ---------- ☰ Menü (ab 0.54.5) ---------- */
+.brand{height:46px;margin:-6px 0;width:auto;display:block}
+#menu{position:absolute;top:56px;right:12px;width:280px;background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:6px;z-index:15;box-shadow:0 12px 40px #000c}
+#menu button,#menu a{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:10px 12px;border-radius:10px;text-decoration:none;font-size:14.5px}
+#menu button:hover,#menu a:hover{background:var(--panel)}
+#menu .mi{width:22px;text-align:center;font-size:17px}
+#menu .ms{margin-left:auto;color:var(--muted);font-size:12.5px}
+#menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+#menu .ver{color:var(--muted);font-size:12px;padding:6px 12px 4px}
+#side{position:relative}
+#keys{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:25}
+#keys .box{background:var(--deep);border:1px solid var(--line);border-radius:18px;padding:22px 26px;max-width:420px;width:92%}
+#keys h3{margin:0 0 12px}
+#keys table{width:100%;border-collapse:collapse;font-size:14px}
+#keys td{padding:6px 4px;border-bottom:1px solid rgba(34,48,106,.6)}
+#keys td+td{white-space:nowrap;text-align:right}
+#keys kbd{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font:inherit;font-size:13px}
+#keys .ok{margin-top:16px;width:100%;padding:10px;border:0;border-radius:12px;background:var(--volt);color:#060a1f;font-weight:800}
+body.fs-s{font-size:13.5px} body.fs-l{font-size:17px} body.fs-xl{font-size:19px}
 </style>
 </head>
 <body>
@@ -129,10 +148,22 @@ a{color:var(--volt)}
 <div id="app" class="hide">
   <aside id="side">
     <div class="shead">
-      <div class="logo">WUZ<span>ZO</span></div>
+      <img class="brand" src="../wuzzo-logo.png" alt="WUZZO" onerror="this.outerHTML='<div class=&quot;logo&quot;>WUZ<span>ZO</span></div>'">
       <div style="flex:1"></div>
       <button class="icon" id="notifBtn" title="Benachrichtigungen einschalten">🔔</button>
-      <button class="icon" id="logoutBtn" title="Am PC abmelden">🚪</button>
+      <button class="icon" id="menuBtn" title="Menü" style="font-size:22px">☰</button>
+    </div>
+    <div id="menu" class="hide">
+      <button id="mNotif"><span class="mi">🔔</span>Benachrichtigungen<span class="ms" id="mNotifS"></span></button>
+      <button id="mFont"><span class="mi">🔤</span>Schriftgröße<span class="ms" id="mFontS"></span></button>
+      <button id="mKeys"><span class="mi">⌨️</span>Tastenkürzel</button>
+      <hr>
+      <a href="../hilfe.html" target="_blank" rel="noopener"><span class="mi">❓</span>Hilfe</a>
+      <a href="../app/" target="_blank" rel="noopener"><span class="mi">📱</span>Wuzzo-App holen</a>
+      <a href="../datenschutz.html" target="_blank" rel="noopener"><span class="mi">🔒</span>Datenschutz</a>
+      <hr>
+      <button id="mLogout"><span class="mi">🚪</span>Am PC abmelden</button>
+      <div class="ver">Wuzzo am PC · Chats, Fotos, Dateien und Sprachnachrichten</div>
     </div>
     <input id="search" placeholder="🔎 Chats suchen …">
     <div id="chats"></div>
@@ -160,6 +191,14 @@ a{color:var(--volt)}
   </main>
 </div>
 <div id="toast" class="hide"></div>
+<div id="keys" class="hide"><div class="box"><h3>⌨️ Tastenkürzel</h3><table>
+<tr><td>Nachricht senden</td><td><kbd>Enter</kbd></td></tr>
+<tr><td>Neue Zeile</td><td><kbd>Umschalt</kbd> + <kbd>Enter</kbd></td></tr>
+<tr><td>Foto aus der Zwischenablage senden</td><td><kbd>Strg</kbd> + <kbd>V</kbd></td></tr>
+<tr><td>Chat suchen</td><td><kbd>Strg</kbd> + <kbd>K</kbd></td></tr>
+<tr><td>Menü / Bild / Fenster schließen</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>Sprachnachricht</td><td>🎤 gedrückt halten</td></tr>
+</table><button class="ok" id="keysOk">Alles klar</button></div></div>
 <div id="viewer" class="hide"><img alt=""></div>
 
 <script>
@@ -613,7 +652,35 @@ $("notifBtn").onclick = async () => {
   await Notification.requestPermission(); updateNotifBtn();
   if (Notification.permission === "granted") toast("🔔 Benachrichtigungen sind an.");
 };
-$("logoutBtn").onclick = () => { if (confirm("Wuzzo an diesem PC abmelden?")) logout(); };
+// ☰ Menü
+const FS = [["fs-s", "klein"], ["", "normal"], ["fs-l", "groß"], ["fs-xl", "sehr groß"]];
+let fsIdx = 1;
+try { const v = parseInt(localStorage.getItem("wz_pc_fs") || "1", 10); if (v >= 0 && v < FS.length) fsIdx = v; } catch (_) {}
+function applyFont() {
+  FS.forEach(f => f[0] && document.body.classList.remove(f[0]));
+  if (FS[fsIdx][0]) document.body.classList.add(FS[fsIdx][0]);
+  $("mFontS").textContent = FS[fsIdx][1];
+}
+applyFont();
+function menuStatus() {
+  const ok = "Notification" in window;
+  $("mNotif").classList.toggle("hide", !ok);
+  if (ok) $("mNotifS").textContent = Notification.permission === "granted" ? "an" : (Notification.permission === "denied" ? "gesperrt" : "aus");
+}
+function closeMenu() { $("menu").classList.add("hide"); }
+$("menuBtn").onclick = e => { e.stopPropagation(); menuStatus(); $("menu").classList.toggle("hide"); };
+$("menu").onclick = e => e.stopPropagation();
+document.addEventListener("click", closeMenu);
+$("mNotif").onclick = async () => { closeMenu(); await $("notifBtn").onclick(); };
+$("mFont").onclick = () => { fsIdx = (fsIdx + 1) % FS.length; try { localStorage.setItem("wz_pc_fs", String(fsIdx)); } catch (_) {} applyFont(); };
+$("mKeys").onclick = () => { closeMenu(); $("keys").classList.remove("hide"); };
+$("keysOk").onclick = () => $("keys").classList.add("hide");
+$("keys").onclick = e => { if (e.target === $("keys")) $("keys").classList.add("hide"); };
+$("mLogout").onclick = () => { closeMenu(); if (confirm("Wuzzo an diesem PC abmelden?")) logout(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeMenu(); $("keys").classList.add("hide"); $("viewer").classList.add("hide"); $("emojis").classList.add("hide"); }
+  if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "k" && !$("app").classList.contains("hide")) { e.preventDefault(); $("app").classList.remove("open"); $("search").focus(); $("search").select(); }
+});
 
 // ---------------------------------------------------------------------
 // ✉️ Senden
