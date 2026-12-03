@@ -386,6 +386,10 @@ async function rpc(name, params){
   return data;
 }
 function demoRpc(name, p){
+  if (name === "admin_community") return { reports_open:1, week:{ new_ideas:3, new_bugs:1, new_comments:7, top:[{ id:1, title:"WUZZO Radio im Hintergrund", kind:"idea", votes:128 }] }, ratings:{ gesamt:4.6, count:31, design:4.7, bedienung:4.4, chats:4.8, anrufe:4.3, uebersetzen:4.9 }, rating_texts:[],
+    posts:[{ id:1, kind:"idea", title:"WUZZO Radio im Hintergrund", body:"Radio soll beim Chatten weiterlaufen.", status:"geplant", votes:128, name:"Michael", user_id:"u1", created_at:new Date().toISOString(), reports:0, comments:[{ id:5, name:"Anna", user_id:"u2", body:"Ja bitte!", reports:0 }] },
+           { id:2, kind:"lob", title:"Automatische Übersetzung", body:"Klappt super mit meiner Oma.", status:"neu", votes:96, name:"Anna", user_id:"u2", created_at:new Date().toISOString(), reports:0, comments:[] },
+           { id:3, kind:"help", title:"Wie stelle ich das Radio ab?", body:"", status:"neu", votes:4, name:"Julia", user_id:"u3", created_at:new Date().toISOString(), reports:1, report_reasons:["Spam oder Werbung"], comments:[] }] };
   if (name === "admin_legal_check"){ if (p && p.p_data) S.demoLegal = p.p_data; return S.demoLegal || {}; }
   if (name === "admin_worklog") return S.demoWork || (S.demoWork = [{"id": 1, "day": "2026-12-03", "minutes": 59, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 2, "day": "2026-12-02", "minutes": 134, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 3, "day": "2026-12-01", "minutes": 36, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 4, "day": "2026-11-30", "minutes": 50, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 5, "day": "2026-11-29", "minutes": 126, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 6, "day": "2026-11-28", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 7, "day": "2026-11-27", "minutes": 331, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 8, "day": "2026-11-26", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 9, "day": "2026-11-25", "minutes": 110, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 10, "day": "2026-11-24", "minutes": 7, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 11, "day": "2026-11-23", "minutes": 629, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 12, "day": "2026-11-22", "minutes": 185, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 13, "day": "2026-11-21", "minutes": 164, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 14, "day": "2026-11-20", "minutes": 197, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 15, "day": "2026-11-19", "minutes": 171, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 16, "day": "2026-11-18", "minutes": 60, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 17, "day": "2026-11-17", "minutes": 34, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 18, "day": "2026-11-16", "minutes": 301, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 19, "day": "2026-11-15", "minutes": 333, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 20, "day": "2026-11-14", "minutes": 326, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 21, "day": "2026-11-13", "minutes": 219, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 22, "day": "2026-11-12", "minutes": 631, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 23, "day": "2026-11-11", "minutes": 309, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 24, "day": "2026-11-10", "minutes": 291, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 25, "day": "2026-11-09", "minutes": 623, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 26, "day": "2026-11-08", "minutes": 473, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 27, "day": "2026-11-07", "minutes": 120, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}]);
   if (name === "admin_worklog_clock"){ S.demoWork = S.demoWork || [];
@@ -2132,7 +2136,8 @@ function renderBlick(main){
 }
 
 /* ---------- 💬 ab 0.54: WUZZO Community (Mini-Forum) ---------- */
-const CSTAT = { neu:"⚪ Neu", pruefung:"🟡 Wird geprüft", geplant:"🔵 Geplant", entwicklung:"🟣 In Entwicklung", test:"🟠 Testphase", fertig:"🟢 Umgesetzt", abgelehnt:"🔴 Abgelehnt" };
+const CSTAT = { neu:"⚪ Vorgeschlagen", pruefung:"🟡 Wird geprüft", geplant:"🔵 In Planung", entwicklung:"🟣 In Entwicklung", test:"🟠 Wird getestet", fertig:"🟢 Veröffentlicht", abgelehnt:"🔴 Abgelehnt" };
+const CKIND = { idea:"💡", bug:"🐞", lob:"💬", help:"❓", news:"📢", poll:"🗳️" };
 function renderCommunity(main){
   const box = $("div"); box.append($("p","note","Lädt …")); main.append(box);
   rpc("admin_community").then(d => {
@@ -2144,11 +2149,12 @@ function renderCommunity(main){
     tile("🐞 Neue Fehler (7 Tage)", nf(w.new_bugs || 0));
     tile("💬 Kommentare (7 Tage)", nf(w.new_comments || 0));
     tile("⭐ Bewertung", (r.gesamt ?? "–") + " / 5", nf(r.count || 0) + " Bewertungen");
+    tile("🚩 Gemeldet", nf(d.reports_open || 0), (d.reports_open ? "bitte prüfen" : "alles ruhig"));
     box.append(tiles);
     // 📊 Wochenbericht
     const wb = $("div","card wide"); wb.style.margin = "12px 0";
     wb.append($("b",null,"📊 Wochenbericht – das wünschen sich die Nutzer am meisten"));
-    (w.top || []).forEach((t, i) => { const r2 = $("div","kv"); r2.append($("span",null,(i + 1) + ". " + (t.kind === "bug" ? "🐞 " : "💡 ") + t.title), $("b",null,"👍 " + t.votes)); wb.append(r2); });
+    (w.top || []).forEach((t, i) => { const r2 = $("div","kv"); r2.append($("span",null,(i + 1) + ". " + (CKIND[t.kind] || "💡") + " " + t.title), $("b",null,"👍 " + t.votes)); wb.append(r2); });
     if (!(w.top || []).length) wb.append($("p","note","Noch keine offenen Vorschläge."));
     const areas = [["design","Design"],["bedienung","Bedienung"],["chats","Chats"],["anrufe","Anrufe"],["uebersetzen","Übersetzen"]];
     wb.append($("p","note","⭐ Bereiche: " + areas.map(([k, t]) => t + " " + (r[k] ?? "–")).join(" · ")));
@@ -2163,12 +2169,20 @@ function renderCommunity(main){
         if (opts.length < 2 || opts.length > 6){ alert("Bitte 2 bis 6 Antworten."); return; }
         act_(() => rpc("community_create", { p_kind:"poll", p_title:t, p_body:"", p_options:opts, p_version:null })).then(() => render());
       };
-      box.append(nb);
+      const nw = $("button","btn","📢 Neuigkeit schreiben");
+      nw.onclick = () => {
+        const t = prompt("Überschrift der Neuigkeit (z. B. „Wuzzo 0.54 ist da“):"); if (!t) return;
+        const b = prompt("Text (alle Nutzer sehen ihn in der Community unter 📢 Neuigkeiten):", ""); if (b === null) return;
+        act_(() => rpc("community_create", { p_kind:"news", p_title:t, p_body:b, p_options:null, p_version:null })).then(() => render());
+      };
+      const bar = $("div"); bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap"; bar.append(nb, nw); box.append(bar);
     }
     // Beiträge
-    const F = [["offen","Offen", p => !["fertig","abgelehnt"].includes(p.status) && !p.hidden && !p.merged_into],["idea","💡 Ideen", p => p.kind === "idea"],["bug","🐞 Fehler", p => p.kind === "bug"],
-               ["poll","🗳️ Abstimmungen", p => p.kind === "poll"],["fertig","🟢 Umgesetzt", p => p.status === "fertig"],["alle","Alle", p => true]];
-    if (!S.cfilter) S.cfilter = "offen";
+    const F = [["gemeldet","🚩 Gemeldet", p => p.reports > 0 || (p.comments || []).some(c => c.reports > 0)],
+               ["offen","Offen", p => ["idea","bug","help"].includes(p.kind) && !["fertig","abgelehnt"].includes(p.status) && !p.hidden && !p.merged_into],["idea","💡 Ideen", p => p.kind === "idea"],["bug","🐞 Probleme", p => p.kind === "bug"],
+               ["lob","💬 Lob & Kritik", p => p.kind === "lob"],["help","❓ Hilfe", p => p.kind === "help"],["news","📢 Neuigkeiten", p => p.kind === "news"],
+               ["poll","🗳️ Umfragen", p => p.kind === "poll"],["fertig","🟢 Veröffentlicht", p => ["idea","bug"].includes(p.kind) && p.status === "fertig"],["alle","Alle", p => true]];
+    if (!S.cfilter) S.cfilter = d.reports_open ? "gemeldet" : "offen";
     const fl = $("div","filters"); fl.style.marginTop = "12px";
     F.forEach(([k, t, fn]) => { const n = (d.posts || []).filter(fn).length; const c = $("button","chip", t + " " + n); c.setAttribute("aria-pressed", String(S.cfilter === k)); c.onclick = () => { S.cfilter = k; render(); }; fl.append(c); });
     box.append(fl);
@@ -2178,21 +2192,26 @@ function renderCommunity(main){
     posts.forEach(p => {
       const c = $("div","card wide"); c.style.marginBottom = "10px"; if (p.hidden) c.style.opacity = ".5";
       const top = $("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap";
-      top.append($("b",null,(p.kind === "bug" ? "🐞 " : p.kind === "poll" ? "🗳️ " : "💡 ") + p.title + (p.merged_into ? "  ↪️ zusammengelegt mit #" + p.merged_into : "")),
-                 $("span","pill",(p.kind === "poll" ? "🗳️ " : "👍 ") + p.votes + " · " + CSTAT[p.status]));
+      top.append($("b",null,(CKIND[p.kind] || "💡") + " " + p.title + (p.merged_into ? "  ↪️ zusammengelegt mit #" + p.merged_into : "")),
+                 $("span","pill",(p.kind === "poll" ? "🗳️ " : "👍 ") + p.votes + (["idea","bug"].includes(p.kind) ? " · " + CSTAT[p.status] : "")));
       c.append(top, $("p","note","#" + p.id + " · von " + p.name + " · " + fmtDate(p.created_at) + (p.app_version ? " · Wuzzo " + p.app_version : "")));
+      if (p.reports){ const rp = $("p",null,"🚩 " + p.reports + "× gemeldet: " + (p.report_reasons || []).join(" · ")); rp.style.cssText = "color:#ff5f7a;font-weight:700;margin:4px 0"; c.append(rp); }
       if (p.body) { const b = $("p",null,p.body); b.style.cssText = "white-space:pre-wrap;margin:6px 0"; c.append(b); }
       if (p.kind === "poll") (p.options || []).forEach((o, i) => { const r3 = $("div","kv"); r3.append($("span",null,o), $("b",null,nf((p.results || {})[i] || 0) + " Stimmen")); c.append(r3); });
       if (p.status_note) c.append($("p","note","💬 Hinweis an Nutzer: " + p.status_note));
       (p.comments || []).forEach(cm => { const r4 = $("div","kv"); if (cm.hidden) r4.style.opacity = ".5";
-        const l = $("span",null,(cm.team ? "💎 " : "") + cm.name + ": " + cm.body);
+        const l = $("span",null,(cm.reports ? "🚩" + cm.reports + " " : "") + (cm.team ? "💎 " : "") + cm.name + ": " + cm.body);
         const hb = $("button","opt", cm.hidden ? "einblenden" : "🙈 ausblenden"); hb.style.cssText = "padding:2px 8px;font-size:12px";
         hb.onclick = () => { let why = null; if (!cm.hidden){ why = prompt("Grund (bekommt der Verfasser als Nachricht):", "Verstoß gegen die Community-Regeln"); if (why === null) return; }
-          act_(() => rpc("admin_community_hide", { p_post:null, p_comment:cm.id, p_hide:!cm.hidden, p_reason:why })).then(() => render()); };
-        r4.append(l, hb); c.append(r4); });
+          act_(() => rpc("admin_community_hide", { p_post:null, p_comment:cm.id, p_hide:!cm.hidden, p_reason:why }).then(() => rpc("admin_community_reports_done", { p_post:null, p_comment:cm.id }))).then(() => render()); };
+        const wb2 = $("button","opt","⚠️ verwarnen"); wb2.style.cssText = "padding:2px 8px;font-size:12px";
+        wb2.onclick = () => { const why = prompt("Verwarnung an " + cm.name + " (bekommt eine Nachricht vom Wuzzo Bot):", "Bitte bleib freundlich"); if (!why) return;
+          act_(() => rpc("admin_community_warn", { p_user:cm.user_id, p_reason:why })); };
+        const bx = $("span"); bx.style.cssText = "display:flex;gap:6px"; bx.append(hb); if (darf("admin") && cm.user_id) bx.append(wb2);
+        r4.append(l, bx); c.append(r4); });
       if (darf("admin")){
         const o = $("div","opts"); o.style.marginTop = "8px";
-        if (p.kind !== "poll") Object.entries(CSTAT).forEach(([k, t]) => {
+        if (["idea","bug"].includes(p.kind)) Object.entries(CSTAT).forEach(([k, t]) => {
           const b = $("button","opt" + (p.status === k ? " on" : ""), t);
           b.onclick = () => { if (p.status === k) return;
             const note = prompt("Status „" + t + "“ für „" + p.title + "“.\n\nKurzer Hinweis für den Nutzer (freiwillig, z. B. „Kommt mit 0.55“):", p.status_note || "");
@@ -2205,8 +2224,14 @@ function renderCommunity(main){
         const mg = $("button","opt","↪️ Doppelt – zusammenlegen"); mg.onclick = () => { const to = parseInt(prompt("Mit welchem Beitrag zusammenlegen? Nummer eingeben (z. B. 12):") || "", 10); if (!to) return;
           act_(() => rpc("admin_community_merge", { p_from:p.id, p_to:to })).then(() => render()); };
         const hd = $("button","opt", p.hidden ? "👁️ Einblenden" : "🙈 Ausblenden"); hd.onclick = () => { let why = null; if (!p.hidden){ why = prompt("Grund (bekommt der Verfasser als Nachricht):", "Verstoß gegen die Community-Regeln"); if (why === null) return; }
-          act_(() => rpc("admin_community_hide", { p_post:p.id, p_comment:null, p_hide:!p.hidden, p_reason:why })).then(() => render()); };
-        o.append(ans, mg, hd); c.append(o);
+          act_(() => rpc("admin_community_hide", { p_post:p.id, p_comment:null, p_hide:!p.hidden, p_reason:why }).then(() => rpc("admin_community_reports_done", { p_post:p.id, p_comment:null }))).then(() => render()); };
+        const wn = $("button","opt","⚠️ Verwarnen"); wn.onclick = () => { const why = prompt("Verwarnung an " + p.name + " (bekommt eine Nachricht vom Wuzzo Bot):", "Bitte halte dich an die Community-Regeln"); if (!why) return;
+          act_(() => rpc("admin_community_warn", { p_user:p.user_id, p_reason:why })); };
+        const ok2 = $("button","opt","✅ Meldung: kein Verstoß"); ok2.onclick = () => act_(() => rpc("admin_community_reports_done", { p_post:p.id, p_comment:null })).then(() => render());
+        o.append(ans, mg, hd);
+        if (p.user_id && p.kind !== "news") o.append(wn);
+        if (p.reports) o.append(ok2);
+        c.append(o);
       }
       box.append(c);
     });
@@ -3426,7 +3451,7 @@ const TEST_LISTE = [
   ["helfer","🧰 Helfer","🆕 🧰 Kleine Helfer","Parkplatz merken → „Zu Fuß zum Auto“ · Countdown · Leihbörse mit Erinnerung · Fundsachen-QR scannen → Seite „Etwas gefunden?“ · Akku-Wächter · Fahrmodus → anderer schreibt → bekommt „🚗 Ich fahre gerade“ · Handy-Check",2],
   ["privacy","🔒 Privatsphäre","🆕 🔒 App-Sperre + Screenshot-Schutz","Profil → Privatsphäre-Zentrale → App-Sperre an → Wuzzo 1 Min. verlassen → zurück → Fingerabdruck verlangt · Screenshot-Schutz an → Bildschirmfoto geht nicht",2],
   ["card","💼 Karte","🆕 💼 WUZZO Card","Profil → Visitenkarte → Beruf + Telefon sichtbar → QR mit anderem Handy scannen → Seite zeigt nur Sichtbares → „In Kontakte speichern“",1],
-  ["community","💬 Community","🆕 💬 WUZZO Community","Profil → Hilfe → WUZZO Community → Idee schreiben → anderer stimmt ab → im Panel unter Meldungen & Community sichtbar",1],
+  ["community","💬 Community","🆕 💬 WUZZO Community","Nutzer OHNE Pass: Community → Lob & Kritik schreiben (geht) · Frage stellen · Beitrag mit Handynummer → wird abgelehnt · anderer meldet den Beitrag 🚩 → im Panel unter Meldungen & Community → 🚩 Gemeldet → Ausblenden mit Grund → Verfasser bekommt Bot-Nachricht · 📢 Neuigkeit schreiben → erscheint bei allen",2],
   ["smartread","💬 Chats","🆕 📖 Lange Nachrichten","Sehr langen Text schicken → kommt gekürzt mit „📖 ca. 1 Min. Lesezeit“ → „▼ Ganz lesen“",1],
   ["caption","💬 Chats","🆕 Bildunterschrift","📷 Foto aufnehmen → Vorschau → Text dazuschreiben → senden → Text steht unter dem Foto (auch beim anderen)",2],
   ["auswahl","💬 Chats","🆕 Mehrere auswählen","Lange drücken → Auswählen → 2 weitere antippen → Weiterleiten an jemanden → alle 3 kommen an",2],
