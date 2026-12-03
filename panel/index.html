@@ -256,7 +256,7 @@ tr:last-child td{border-bottom:none}
       <button class="tab" data-tab="links"><i>🔗</i><span>Dienste &amp; Konten</span></button>
       <div class="navlbl">Sonstiges</div>
       <button class="tab" data-tab="launch"><i>🚀</i><span>Start 17.12.</span><b class="badge" id="b-launch"></b></button>
-      <button class="tab" data-tab="authority"><i>⚖️</i><span>Behörden</span></button>
+      <button class="tab" data-tab="authority"><i>⚖️</i><span>Recht &amp; Behörden</span></button>
     </nav>
     <div id="who" class="note" style="padding:0 8px;margin-top:auto"></div>
     <div class="note" style="padding:0 8px;font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -386,6 +386,7 @@ async function rpc(name, params){
   return data;
 }
 function demoRpc(name, p){
+  if (name === "admin_legal_check"){ if (p && p.p_data) S.demoLegal = p.p_data; return S.demoLegal || {}; }
   if (name === "admin_worklog") return S.demoWork || (S.demoWork = [{"id": 1, "day": "2026-12-03", "minutes": 59, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 2, "day": "2026-12-02", "minutes": 134, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 3, "day": "2026-12-01", "minutes": 36, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 4, "day": "2026-11-30", "minutes": 50, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 5, "day": "2026-11-29", "minutes": 126, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 6, "day": "2026-11-28", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 7, "day": "2026-11-27", "minutes": 331, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 8, "day": "2026-11-26", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 9, "day": "2026-11-25", "minutes": 110, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 10, "day": "2026-11-24", "minutes": 7, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 11, "day": "2026-11-23", "minutes": 629, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 12, "day": "2026-11-22", "minutes": 185, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 13, "day": "2026-11-21", "minutes": 164, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 14, "day": "2026-11-20", "minutes": 197, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 15, "day": "2026-11-19", "minutes": 171, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 16, "day": "2026-11-18", "minutes": 60, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 17, "day": "2026-11-17", "minutes": 34, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 18, "day": "2026-11-16", "minutes": 301, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 19, "day": "2026-11-15", "minutes": 333, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 20, "day": "2026-11-14", "minutes": 326, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 21, "day": "2026-11-13", "minutes": 219, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 22, "day": "2026-11-12", "minutes": 631, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 23, "day": "2026-11-11", "minutes": 309, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 24, "day": "2026-11-10", "minutes": 291, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 25, "day": "2026-11-09", "minutes": 623, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 26, "day": "2026-11-08", "minutes": 473, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 27, "day": "2026-11-07", "minutes": 120, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}]);
   if (name === "admin_worklog_clock"){ S.demoWork = S.demoWork || [];
     const run = S.demoWork.find(r => r.kind === "stempel" && !r.ended_at);
@@ -522,7 +523,67 @@ function render(){
   else if (S.tab === "links") renderLinks(main);
   else if (S.tab === "pay") renderPay(main);
   else if (S.tab === "launch") renderLaunch(main);
-  else renderAuthority(main);
+  else renderLegal(main);
+}
+/* ---------- ⚖️ Recht & Behörden (ab 0.54: Rechts-Check) ---------- */
+function renderLegal(main){
+  pageHead(main, "⚖️ Recht & Behörden", "Was für den sicheren Betrieb von Wuzzo erledigt sein muss – und Anfragen von Behörden");
+  const sub = subnav(main, "authority", [
+    { id:"check", t:"✅ Rechts-Check" },
+    { id:"auth", t:"🚓 Behördenanfrage" },
+  ]);
+  if (sub === "auth") renderAuthority(main); else renderLegalCheck(main);
+}
+const LEGAL = [
+  ["Schon erledigt (von Claude)", [
+    ["impressum", "Impressum vollständig", "Name, Anschrift, E-Mail, Kontaktstelle nach DSA – in App und auf wuzzo.de", "https://wuzzo.de/impressum.html", true],
+    ["datenschutz", "Datenschutzerklärung aktuell", "Alle Funktionen bis 0.54 beschrieben", "https://wuzzo.de/datenschutz.html", true],
+    ["agb", "Nutzungsbedingungen", "Regeln, Mindestalter 16, Sperren", "https://wuzzo.de/nutzungsbedingungen.html", true],
+    ["loeschen", "Konto löschen (Google Play Pflicht)", "In der App und als Webseite", "https://wuzzo.de/konto-loeschen.html", true],
+    ["melden", "Melden & Sperren mit Begründung (DSA Art. 16/17)", "Gesperrte sehen Grund + Widerspruch; Community-Verfasser bekommen Bescheid", "", true],
+    ["ki", "KI gekennzeichnet (EU AI Act Art. 50)", "Skyline heißt „KI-Assistent“ und sagt, dass sie eine KI ist", "", true],
+    ["alter", "Mindestalter 16 bestätigt", "Bei der Anmeldung", "", true],
+    ["vvt", "Verzeichnis der Datenverarbeitung", "Welche Daten, wofür, wie lange – von Claude geschrieben (Dokument)", "", true],
+  ]],
+  ["Das musst du machen (einmal)", [
+    ["av_supabase", "Vertrag zur Datenverarbeitung: Supabase", "Im Supabase-Konto unter „Legal Documents“ den DPA anfordern/unterschreiben", "https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/documents", false],
+    ["av_google", "Vertrag zur Datenverarbeitung: Google / Firebase", "Firebase → Projekteinstellungen → Datenschutz → „Data Processing Terms“ bestätigen", "https://console.firebase.google.com/", false],
+    ["av_rest", "Brevo, LiveKit, Anthropic, Deepgram, GitHub", "Bei diesen ist der Vertrag in den Bedingungen enthalten – einmal herunterladen und ablegen", "", false],
+    ["finanzamt", "Finanzamt: Fragebogen zur steuerlichen Erfassung", "Über ELSTER; dort auch Kleinunternehmer ja/nein", "https://www.elster.de/eportal/formulare-leistungen/alleformulare/fsegewerb", false],
+    ["arbeitgeber", "Arbeitgeber über Nebentätigkeit informiert", "Nur wenn es im Arbeitsvertrag steht", "", false],
+    ["marke", "Name „Wuzzo“ geprüft (Marken)", "Kostenlos beim DPMA und beim EU-Markenamt suchen", "https://register.dpma.de/DPMAregister/marke/basis", false],
+  ]],
+  ["Freiwillig (empfohlen)", [
+    ["beratung", "Rechtstexte prüfen lassen", "IHK-Erstberatung oder IT-Anwalt (ca. 300–800 € einmalig)", "https://www.ostwestfalen.ihk.de/", false],
+    ["versicherung", "IT-/Cyber-Haftpflicht", "Schutz bei Datenpanne oder Schadensersatz (ab ca. 10–20 €/Monat)", "", false],
+  ]],
+];
+function renderLegalCheck(main){
+  const box = $("div"); box.style.cssText = "grid-column:1/-1;display:flex;flex-direction:column;gap:12px;max-width:1100px;width:100%"; main.append(box);
+  box.append($("p","note","Lädt …"));
+  const draw = (st) => {
+    box.replaceChildren();
+    const done = k => st[k] ?? LEGAL.flatMap(g => g[1]).find(x => x[0] === k)[4];
+    const all = LEGAL.flatMap(g => g[1]), need = all.filter(x => !["beratung","versicherung"].includes(x[0]));
+    const n = need.filter(x => done(x[0])).length;
+    const top = $("div","card"); top.append($("b",null,(n === need.length ? "🟢 " : "🟡 ") + n + " von " + need.length + " Pflicht-Punkten erledigt"));
+    top.append($("p","note","Kein Anwalt – eine Übersicht, damit beim Start nichts vergessen wird. Haken setzen, wenn erledigt."));
+    box.append(top);
+    LEGAL.forEach(([title, items]) => {
+      const c = $("div","card"); c.append($("b",null,title));
+      items.forEach(([k, t, d, href]) => {
+        const r = $("div"); r.style.cssText = "display:flex;flex-direction:row;gap:12px;align-items:flex-start;margin:12px 0";
+        const cb = $("input"); cb.type = "checkbox"; cb.checked = !!done(k); cb.style.cssText = "width:22px;height:22px;margin-top:2px;flex:none;cursor:pointer";
+        cb.onchange = () => { st[k] = cb.checked; rpc("admin_legal_check", { p_data:st }).then(() => draw(st)).catch(e => alert("Speichern hat nicht geklappt: " + e.message)); };
+        const tx_ = $("div"); tx_.style.cssText = "flex:1;min-width:0"; tx_.append($("b",null,t)); tx_.append($("div","note",d));
+        if (href){ const a = $("a",null,"👉 " + href); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "color:var(--volt,#2ee6ff);font-size:12.5px;word-break:break-all"; tx_.append(a); }
+        r.append(cb, tx_); c.append(r);
+      });
+      box.append(c);
+    });
+    box.querySelectorAll(":scope > .card").forEach(c => { c.style.maxWidth = "none"; c.style.width = "100%"; c.style.margin = "0"; c.style.boxSizing = "border-box"; });
+  };
+  rpc("admin_legal_check", {}).then(st => draw(st || {})).catch(() => draw({}));
 }
 /* 📦 Kompakt: Alle Karten als zugeklappte Kacheln nebeneinander – ein Klick klappt sie auf. */
 function compactCards(main){
@@ -656,7 +717,9 @@ function renderReports(main){
       const ok = $("button","btn","Erledigt, kein Verstoß"); ok.onclick = () => act_(() => rpc("admin_resolve_report", { p_report:r.report_id, p_ban:false }));
       const key = "r" + r.report_id;
       const ban = $("button","btn danger" + (S.armed === key ? " armed" : ""), S.armed === key ? "Wirklich sperren?" : "Nutzer sperren");
-      ban.onclick = () => { if (S.armed !== key){ S.armed = key; render(); return; } S.armed = null; act_(() => rpc("admin_resolve_report", { p_report:r.report_id, p_ban:true })); };
+      ban.onclick = () => { if (S.armed !== key){ S.armed = key; render(); return; } S.armed = null;
+        const why = prompt("Grund für die Sperre (sieht die Person in der App – Pflicht nach DSA):", "Gemeldete Nachricht verstößt gegen die Nutzungsbedingungen"); if (why === null) return;
+        act_(() => rpc("admin_resolve_report", { p_report:r.report_id, p_ban:true, p_reason:why })); };
       act.append(ok, ban); c.append(act);
     } else c.append($("div","meta", r.status === "gesperrt" ? "Erledigt: Nutzer gesperrt" : "Erledigt: kein Verstoß"));
     list.append(c);
@@ -1446,7 +1509,7 @@ function wegweiser(){
     ["admin","👥 Nutzer → Person antippen","Paket schenken, 🎟️ Jahrespass +1 Jahr, 🏅 Familie, Rolle, sperren, löschen", () => go("users")],
     ["moderator","📥 Meldungen","Gemeldete Nachrichten, KI-Meldungen, Feedback", () => go("inbox")],
     ["programmierer","🔗 Dienste","🔐 Sicherheits-Liste + alle Konten mit Kosten und Links", () => go("links")],
-    ["programmierer","⚖️ Behörden","Anfragen von Polizei & Co. – Auskunft drucken", () => go("authority")],
+    ["programmierer","⚖️ Recht & Behörden","Rechts-Check vor dem Start · Anfragen von Polizei & Co.", () => go("authority")],
   ];
   L.filter(x => darf(x[0])).forEach(([, t, sub, fn]) => {
     const r = $("button","opt"); r.style.cssText = "display:block;width:100%;text-align:left;margin:0;padding:10px 12px";
@@ -2124,7 +2187,8 @@ function renderCommunity(main){
       (p.comments || []).forEach(cm => { const r4 = $("div","kv"); if (cm.hidden) r4.style.opacity = ".5";
         const l = $("span",null,(cm.team ? "💎 " : "") + cm.name + ": " + cm.body);
         const hb = $("button","opt", cm.hidden ? "einblenden" : "🙈 ausblenden"); hb.style.cssText = "padding:2px 8px;font-size:12px";
-        hb.onclick = () => act_(() => rpc("admin_community_hide", { p_post:null, p_comment:cm.id, p_hide:!cm.hidden })).then(() => render());
+        hb.onclick = () => { let why = null; if (!cm.hidden){ why = prompt("Grund (bekommt der Verfasser als Nachricht):", "Verstoß gegen die Community-Regeln"); if (why === null) return; }
+          act_(() => rpc("admin_community_hide", { p_post:null, p_comment:cm.id, p_hide:!cm.hidden, p_reason:why })).then(() => render()); };
         r4.append(l, hb); c.append(r4); });
       if (darf("admin")){
         const o = $("div","opts"); o.style.marginTop = "8px";
@@ -2140,7 +2204,8 @@ function renderCommunity(main){
           act_(() => rpc("community_comment", { p_id:p.id, p_body:t })).then(() => render()); };
         const mg = $("button","opt","↪️ Doppelt – zusammenlegen"); mg.onclick = () => { const to = parseInt(prompt("Mit welchem Beitrag zusammenlegen? Nummer eingeben (z. B. 12):") || "", 10); if (!to) return;
           act_(() => rpc("admin_community_merge", { p_from:p.id, p_to:to })).then(() => render()); };
-        const hd = $("button","opt", p.hidden ? "👁️ Einblenden" : "🙈 Ausblenden"); hd.onclick = () => act_(() => rpc("admin_community_hide", { p_post:p.id, p_comment:null, p_hide:!p.hidden })).then(() => render());
+        const hd = $("button","opt", p.hidden ? "👁️ Einblenden" : "🙈 Ausblenden"); hd.onclick = () => { let why = null; if (!p.hidden){ why = prompt("Grund (bekommt der Verfasser als Nachricht):", "Verstoß gegen die Community-Regeln"); if (why === null) return; }
+          act_(() => rpc("admin_community_hide", { p_post:p.id, p_comment:null, p_hide:!p.hidden, p_reason:why })).then(() => render()); };
         o.append(ans, mg, hd); c.append(o);
       }
       box.append(c);
@@ -2254,7 +2319,9 @@ function openUser(u){
     // 🚫 Sperren dürfen auch Moderatoren – aber nur normale Nutzer (Team-Mitglieder nur der Programmierer)
     if (S.mode === "live" && darf("moderator") && (!rolle || (darf("programmierer") && rolle !== "programmierer"))) o5.append(opt(u.banned ? "✅ Entsperren" : "🚫 Sperren", false, () => {
       if (!confirm((u.display_name || "Diese Person") + (u.banned ? " wieder entsperren?" : " sperren? Sie kann Wuzzo dann nicht mehr nutzen."))) return;
-      act_(() => rpc("admin_set_banned", { p_user:u.user_id, p_banned:!u.banned })).then(close); }, u.banned ? "" : "danger"));
+      let reason = null;
+      if (!u.banned){ reason = prompt("Grund für die Sperre (sieht die Person in der App – Pflicht nach DSA):", "Verstoß gegen die Nutzungsbedingungen"); if (reason === null) return; }
+      act_(() => rpc("admin_set_banned", { p_user:u.user_id, p_banned:!u.banned, p_reason:reason })).then(close); }, u.banned ? "" : "danger"));
     if (S.mode === "live" && darf("programmierer") && !rolle) o5.append(opt("🗑️ Konto löschen", false, () => {
       if (!confirm("Konto von " + (u.display_name || "dieser Person") + " ENDGÜLTIG löschen? Alle Chats und Daten sind weg. Das kann man nicht rückgängig machen.")) return;
       if (!confirm("Bist du ganz sicher?")) return;
