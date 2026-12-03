@@ -386,6 +386,14 @@ async function rpc(name, params){
   return data;
 }
 function demoRpc(name, p){
+  if (name === "admin_worklog") return S.demoWork || (S.demoWork = [{"id": 1, "day": "2026-12-03", "minutes": 59, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 2, "day": "2026-12-02", "minutes": 134, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 3, "day": "2026-12-01", "minutes": 36, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 4, "day": "2026-11-30", "minutes": 50, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 5, "day": "2026-11-29", "minutes": 126, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 6, "day": "2026-11-28", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 7, "day": "2026-11-27", "minutes": 331, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 8, "day": "2026-11-26", "minutes": 372, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 9, "day": "2026-11-25", "minutes": 110, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 10, "day": "2026-11-24", "minutes": 7, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 11, "day": "2026-11-23", "minutes": 629, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 12, "day": "2026-11-22", "minutes": 185, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 13, "day": "2026-11-21", "minutes": 164, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 14, "day": "2026-11-20", "minutes": 197, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 15, "day": "2026-11-19", "minutes": 171, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 16, "day": "2026-11-18", "minutes": 60, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 17, "day": "2026-11-17", "minutes": 34, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 18, "day": "2026-11-16", "minutes": 301, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 19, "day": "2026-11-15", "minutes": 333, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 20, "day": "2026-11-14", "minutes": 326, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 21, "day": "2026-11-13", "minutes": 219, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 22, "day": "2026-11-12", "minutes": 631, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 23, "day": "2026-11-11", "minutes": 309, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 24, "day": "2026-11-10", "minutes": 291, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 25, "day": "2026-11-09", "minutes": 623, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 26, "day": "2026-11-08", "minutes": 473, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}, {"id": 27, "day": "2026-11-07", "minutes": 120, "kind": "geschaetzt", "note": "Wuzzo mit Claude – geschätzt aus dem Chat-Verlauf"}]);
+  if (name === "admin_worklog_clock"){ S.demoWork = S.demoWork || [];
+    const run = S.demoWork.find(r => r.kind === "stempel" && !r.ended_at);
+    if (p.p_start && !run) S.demoWork.unshift({ id:Date.now(), day:new Date().toISOString().slice(0,10), minutes:0, kind:"stempel", note:p.p_note || "", started_at:new Date().toISOString() });
+    if (!p.p_start && run){ run.ended_at = new Date().toISOString(); run.minutes = Math.max(1, Math.round((Date.now() - new Date(run.started_at)) / 60000)); }
+    return null; }
+  if (name === "admin_worklog_add"){ (S.demoWork = S.demoWork || []).unshift({ id:Date.now(), day:p.p_day, minutes:p.p_minutes, kind:"manuell", note:p.p_note || "" }); return null; }
+  if (name === "admin_worklog_delete"){ S.demoWork = (S.demoWork || []).filter(r => r.id !== p.p_id); return null; }
   if (name === "admin_recurring_list") return S.demoRec || (S.demoRec = [
     { id:1, kind:"ausgabe", category:"Apple Entwicklerkonto", counterparty:"Apple", amount:99, currency:"USD", every:"jahr", day:1, month:1, active:true },
     { id:2, kind:"ausgabe", category:"Domain wuzzo.de", counterparty:"Domain-Anbieter", amount:12, currency:"EUR", every:"jahr", day:1, month:3, active:true }]);
@@ -1808,6 +1816,108 @@ function naechsterTermin(z){
   if (d < today) d = new Date(now.getFullYear(), now.getMonth() + 1, z.day || 1);
   return d;
 }
+/* ---------- ⏱️ Arbeitszeit an Wuzzo (ab 0.54) ---------- */
+function renderWorktime(main){
+  const box = $("div"); main.append(box);
+  box.style.cssText = "grid-column:1/-1;display:flex;flex-direction:column;gap:12px;width:100%;max-width:1100px";
+  box.append($("p","note","Lädt …"));
+  const hm = m => { m = Math.round(Number(m) || 0); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") + " Std."; };
+  const dayOf = d => new Date(d + "T12:00:00");
+  const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const KIND = { geschaetzt:"🤖 geschätzt", stempel:"⏱️ gestempelt", manuell:"✍️ nachgetragen" };
+  const load = () => rpc("admin_worklog").then(rows => draw(rows || [])).catch(e => { box.replaceChildren($("p","note","Noch nicht eingerichtet: plus54d-arbeitszeit.sql fehlt in Supabase. (" + e.message + ")")); });
+  const act = (fn) => Promise.resolve(fn()).then(load).catch(e => alert("Das hat nicht geklappt: " + e.message));
+  let tick = null;
+  function draw(rows){
+    if (tick){ clearInterval(tick); tick = null; }
+    box.replaceChildren();
+    const run = rows.find(r => r.kind === "stempel" && r.started_at && !r.ended_at);
+    const live = r => r === run ? Math.max(0, (Date.now() - new Date(r.started_at)) / 60000) : Number(r.minutes || 0);
+    const total = rows.reduce((a, r) => a + live(r), 0);
+    const first = rows.length ? rows.map(r => r.day).sort()[0] : null;
+    const now = new Date(), mon = monday(now);
+    const week = rows.filter(r => dayOf(r.day) >= mon).reduce((a, r) => a + live(r), 0);
+    const month = rows.filter(r => { const d = dayOf(r.day); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((a, r) => a + live(r), 0);
+    const days = new Set(rows.filter(r => live(r) > 0).map(r => r.day)).size;
+
+    // Kacheln
+    const tiles = $("div","tiles6");
+    const tile = (k, v, sub) => { const t = $("div","tile"); t.append($("div","k",k), $("div","v",v)); if (sub) t.append($("div","s",sub)); tiles.append(t); };
+    tile("⏱️ Insgesamt", hm(total), first ? "seit " + dayOf(first).toLocaleDateString("de-DE") + " · an " + days + " Tagen" : "");
+    tile("📅 Diese Woche", hm(week), week > 20 * 60 ? "🔴 über 20 Std. – Nebenerwerb im Blick behalten" : week > 15 * 60 ? "🟡 nah an 20 Std." : "🟢 unter 20 Std.");
+    tile("🗓️ " + now.toLocaleDateString("de-DE", { month:"long" }), hm(month), "");
+    tile("⌀ pro Arbeitstag", hm(days ? total / days : 0), "");
+    tiles.style.gridTemplateColumns = "repeat(auto-fit,minmax(180px,1fr))";
+    box.append(tiles);
+
+    // Stempeluhr
+    const clock = $("div","card");
+    clock.append($("b",null,run ? "🟢 Läuft gerade" : "Stempeluhr"));
+    const line = $("div"); line.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px";
+    const note = $("input"); note.placeholder = "Woran? (z. B. Paket 0.55, Panel, Play Console)"; note.style.cssText = "flex:1;min-width:220px";
+    if (run){
+      const t = $("span","pill"); const upd = () => t.textContent = "seit " + new Date(run.started_at).toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" }) + " · " + hm(live(run));
+      upd(); tick = setInterval(upd, 30000); line.append(t);
+    }
+    const b = $("button","btn primary", run ? "⏹ Stopp" : "▶️ Start");
+    b.onclick = () => act(() => rpc("admin_worklog_clock", { p_start: !run, p_note: note.value }));
+    line.append(note, b); clock.append(line);
+    clock.append($("p","note","Start drücken, wenn wir anfangen – Stopp, wenn wir fertig sind. Vergessen? Unten von Hand nachtragen."));
+    box.append(clock);
+
+    // Nachtragen
+    const add = $("div","card"); add.append($("b",null,"✍️ Zeit nachtragen"));
+    const f = $("div"); f.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px";
+    const d = $("input"); d.type = "date"; d.value = new Date().toISOString().slice(0, 10);
+    const h = $("input"); h.type = "number"; h.min = "0"; h.step = "0.25"; h.placeholder = "Stunden, z. B. 2,5"; h.style.width = "140px";
+    const n = $("input"); n.placeholder = "Notiz (freiwillig)"; n.style.cssText = "flex:1;min-width:180px";
+    const ok = $("button","btn","Speichern");
+    ok.onclick = () => { const m = Math.round(parseFloat(String(h.value).replace(",", ".")) * 60); if (!(m > 0)) { alert("Bitte die Stunden eintragen."); return; } act(() => rpc("admin_worklog_add", { p_day:d.value, p_minutes:m, p_note:n.value })); };
+    f.append(d, h, n, ok); add.append(f); box.append(add);
+
+    // Wochen
+    const weeks = new Map();
+    rows.forEach(r => { const k = monday(dayOf(r.day)).toISOString().slice(0, 10); weeks.set(k, (weeks.get(k) || 0) + live(r)); });
+    const wc = $("div","card"); wc.append($("b",null,"📊 Pro Woche"));
+    const max = Math.max(1, ...weeks.values());
+    [...weeks.entries()].sort((a, b) => b[0].localeCompare(a[0])).forEach(([k, m]) => {
+      const r = $("div"); r.style.cssText = "display:flex;align-items:center;gap:10px;margin:5px 0";
+      const lab = $("span",null,"ab " + new Date(k + "T12:00:00").toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit" })); lab.style.width = "80px";
+      const bar = $("div"); bar.style.cssText = "flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden";
+      const fill = $("div"); fill.style.cssText = "height:100%;width:" + (m / max * 100) + "%;background:" + (m > 1200 ? "#ff5f7a" : m > 900 ? "#ffc94d" : "#2ee59d"); bar.append(fill);
+      const v = $("b",null,hm(m)); v.style.width = "90px"; v.style.textAlign = "right";
+      r.append(lab, bar, v); wc.append(r);
+    });
+    wc.append($("p","note","Grün unter 15 Std., gelb 15–20 Std., rot über 20 Std. pro Woche (Richtwert für „nebenberuflich“ bei der Krankenkasse – keine Rechtsberatung)."));
+    box.append(wc);
+
+    // Liste + Export
+    const lc = $("div","card");
+    const head = $("div"); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap";
+    head.append($("b",null,"🧾 Alle Einträge"));
+    const csv = $("button","btn","⬇️ Als Tabelle (CSV) speichern");
+    csv.onclick = () => {
+      const lines = [["Datum","Minuten","Stunden","Art","Notiz"].join(";")].concat(rows.map(r => [r.day, Math.round(live(r)), (live(r) / 60).toFixed(2).replace(".", ","), (KIND[r.kind] || r.kind).replace(/^\S+ /, ""), '"' + String(r.note || "").replace(/"/g, '""') + '"'].join(";")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv" })); a.download = "wuzzo-arbeitszeit.csv"; a.click();
+    };
+    head.append(csv); lc.append(head);
+    const tw = $("div","tablewrap"); const tbl = $("table"); tbl.style.minWidth = "0"; tw.append(tbl); tw.style.marginTop = "8px";
+    const th = $("tr"); ["Datum","Dauer","Art","Notiz",""].forEach(x => th.append($("th",null,x))); tbl.append(th);
+    rows.forEach(r => {
+      const tr = $("tr");
+      tr.append($("td",null,dayOf(r.day).toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit", year:"numeric" })), $("td",null,hm(live(r)) + (r === run ? " ⏳" : "")), $("td",null,KIND[r.kind] || r.kind), $("td",null,r.note || ""));
+      const del = $("button","btn","🗑️"); del.title = "Eintrag löschen";
+      del.onclick = () => { if (confirm("Diesen Eintrag löschen?")) act(() => rpc("admin_worklog_delete", { p_id:r.id })); };
+      const td = $("td"); td.append(del); tr.append(td); tbl.append(tr);
+    });
+    lc.append(tw);
+    lc.append($("p","note","🤖 „geschätzt“ = von Claude aus dem Chat-Verlauf berechnet (gemeinsame Arbeitszeit pro Tag, Pausen über 30 Min. nicht mitgezählt). Kannst du ändern oder löschen."));
+    box.append(lc);
+    box.querySelectorAll(":scope > .card").forEach(c => { c.style.maxWidth = "none"; c.style.width = "100%"; c.style.margin = "0"; c.style.boxSizing = "border-box"; });
+  }
+  load();
+}
+
 function renderBlick(main){
   const plan = S.plan || {};
   const F = fixKosten();
@@ -2195,6 +2305,7 @@ function renderMoney(main){
     { id:"overview", t:"📈 Verkäufe" },
     { id:"credit", t:"🔋 Guthaben & Verbrauch", need:"programmierer" },
     { id:"books", t:"🧾 Buchhaltung (EÜR)", need:"programmierer" },
+    { id:"work", t:"⏱️ Arbeitszeit", need:"programmierer" },
   ]);
   if (sub === "blick") renderBlick(main); // 🧭 ab 02.12.2026: wann wird was bezahlt + Finanzamt
   else if (sub === "cockpit") renderCockpit(main);
@@ -2208,6 +2319,7 @@ function renderMoney(main){
     g.append(preiseCard());
   }
   else if (sub === "credit") renderCosts(main);
+  else if (sub === "work") renderWorktime(main); // ⏱️ ab 0.54: wie lange arbeiten wir schon an Wuzzo?
   else renderFinance(main);
   main.querySelectorAll(":scope > h2:first-of-type").forEach(e => { if (/^(Kosten & Guthaben|Finanzen)$/.test(e.textContent)) e.remove(); });
 }
