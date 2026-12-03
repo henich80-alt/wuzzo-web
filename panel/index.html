@@ -1847,8 +1847,25 @@ function renderWorktime(main){
     tile("📅 Diese Woche", hm(week), week > 20 * 60 ? "🔴 über 20 Std. – Nebenerwerb im Blick behalten" : week > 15 * 60 ? "🟡 nah an 20 Std." : "🟢 unter 20 Std.");
     tile("🗓️ " + now.toLocaleDateString("de-DE", { month:"long" }), hm(month), "");
     tile("⌀ pro Arbeitstag", hm(days ? total / days : 0), "");
+    // 💶 Was ist die Zeit wert? (Stundensatz merkt sich dieser Browser)
+    let rate = 0; try { rate = Number(localStorage.getItem("wz_rate")) || 0; } catch (_) {}
+    tile("💶 Wert deiner Zeit", rate ? eur(total / 60 * rate) : "–", rate ? "bei " + eur(rate) + " pro Std." : "Stundensatz unten eintragen");
     tiles.style.gridTemplateColumns = "repeat(auto-fit,minmax(180px,1fr))";
     box.append(tiles);
+
+    // Stundensatz einstellen
+    const rc = $("div","card"); rc.append($("b",null,"💶 Was kostet eine Stunde?"));
+    const rl = $("div"); rl.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px";
+    const ri = $("input"); ri.type = "number"; ri.step = "0.5"; ri.min = "0"; ri.value = rate ? String(rate) : ""; ri.placeholder = "z. B. 22"; ri.style.width = "120px";
+    const rb = $("button","btn","Übernehmen");
+    rb.onclick = () => { try { localStorage.setItem("wz_rate", String(parseFloat(String(ri.value).replace(",", ".")) || 0)); } catch (_) {} draw(rows); };
+    rl.append($("span",null,"€ pro Stunde:"), ri, rb);
+    [["Mindestlohn", 13.9], ["App-Entwickler (Markt)", 75]].forEach(([t, v]) => {
+      const q = $("button","btn", t + " " + eur(v)); q.onclick = () => { ri.value = String(v); rb.onclick(); }; rl.append(q);
+    });
+    rc.append(rl);
+    rc.append($("p","note","Trag deinen eigenen Stundenlohn ein (Monatslohn brutto ÷ ca. 173 Std.) – er bleibt nur in diesem Browser gespeichert. Freie App-Entwickler nehmen in Deutschland meist 60–100 €/Std."));
+    box.append(rc);
 
     // Stempeluhr
     const clock = $("div","card");
