@@ -1137,6 +1137,7 @@ function legacyCards(main, list){
      ["💳 Supabase: Rechnung & Paket", "https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/billing?panel=subscriptionPlan"],
      ["📈 Supabase: Verbrauch", "https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/usage"],
      ["📲 Brevo: SMS-Guthaben", "https://app.brevo.com/"],
+     ["🎞️ KLIPY: GIF-Suche (Schlüssel & Nutzung)", "https://partner.klipy.com/"],
      ["🔐 Supabase: Geheimnisse der Funktionen", "https://supabase.com/dashboard/project/hbusxiioorpsskzvjxza/functions/secrets"]].forEach(([t, h]) => {
       const a = $("a",null,t); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--volt,#2ee6ff)"; links.append(a);
     });
@@ -1842,6 +1843,8 @@ function dienstKostenCard(A){
     ["🧠 Claude-Abo (claude.ai)", "Dein Programmier-Helfer: baut Wuzzo, Panel, Webseite, prüft Fehler", F.claude ? eur(F.claude) + " / Monat" : "⚠️ bitte unten eintragen", "monatlich, Karte (automatisch)", "https://claude.ai/settings/billing"],
     ["☁️ Google Cloud / Firebase", "Push-Benachrichtigungen, Google-Play-Schnittstelle (Käufe prüfen)", F.gcloud ? eur(F.gcloud) + " / Monat" : "0 € (kostenloser Rahmen)", F.gcloud ? "monatlich, Karte" : "kostenlos, solange im Gratis-Rahmen", "https://console.cloud.google.com/billing"],
     ["🐙 GitHub Pages", "Die Webseite wuzzo.de selbst", "0 €", "kostenlos", "https://github.com/henich80-alt/wuzzo-web"],
+    ["🎞️ KLIPY", "GIF- und Sticker-Suche im Smiley-Feld (ab 0.54.7) – Test-Schlüssel 100 Suchen/Stunde, vor dem Start kostenlosen Produktions-Schlüssel beantragen", "0 €", "kostenlos, keine Werbung", "https://partner.klipy.com/"],
+    ["😀 Smiley-Pakete", "Wuzzo-Smileys, Sticker und GIFs zum Holen (liegen auf wuzzo.de/sticker)", "0 €", "kostenlos", "https://wuzzo.de/sticker/"],
     ["▶️ Google Play", "App-Verkauf: Google behält 15 % jedes Kaufs", "15 % pro Kauf", "wird automatisch abgezogen", "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/app-dashboard"],
     ["▶️ Google-Entwicklerkonto", "Damit Wuzzo bei Google Play sein darf", "25 $ einmalig", "✅ schon bezahlt", null],
     ["🍎 Apple (später)", "App Store – erst wenn die iPhone-Version kommt", "99 € / Jahr", "noch nicht nötig", null],
