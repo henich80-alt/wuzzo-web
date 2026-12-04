@@ -1,6 +1,63 @@
 {
- "v": 1,
+ "v": 2,
  "packs": [
+  {
+   "id": "smileys-plus",
+   "name": "Smileys Plus",
+   "by": "Wuzzo",
+   "kind": "smiley",
+   "files": [
+    "01-grinsen.png",
+    "02-lachtraenen.png",
+    "03-herzaugen.png",
+    "04-zwinkern.png",
+    "05-cool.png",
+    "06-staunen.png",
+    "07-schuechtern.png",
+    "08-sternaugen.png",
+    "09-nachdenken.png",
+    "10-augenrollen.png",
+    "11-traurig.png",
+    "12-wuetend.png",
+    "13-uebel.png",
+    "14-krank.png",
+    "15-frieren.png",
+    "16-heiss.png",
+    "17-engel.png",
+    "18-schwindelig.png",
+    "19-hallo.png",
+    "20-super.png",
+    "21-oops.png",
+    "22-schlafen.png",
+    "23-feuer.png",
+    "24-achtung.png"
+   ]
+  },
+  {
+   "id": "smileys-bewegt",
+   "name": "Bewegte Smileys",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "premium": true,
+   "files": [
+    "01-lachen.gif",
+    "02-verliebt.gif",
+    "03-winken.gif",
+    "04-zwinkern.gif",
+    "05-cool.gif",
+    "06-weinen.gif",
+    "07-wuetend.gif",
+    "08-party.gif",
+    "09-schlafen.gif",
+    "10-schwindelig.gif",
+    "11-staunen.gif",
+    "12-super.gif",
+    "13-engel.gif",
+    "14-frieren.gif",
+    "15-feuer.gif",
+    "16-sternaugen.gif"
+   ]
+  },
   {
    "id": "wuzzo-freunde",
    "name": "Wuzzo-Freunde",
@@ -22,7 +79,8 @@
     "14-krank.png",
     "15-zwinker.png",
     "16-gute-nacht.png"
-   ]
+   ],
+   "kind": "sticker"
   },
   {
    "id": "liebe-familie",
@@ -41,7 +99,8 @@
     "10-zuhause.png",
     "11-glueck.png",
     "12-rose.png"
-   ]
+   ],
+   "kind": "sticker"
   }
  ]
 }

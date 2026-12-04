@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WUZZO – Smileys, Sticker & GIFs</title>
+<meta name="description" content="Kostenlose Smileys, Sticker und bewegte GIFs für WUZZO – mit einem Tipp in die App holen.">
+<meta property="og:title" content="WUZZO – Smileys, Sticker & GIFs">
+<meta property="og:image" content="https://wuzzo.de/sticker/smileys-plus/01-grinsen.png">
+<link rel="icon" href="/icon.png">
+<style>
+  :root{--abyss:#060a1f;--deep:#0c1433;--panel:#121d47;--line:#22306a;--text:#eaf1ff;--muted:#8d9cc9;--volt:#2ee6ff;--gold:#ffc94d}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(900px 500px at 50% -10%,rgba(42,107,255,.35),transparent 70%),var(--abyss);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 16px 48px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:18px} .top img{width:40px;height:40px;border-radius:11px}
+  .logo{font-weight:800;font-size:24px;letter-spacing:1.5px;color:var(--text);text-decoration:none} .logo span{color:var(--volt);text-shadow:0 0 14px var(--volt)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px} .tabs button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  .tabs button.on{background:linear-gradient(90deg,var(--volt),#62b4ff);color:var(--abyss);border-color:transparent}
+  .pack{background:var(--deep);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+  .pack h2{margin:0;font-size:20px} .meta{color:var(--muted);font-size:14px;margin:2px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+  .grid img{width:100%;aspect-ratio:1;object-fit:contain}
+  .btn{display:block;text-align:center;margin-top:14px;padding:14px;border-radius:14px;font-weight:800;text-decoration:none;background:linear-gradient(90deg,var(--volt),#62b4ff);color:var(--abyss);font-size:16.5px}
+  .alt{background:transparent;color:var(--volt);border:1px solid var(--volt);margin-top:8px;font-weight:700;cursor:pointer;width:100%;font-size:15px}
+  .star{color:var(--gold);font-weight:700}
+  .note{color:var(--muted);font-size:14px;text-align:center;margin-top:20px}
+  .steps{background:var(--panel);border-radius:16px;padding:12px 16px;margin:12px 0 0;color:var(--muted);font-size:14.5px} .steps ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="/icon.png" alt=""><a class="logo" href="/">WUZ<span>ZO</span></a></div>
+  <h1 id="h" style="margin:0 0 4px;font-size:28px">Smileys, Sticker & GIFs</h1>
+  <div class="meta" id="sub">Mit einem Tipp in deine WUZZO-App holen – kostenlos.</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list">Lädt …</div>
+  <div class="steps"><b>So geht's</b><ol>
+    <li>Auf <b>„In WUZZO holen“</b> tippen.</li>
+    <li>WUZZO öffnet sich und zeigt das Paket.</li>
+    <li><b>„Holen“</b> tippen – fertig! Du findest es im Smiley-Feld unter 🎨.</li>
+  </ol></div>
+  <div class="note">Alle Pakete sind von WUZZO gezeichnet. Pakete mit <span class="star">⭐</span> gibt es mit Premium oder VIP.</div>
+</div>
+<script>
+(function(){
+  var PLAY = "https://play.google.com/store/apps/details?id=de.wuzzo.wuzzo";
+  var KINDS = [["all","Alle"],["smiley","😀 Smileys"],["sticker","🎨 Sticker"],["gif","🎞️ GIFs"]];
+  var qs = new URLSearchParams(location.search), only = qs.get("p") || "", kind = qs.get("k") || "all";
+  var list = document.getElementById("list"), tabs = document.getElementById("tabs"), packs = [];
+  function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function appLink(id){
+    var deep = "wuzzo://sticker?p=" + encodeURIComponent(id);
+    if (/android/i.test(navigator.userAgent))
+      return "intent://sticker?p=" + encodeURIComponent(id) + "#Intent;scheme=wuzzo;package=de.wuzzo.wuzzo;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+    return deep;
+  }
+  function kindName(k){ return k === "gif" ? "bewegte GIFs" : (k === "smiley" ? "Smileys" : "Sticker"); }
+  function draw(){
+    list.innerHTML = "";
+    var shown = packs.filter(function(p){ return only ? p.id === only : (kind === "all" || (p.kind || "sticker") === kind); });
+    if (!shown.length){ list.append(el("div","meta","Dieses Paket gibt es nicht (mehr).")); }
+    shown.forEach(function(p){
+      var box = el("div","pack");
+      var h = el("h2", null, p.name || p.id); if (p.premium){ h.append(" "); h.append(el("span","star","⭐")); }
+      box.append(h, el("div","meta", (p.files || []).length + " " + kindName(p.kind || "sticker") + (p.premium ? " · mit Premium / VIP" : " · kostenlos")));
+      var g = el("div","grid");
+      (p.files || []).forEach(function(f){ var i = el("img"); i.loading = "lazy"; i.alt = ""; i.src = "/sticker/" + p.id + "/" + f; g.append(i); });
+      box.append(g);
+      var a = el("a","btn","📲 In WUZZO holen"); a.href = appLink(p.id); box.append(a);
+      var s = el("button","btn alt","🔗 Link teilen");
+      s.onclick = function(){
+        var url = "https://wuzzo.de/sticker/?p=" + encodeURIComponent(p.id), t = (p.name || "WUZZO") + " – für WUZZO";
+        if (navigator.share) navigator.share({ title: t, url: url }).catch(function(){});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ s.textContent = "✅ Link kopiert"; });
+      };
+      box.append(s);
+      list.append(box);
+    });
+    if (only){
+      document.getElementById("h").textContent = (shown[0] && shown[0].name) || "Paket";
+      var all = el("a","btn alt","Alle Pakete ansehen"); all.href = "/sticker/"; list.append(all);
+    }
+  }
+  function drawTabs(){
+    tabs.innerHTML = ""; if (only) return;
+    KINDS.forEach(function(k){
+      var b = el("button", k[0] === kind ? "on" : null, k[1]);
+      b.onclick = function(){ kind = k[0]; drawTabs(); draw(); };
+      tabs.append(b);
+    });
+  }
+  fetch("/sticker/index.json?v=" + Math.floor(Date.now() / 3600000))
+    .then(function(r){ return r.json(); })
+    .then(function(j){ packs = (j && j.packs) || []; drawTabs(); draw(); })
+    .catch(function(){ list.textContent = "Gerade keine Verbindung – bitte später nochmal öffnen."; });
+})();
+</script>
+</body>
+</html>
