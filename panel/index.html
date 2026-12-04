@@ -1138,6 +1138,7 @@ function legacyCards(main, list){
      ["📈 Supabase: Verbrauch", "https://supabase.com/dashboard/org/vnzuowikhrjobtyztfki/usage"],
      ["📲 Brevo: SMS-Guthaben", "https://app.brevo.com/"],
      ["🎞️ KLIPY: GIF-Suche (Schlüssel & Nutzung)", "https://partner.klipy.com/"],
+     ["🏗️ Wuzzo in der Cloud bauen", "https://github.com/henich80-alt/wuzzo-app/actions"],
      ["🔐 Supabase: Geheimnisse der Funktionen", "https://supabase.com/dashboard/project/hbusxiioorpsskzvjxza/functions/secrets"]].forEach(([t, h]) => {
       const a = $("a",null,t); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--volt,#2ee6ff)"; links.append(a);
     });
@@ -1843,6 +1844,7 @@ function dienstKostenCard(A){
     ["🧠 Claude-Abo (claude.ai)", "Dein Programmier-Helfer: baut Wuzzo, Panel, Webseite, prüft Fehler", F.claude ? eur(F.claude) + " / Monat" : "⚠️ bitte unten eintragen", "monatlich, Karte (automatisch)", "https://claude.ai/settings/billing"],
     ["☁️ Google Cloud / Firebase", "Push-Benachrichtigungen, Google-Play-Schnittstelle (Käufe prüfen)", F.gcloud ? eur(F.gcloud) + " / Monat" : "0 € (kostenloser Rahmen)", F.gcloud ? "monatlich, Karte" : "kostenlos, solange im Gratis-Rahmen", "https://console.cloud.google.com/billing"],
     ["🐙 GitHub Pages", "Die Webseite wuzzo.de selbst", "0 €", "kostenlos", "https://github.com/henich80-alt/wuzzo-web"],
+    ["🏗️ GitHub Actions", "Baut Wuzzo in der Cloud und lädt es zu Google Play hoch (ohne Laptop)", "0 €", "kostenlos bis 2.000 Minuten im Monat", "https://github.com/settings/billing/usage"],
     ["🎞️ KLIPY", "GIF- und Sticker-Suche im Smiley-Feld (ab 0.54.7) – Test-Schlüssel 100 Suchen/Stunde, vor dem Start kostenlosen Produktions-Schlüssel beantragen", "0 €", "kostenlos, keine Werbung", "https://partner.klipy.com/"],
     ["😀 Smiley-Pakete", "Wuzzo-Smileys, Sticker und GIFs zum Holen (liegen auf wuzzo.de/sticker)", "0 €", "kostenlos", "https://wuzzo.de/sticker/"],
     ["▶️ Google Play", "App-Verkauf: Google behält 15 % jedes Kaufs", "15 % pro Kauf", "wird automatisch abgezogen", "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/app-dashboard"],
@@ -3217,6 +3219,8 @@ const DIENSTE_LISTE = [
     ["🎤 Deepgram", "https://console.deepgram.com/", "Sprache → Text (Dolmetscher)", "Startguthaben", false],
   ]],
   ["🌐 Webseite & Recht", [
+    ["🏗️ GitHub – Wuzzo in der Cloud bauen", "https://github.com/henich80-alt/wuzzo-app/actions", "Bau-Straße „Wuzzo bauen“: baut die App ohne Laptop und lädt sie zu Google Play hoch (privates Projekt wuzzo-app)", "kostenlos (2.000 Bau-Minuten/Monat, ca. 20 Min. pro Bau)", true],
+    ["⏱️ GitHub – Verbrauch Bau-Minuten", "https://github.com/settings/billing/usage", "Wie viele der 2.000 Gratis-Minuten diesen Monat verbraucht sind", "", false],
     ["🐙 GitHub – wuzzo.de hochladen", "https://github.com/henich80-alt/wuzzo-web/upload/main", "Webseite und Panel aktualisieren", "kostenlos", false],
     ["🌐 IONOS – Domain wuzzo.de", "https://mein.ionos.de/domain/details/wuzzo.de", "Domain verlängern · ⚠️ „SSL-Zertifikat“ und „Domain Guard“ bei IONOS NICHT kaufen – das Schloss 🔒 gibt GitHub kostenlos, Schutz = 2-Faktor bei IONOS", "laut IONOS-Rechnung (ca. 1 € im Monat)", true],
     ["🌐 wuzzo.de", "https://wuzzo.de/", "Startseite", "", false],
