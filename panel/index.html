@@ -1688,8 +1688,27 @@ async function forceAllUpdate(users){
     if (b){ b.disabled = false; b.textContent = "📲 Update für alle erzwingen"; }
   }
 }
+/* 📲 ab 0.54.9: Play-Tester ✅ – Wuzzo meldet, ob es über Google Play installiert ist.
+   Im geschlossenen Test kann nur ein angemeldeter Tester über Google Play installieren.
+   Ältere Versionen melden das noch nicht: wer 0.54.7 (Build 103) oder neuer hat, kam sicher über Google Play. */
+function playTester(u){
+  const src = (S.playT || {})[u.user_id];
+  if (src === "com.android.vending") return { ok:true, t:"📲 Play-Tester ✅" };
+  if (src && src !== "unbekannt") return { ok:false, t:"📦 nicht über Play" };
+  if ((u.app_build || 0) >= 103) return { ok:true, t:"📲 Play-Tester ✅" };
+  if (u.app_build) return { ok:false, t:"❔ Tester?" };
+  return null;
+}
 function drawUserRows(){
   const list = document.getElementById("urows"); if (!list) return; list.replaceChildren();
+  if (S.mode === "live" && S.playT === undefined){
+    S.playT = null;
+    rpc("admin_play_testers").then(t => { S.playT = {}; (t || []).forEach(x => S.playT[x.user_id] = x.app_installer); drawUserRows(); }).catch(() => { S.playT = {}; });
+  }
+  { const alle = (S.users || []).filter(u => u.display_name !== "Wuzzo Bot");
+    const ok = alle.filter(u => (playTester(u) || {}).ok).map(u => u.display_name || "?");
+    const info = $("div","note", "📲 Play-Tester bestätigt: " + ok.length + " (Google braucht 12)" + (ok.length ? " – " + ok.join(", ") : ""));
+    info.style.cssText = "margin:4px 0 8px;font-weight:700"; list.append(info); }
   const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Paket"), $("span","c3",null), $("span","c4",null), $("span"));
   head.children[2].textContent = "Version"; head.children[3].textContent = "Zuletzt aktiv"; list.append(head);
   const newest = newestBuild();
@@ -1726,6 +1745,8 @@ function drawUserRows(){
     // 🎁 ab 0.53: Einladungs-Zähler direkt in der Zeile
     const inv = invOf(u.user_id);
     if (inv && inv.total) pl.append($("span","pill", "🎁 " + inv.counted + "/" + inv.total));
+    const pt = playTester(u);
+    if (pt) pl.append($("span","pill" + (pt.ok ? " ok" : ""), pt.t));
     r.append(nm, pl, vc, $("span","c4",ago(u.last_seen || u.app_seen_at)), $("span","ch","›"));
     r.onclick = () => openUser(u);
     list.append(r);
