@@ -3565,38 +3565,63 @@ const TEST_STAND = { ok:["✅","Getestet – läuft","#34d399"], nach:["🟡","R
 function testsState(){ try { return JSON.parse(localStorage.getItem("wz_tests") || "{}"); } catch(e){ return {}; } }
 function testsSave(v){ localStorage.setItem("wz_tests", JSON.stringify(v)); }
 function testStand(z, st){ return (st[z[0]] && st[z[0]].s) || z[4]; }
+function testAuto(item, st){
+  // Stand aus den Antworten der Tester (in der App) – eine Hand-Einstellung im Panel gilt, wenn sie neuer ist
+  const res = item.results || []; const last = res.length ? new Date(res[0].at) : null;
+  const man = st[item.id]; const manAt = man && man.at ? new Date(man.at) : null;
+  if (man && (!last || manAt > last)) return man.s;
+  if (res.some(r => !r.ok)) return "fehler";
+  if (res.some(r => r.ok)) return "ok";
+  const d = TEST_NEU.find(z => z[0] === item.id); return d ? d[4] : "neu";
+}
 function testsBadge(){
-  const st = testsState(); const n = TEST_NEU.filter(z => ["nach","fehler"].includes(testStand(z, st))).length;
+  const st = testsState(); const list = S.testRes || [];
+  const n = list.filter(it => it.active !== false && ["nach","fehler"].includes(testAuto(it, st))).length;
   const b = document.getElementById("b-tests"); if (b) b.textContent = n ? String(n) : "";
 }
 function renderTests(main){
-  const st = testsState();
-  const cnt = { ok:0, nach:0, neu:0, fehler:0 }; TEST_NEU.forEach(z => cnt[testStand(z, st)]++);
-  pageHead(main, "🧪 Test-Liste", "Was ist schon getestet – und was muss noch jemand ausprobieren. Antippen zum Abhaken.");
+  pageHead(main, "🧪 Test-Liste", "Die Tester haken in der App ab (Forum → 🧪 Testen) – hier siehst du sofort, was geht und was nicht.");
+  if (S.mode === "live" && S.testRes === undefined){
+    S.testRes = null;
+    rpc("admin_test_results").then(r => { S.testRes = r || []; render(); }).catch(() => { S.testRes = []; render(); });
+  }
+  if (!S.testRes){ main.append($("p","note","Lädt …")); return; }
+  const st = testsState(); const list = S.testRes.filter(it => it.active !== false);
+  const cnt = { ok:0, nach:0, neu:0, fehler:0 }; list.forEach(it => cnt[testAuto(it, st)]++);
   const sum = $("div","card wide"); sum.style.marginBottom = "12px";
   sum.append($("b",null,"✅ " + cnt.ok + " getestet · 🟡 " + cnt.nach + " nachtesten · ⚪ " + cnt.neu + " neu · ❌ " + cnt.fehler + " Fehler"));
   const bar = $("div"); bar.style.cssText = "height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px";
-  const fill = $("div"); fill.style.cssText = "height:100%;background:#34d399;width:" + Math.round(cnt.ok / TEST_NEU.length * 100) + "%"; bar.append(fill); sum.append(bar);
+  const fill = $("div"); fill.style.cssText = "height:100%;background:#34d399;width:" + Math.round(cnt.ok / Math.max(1, list.length) * 100) + "%"; bar.append(fill); sum.append(bar);
+  const rl = $("button","btn ghost","🔄 Neu laden"); rl.style.marginTop = "8px"; rl.onclick = () => { S.testRes = undefined; render(); }; sum.append(rl);
   main.append(sum);
   const RANG = { fehler:0, nach:1, neu:2, ok:3 };
   const c = $("div","card wide");
-  [...TEST_NEU].sort((a, b) => RANG[testStand(a, st)] - RANG[testStand(b, st)] || a[1].localeCompare(b[1])).forEach(z => {
-    const [id, bereich, t, wie, , ver] = z; const s0 = testStand(z, st); const [ic, txt, col] = TEST_STAND[s0];
+  [...list].sort((a, b) => RANG[testAuto(a, st)] - RANG[testAuto(b, st)]).forEach(it => {
+    const s0 = testAuto(it, st); const [ic, txt, col] = TEST_STAND[s0];
+    const res = it.results || [];
     const r = $("div"); r.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 10px 10px;border-bottom:1px solid var(--line);border-left:4px solid " + col;
     const info = $("div"); info.style.cssText = "flex:1;min-width:240px";
-    const tt = $("div",null,t); tt.style.fontWeight = "700";
-    const am = $("div",null, ic + " " + txt + " · " + bereich + " · ab " + ver + (st[id] && st[id].at ? " · geändert " + new Date(st[id].at).toLocaleDateString("de-DE") : "")); am.style.cssText = "font-size:13px;font-weight:700;color:" + col;
-    info.append(tt, am, $("div","note","So testen: " + wie));
+    const tt = $("div",null,it.title); tt.style.fontWeight = "700";
+    const am = $("div",null, ic + " " + txt + " · " + it.area + (it.version ? " · ab " + it.version : "")); am.style.cssText = "font-size:13px;font-weight:700;color:" + col;
+    info.append(tt, am, $("div","note","So testen: " + it.how));
+    if (res.length){
+      const who = $("div","note", res.map(x => (x.ok ? "✅ " : "❌ ") + x.name + (x.note ? " („" + x.note + "“)" : "")).join(" · "));
+      who.style.color = "var(--text)"; info.append(who);
+    } else info.append($("div","note","Noch niemand hat es getestet."));
     const k = $("div"); k.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
     [["ok","✅"],["nach","🟡"],["neu","⚪"],["fehler","❌"]].forEach(([v, lab]) => {
       const b = $("button","btn" + (s0 === v ? "" : " ghost"), lab); b.title = TEST_STAND[v][1];
-      b.onclick = () => { const s2 = testsState(); s2[id] = { s: v, at: new Date().toISOString() }; testsSave(s2); render(); };
+      b.onclick = () => { const s2 = testsState(); s2[it.id] = { s: v, at: new Date().toISOString() }; testsSave(s2); render(); };
       k.append(b);
     });
+    if (res.length){
+      const rs = $("button","btn ghost","♻️"); rs.title = "Nach einer Reparatur: Antworten löschen → wieder „nachtesten“";
+      rs.onclick = async () => { try { await rpc("admin_test_reset", { p_id: it.id }); const s2 = testsState(); s2[it.id] = { s: "nach", at: new Date().toISOString() }; testsSave(s2); S.testRes = undefined; render(); } catch(e){ alert(e.message); } };
+      k.append(rs);
+    }
     r.append(info, k); c.append(r);
   });
   main.append(c);
-  // Ganze Start-Test-Liste (Tab „Start 17.12.“)
   const tst = testState(); const tn = TEST_LISTE.filter(z => tst[z[0]] === "ok").length;
   const more = $("div","card wide"); more.style.marginTop = "12px";
   more.append($("b",null,"🚀 Große Start-Test-Liste: " + tn + " von " + TEST_LISTE.length + " ✅"),
