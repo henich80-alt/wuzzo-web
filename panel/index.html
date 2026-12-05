@@ -504,7 +504,7 @@ function render(){
   side.hidden = !inside;                                 // 🔒 vor der Anmeldung keine Menüs
   document.getElementById("top").style.display = inside ? "none" : "flex";
   document.getElementById("logout").style.display = inside ? "" : "none";
-  if (!["start","users","pay","launch","inbox","money","system","links","authority"].includes(S.tab)) S.tab = "start";
+  if (!["start","users","pay","launch","inbox","money","system","links","authority","tests"].includes(S.tab)) S.tab = "start";
   // 🔐 Wer sieht was? 👮 Moderator: Start, Nutzer, Meldungen · 🛡️ Admin: + System · 👑 Programmierer: alles
   const NEED = { start:"moderator", users:"moderator", inbox:"moderator", system:"admin", money:"programmierer", links:"programmierer", authority:"programmierer", pay:"programmierer", launch:"programmierer", tests:"admin" };
   if (!darf(NEED[S.tab] || "programmierer")) S.tab = "start";
