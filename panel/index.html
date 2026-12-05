@@ -254,6 +254,7 @@ tr:last-child td{border-bottom:none}
       <div class="navlbl">Technik</div>
       <button class="tab" data-tab="system"><i>⚙️</i><span>System &amp; Updates</span><b class="badge" id="b-system"></b></button>
       <button class="tab" data-tab="links"><i>🔗</i><span>Dienste &amp; Konten</span></button>
+      <button class="tab" data-tab="tests"><i>🧪</i><span>Test-Liste</span><b class="badge" id="b-tests"></b></button>
       <div class="navlbl">Sonstiges</div>
       <button class="tab" data-tab="launch"><i>🚀</i><span>Start 17.12.</span><b class="badge" id="b-launch"></b></button>
       <button class="tab" data-tab="authority"><i>⚖️</i><span>Recht &amp; Behörden</span></button>
@@ -340,7 +341,7 @@ function demoData(){
 }
 
 /* ---------- ☁️ ab 0.51.7: Häkchen & Einstellungen auf dem Server (auf jedem Gerät gleich) ---------- */
-const SYNC_KEYS = ["wz_test","wz_start","wz_bezahlt","wz_sicher","wz_fixkosten","wz_supa_pro","wz_rechner","wz_auto_min"];
+const SYNC_KEYS = ["wz_tests","wz_test","wz_start","wz_bezahlt","wz_sicher","wz_fixkosten","wz_supa_pro","wz_rechner","wz_auto_min"];
 const _origSet = Storage.prototype.setItem;
 const _syncT = {};
 function _syncStamp(){ try { return JSON.parse(localStorage.getItem("wz_sync_at") || "{}"); } catch(e){ return {}; } }
@@ -505,7 +506,7 @@ function render(){
   document.getElementById("logout").style.display = inside ? "" : "none";
   if (!["start","users","pay","launch","inbox","money","system","links","authority"].includes(S.tab)) S.tab = "start";
   // 🔐 Wer sieht was? 👮 Moderator: Start, Nutzer, Meldungen · 🛡️ Admin: + System · 👑 Programmierer: alles
-  const NEED = { start:"moderator", users:"moderator", inbox:"moderator", system:"admin", money:"programmierer", links:"programmierer", authority:"programmierer", pay:"programmierer", launch:"programmierer" };
+  const NEED = { start:"moderator", users:"moderator", inbox:"moderator", system:"admin", money:"programmierer", links:"programmierer", authority:"programmierer", pay:"programmierer", launch:"programmierer", tests:"admin" };
   if (!darf(NEED[S.tab] || "programmierer")) S.tab = "start";
   tabs.querySelectorAll(".tab").forEach(b => {
     b.setAttribute("aria-selected", String(b.dataset.tab === S.tab));
@@ -527,7 +528,9 @@ function render(){
   else if (S.tab === "links") renderLinks(main);
   else if (S.tab === "pay") renderPay(main);
   else if (S.tab === "launch") renderLaunch(main);
+  else if (S.tab === "tests") renderTests(main);
   else renderLegal(main);
+  try { testsBadge(); } catch(e){}
 }
 /* ---------- ⚖️ Recht & Behörden (ab 0.54: Rechts-Check) ---------- */
 function renderLegal(main){
@@ -3528,6 +3531,80 @@ const TEST_LISTE = [
 function testState(){ try { return JSON.parse(localStorage.getItem("wz_test") || "{}"); } catch(e){ return {}; } }
 function testSave(st){ try { localStorage.setItem("wz_test", JSON.stringify(st)); } catch(e){} }
 
+/* ---------- 🧪 Test-Liste (ab 0.54.19): was ist getestet, was muss noch getestet werden ---------- */
+// [id, Bereich, Funktion, Wie testen, Standard-Stand, Version]
+// Stand: ok = ✅ getestet & läuft · nach = 🟡 repariert, bitte nachtesten · neu = ⚪ neu, noch nicht getestet · fehler = ❌ Fehler gefunden
+const TEST_NEU = [
+  ["findme","Familie","🔎 Handy finden (klingelt auch auf lautlos)","Erlaubte Person tippt bei „Handy finden“ auf 🔔 Klingeln","ok","0.54.6"],
+  ["skyline","Assistent","✨ Skyline","Skyline etwas fragen","ok","0.54"],
+  ["schrift","Aussehen","✍️ Schriften & Chat-Aussehen","Profil → Mein Stil","ok","0.54"],
+  ["termin","Arbeit","⏰ Termin-Erinnerung vom Wuzzo Bot","Termin mit „1 Std. vorher“ eintragen","ok","0.54.11"],
+  ["anruf","Anrufe","📞 Sprachanruf","Jemanden anrufen","ok","0.54"],
+  ["gif","Chat","🎞️ GIF- & Sticker-Suche (KLIPY)","Smiley-Feld → GIF → suchen","ok","0.54.9"],
+  ["archiv","Chat","🗄️ Archiv nur mit Nachfrage, „Alle zurückholen“","Chat lange drücken → Archivieren","ok","0.54.12"],
+  ["cutout","Chat","✂️ Person ausschneiden (Teile wählen, radieren)","Foto lange drücken → Person ausschneiden","nach","0.54.15"],
+  ["teilen","Chat","📤 Teilen → „Wuzzo“ (Chat wählen, senden)","In der Galerie Foto teilen → Wuzzo","nach","0.54.16"],
+  ["reagiert","Chat","👀 Wer hat reagiert?","Auf die Reaktion unter einer Nachricht tippen","nach","0.54.16"],
+  ["tempo","Chat","⏩ Tempo der Sprachnachricht bleibt gespeichert","1,5× wählen, App schließen, neue Sprachnachricht","nach","0.54.16"],
+  ["zitatfoto","Chat","🖼️ Foto im Zitat beim Antworten","Auf ein Foto antworten","nach","0.54.17"],
+  ["gruppenbild","Chat","👥 Gruppen-Profilbild ansehen","In der Gruppe aufs Gruppenbild tippen","nach","0.54.7"],
+  ["vier","Spiele","🔄 Vier gewinnt: Nochmal spielen","Spiel zu Ende spielen → Nochmal spielen","nach","0.54.16"],
+  ["freizeit","Alltag","🎡 WUZZO Daily → Freizeit","Daily → Freizeit → Kategorie wählen","nach","0.54.11"],
+  ["urlaub","Arbeit","🏖️ Urlaub eintragen & später genehmigen","Arbeit & Baustelle → Urlaub","nach","0.54.16"],
+  ["sos","Familie","🆘 Notruf: rote Karte im Chat, Standort, Anruf-Taste","Vertrauensperson einrichten → SOS → JA, ALARM","nach","0.54.19"],
+  ["sosort","Familie","📍 Notruf-Standort wird nachgeliefert","SOS drinnen auslösen, 30 Sek. warten","nach","0.54.17"],
+  ["anrufbild","Anrufe","📞 Profilbild beim Anruf","Jemanden mit Profilbild anrufen","nach","0.54.18"],
+  ["team","Arbeit","👥 Team & Urlaubsanträge (Chef / Mitarbeiter)","Chef: Team anlegen, Mitarbeiter hinzufügen; Mitarbeiter: Urlaub beantragen","neu","0.54.16"],
+  ["geburtstag","Alltag","🎂 Geburtstage 2.0","Alltags-Helfer → Geburtstage → eintragen","neu","0.54.13"],
+  ["wunsch","Forum","🗳️ Wunsch-Abstimmung (👍/👎, Sonntags-Abstimmung)","Forum → Idee & Wunsch → abstimmen","neu","0.54.14"],
+  ["online","Chat","🕒 „zuletzt online“ in der Chat-Liste","Chat-Liste ansehen","neu","0.54.16"],
+  ["erinnern","Chat","⏰ Erinnern an Nachricht (fremde Nachricht nicht änderbar)","Nachricht lange drücken → Erinnern","neu","0.54.13"],
+  ["ton","Chat","🔔 Benachrichtigungston zu laut (Meldung von Lilli)","Nachricht bei leisem Handy bekommen","fehler","0.54.15"],
+];
+const TEST_STAND = { ok:["✅","Getestet – läuft","#34d399"], nach:["🟡","Repariert – bitte nachtesten","#fbbf24"], neu:["⚪","Neu – noch nicht getestet","#94a3b8"], fehler:["❌","Fehler gefunden","#f87171"] };
+function testsState(){ try { return JSON.parse(localStorage.getItem("wz_tests") || "{}"); } catch(e){ return {}; } }
+function testsSave(v){ localStorage.setItem("wz_tests", JSON.stringify(v)); }
+function testStand(z, st){ return (st[z[0]] && st[z[0]].s) || z[4]; }
+function testsBadge(){
+  const st = testsState(); const n = TEST_NEU.filter(z => ["nach","fehler"].includes(testStand(z, st))).length;
+  const b = document.getElementById("b-tests"); if (b) b.textContent = n ? String(n) : "";
+}
+function renderTests(main){
+  const st = testsState();
+  const cnt = { ok:0, nach:0, neu:0, fehler:0 }; TEST_NEU.forEach(z => cnt[testStand(z, st)]++);
+  pageHead(main, "🧪 Test-Liste", "Was ist schon getestet – und was muss noch jemand ausprobieren. Antippen zum Abhaken.");
+  const sum = $("div","card wide"); sum.style.marginBottom = "12px";
+  sum.append($("b",null,"✅ " + cnt.ok + " getestet · 🟡 " + cnt.nach + " nachtesten · ⚪ " + cnt.neu + " neu · ❌ " + cnt.fehler + " Fehler"));
+  const bar = $("div"); bar.style.cssText = "height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px";
+  const fill = $("div"); fill.style.cssText = "height:100%;background:#34d399;width:" + Math.round(cnt.ok / TEST_NEU.length * 100) + "%"; bar.append(fill); sum.append(bar);
+  main.append(sum);
+  const RANG = { fehler:0, nach:1, neu:2, ok:3 };
+  const c = $("div","card wide");
+  [...TEST_NEU].sort((a, b) => RANG[testStand(a, st)] - RANG[testStand(b, st)] || a[1].localeCompare(b[1])).forEach(z => {
+    const [id, bereich, t, wie, , ver] = z; const s0 = testStand(z, st); const [ic, txt, col] = TEST_STAND[s0];
+    const r = $("div"); r.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 10px 10px;border-bottom:1px solid var(--line);border-left:4px solid " + col;
+    const info = $("div"); info.style.cssText = "flex:1;min-width:240px";
+    const tt = $("div",null,t); tt.style.fontWeight = "700";
+    const am = $("div",null, ic + " " + txt + " · " + bereich + " · ab " + ver + (st[id] && st[id].at ? " · geändert " + new Date(st[id].at).toLocaleDateString("de-DE") : "")); am.style.cssText = "font-size:13px;font-weight:700;color:" + col;
+    info.append(tt, am, $("div","note","So testen: " + wie));
+    const k = $("div"); k.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+    [["ok","✅"],["nach","🟡"],["neu","⚪"],["fehler","❌"]].forEach(([v, lab]) => {
+      const b = $("button","btn" + (s0 === v ? "" : " ghost"), lab); b.title = TEST_STAND[v][1];
+      b.onclick = () => { const s2 = testsState(); s2[id] = { s: v, at: new Date().toISOString() }; testsSave(s2); render(); };
+      k.append(b);
+    });
+    r.append(info, k); c.append(r);
+  });
+  main.append(c);
+  // Ganze Start-Test-Liste (Tab „Start 17.12.“)
+  const tst = testState(); const tn = TEST_LISTE.filter(z => tst[z[0]] === "ok").length;
+  const more = $("div","card wide"); more.style.marginTop = "12px";
+  more.append($("b",null,"🚀 Große Start-Test-Liste: " + tn + " von " + TEST_LISTE.length + " ✅"),
+    $("p","note","Alle Grundfunktionen (Anmelden, Chats, Anrufe, Momente …) für den Start am 17.12."));
+  const gb = $("button","btn","➡️ Öffnen"); gb.onclick = () => go("launch"); more.append(gb);
+  main.append(more);
+  testsBadge();
+}
 function renderLaunch(main){
   const tage = Math.ceil((new Date(START_TAG + "T00:00:00") - new Date()) / 864e5);
   pageHead(main, "🚀 Start am 17.12.2026", tage > 0 ? "Noch " + tage + " Tag" + (tage === 1 ? "" : "e") + " bis zum Start. Alles, was bis dahin fertig sein muss – mit Ampel." : "🎉 Wuzzo ist gestartet!");
