@@ -20,7 +20,7 @@
   .alt{background:transparent;border:1px solid var(--vi)}
   .foot{margin-top:18px;color:var(--muted);font-size:12.5px} .foot a{color:var(--volt)}
   .err{color:var(--muted);padding:40px 0}
-.found{background:#fff6d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;line-height:1.4}.found b{display:block;font-size:17px;margin-bottom:4px}
+.found{background:#fff6d6;color:#5a4300;border-radius:14px;padding:12px 14px;margin:0 0 14px;line-height:1.4}.found b{display:block;font-size:17px;margin-bottom:4px}.found .what{font-weight:800;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -42,6 +42,8 @@
       if (found){
         var fb = el("div","found");
         fb.append(el("b",null,"🙏 Etwas gefunden? Danke!"), el("div",null,"Das gehört " + (d.name || "einem WUZZO-Nutzer") + ". Schreib ihm/ihr einfach über WUZZO – deine und seine Nummer bleiben dabei geheim."));
+        var what = (qs.get("t") || "").slice(0, 80); // 🏷️ ab 0.54.27: eigener Text vom Aufkleber, z. B. „Schlüssel von Valentin“
+        if (what) fb.insertBefore(el("div","what","🏷️ " + what), fb.children[1]);
         box.append(fb);
       }
       document.title = (d.name || "Visitenkarte") + " – WUZZO Card";
