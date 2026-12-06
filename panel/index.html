@@ -2467,7 +2467,8 @@ function renderInbox(main){
     { id:"reports", t:"🚩 Nutzer-Meldungen", n:h.reports_open },
     { id:"ai", t:"⚠️ KI-Antworten", n:h.ai_reports_open, need:"admin" },
     { id:"community", t:"💬 Community" },
-    { id:"pflege", t:"❤️ Wuzzo Pflege", need:"programmierer" },
+    // ❤️ Wuzzo Pflege: vorbereitet, erst nach der Abstimmung einblenden (07.12.2026)
+    // { id:"pflege", t:"❤️ Wuzzo Pflege", need:"programmierer" },
     { id:"feedback", t:"✉️ Feedback", n:h.feedback_open },
   ]);
   if (sub === "community"){ renderCommunity(main); return; } // 💬 ab 0.54
