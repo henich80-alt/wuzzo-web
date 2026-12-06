@@ -380,11 +380,50 @@ async function syncPull(){
 }
 
 /* ---------- Datenzugriff (echt oder Demo) ---------- */
+// ⏱️ ab 06.12.2026: Panel darf nicht mehr hängen – jede Abfrage hat eine Zeitgrenze (20 Sek.),
+// wird einmal wiederholt, und eine abgelaufene Anmeldung wird vorher still erneuert.
+function _mitZeit(pr, ms){ return Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("Zeitüberschreitung – Verbindung langsam")), ms))]); }
+let _sessCheck = 0;
+async function _frischeAnmeldung(force){
+  if (!S.client || (!force && Date.now() - _sessCheck < 60000)) return;
+  _sessCheck = Date.now();
+  try {
+    const { data } = await _mitZeit(S.client.auth.getSession(), 10000);
+    const exp = data && data.session && data.session.expires_at;
+    if (exp && (force ? exp * 1000 - Date.now() < 30 * 60000 : exp * 1000 - Date.now() < 5 * 60000)) await _mitZeit(S.client.auth.refreshSession(), 10000);
+  } catch(e){}
+}
 async function rpc(name, params){
   if (S.mode === "demo") return demoRpc(name, params);
-  const { data, error } = await S.client.rpc(name, params || {});
-  if (error) throw new Error(error.message);
-  return data;
+  await _frischeAnmeldung(false);
+  let last;
+  for (let versuch = 0; versuch < 2; versuch++){
+    try {
+      const { data, error } = await _mitZeit(S.client.rpc(name, params || {}), 20000);
+      if (error){
+        if (versuch === 0 && /jwt|token|expired/i.test(error.message || "")){ _sessCheck = 0; await _frischeAnmeldung(true); last = new Error(error.message); continue; }
+        throw new Error(error.message);
+      }
+      wzVerbindung(true);
+      return data;
+    } catch(e){
+      last = e;
+      if (versuch === 1 || !/Zeitüberschreitung|fetch|network|Failed/i.test(e.message || "")) break;
+    }
+  }
+  if (/Zeitüberschreitung|fetch|network|Failed/i.test((last && last.message) || "")) wzVerbindung(false);
+  throw last;
+}
+// Kleine Anzeige oben, wenn die Verbindung hakt – verschwindet von selbst wieder
+function wzVerbindung(ok){
+  let b = document.getElementById("wz-netz");
+  if (ok){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement("div"); b.id = "wz-netz";
+    b.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;background:#7a2d00;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;box-shadow:0 2px 10px #0006;cursor:pointer";
+    b.textContent = "⚠️ Verbindung hakt – ich versuche es gleich wieder (antippen = jetzt neu laden)";
+    b.onclick = async () => { b.textContent = "🔄 Lädt neu …";
+      try { if (["start","users","inbox","system"].includes(S.tab)) await autoRefresh(true, true); else { await loadAll(); const y = scrollY; render(); scrollTo(0, y); } } catch(e){} };
+    document.body.append(b); }
 }
 function demoRpc(name, p){
   if (name === "admin_community") return { reports_open:1, week:{ new_ideas:3, new_bugs:1, new_comments:7, top:[{ id:1, title:"WUZZO Radio im Hintergrund", kind:"idea", votes:128 }] }, ratings:{ gesamt:4.6, count:31, design:4.7, bedienung:4.4, chats:4.8, anrufe:4.3, uebersetzen:4.9 }, rating_texts:[],
@@ -429,15 +468,18 @@ function darf(need){ return S.mode === "demo" || (STUFE[S.role] || 0) >= (STUFE[
 let _autoBusy = false, _autoLast = Date.now();
 // ⏱️ selbst einstellbar (links unten): 1 / 5 / 10 / 20 Min. oder aus – merkt sich der Browser
 function autoMin(){ try { const v = Number(localStorage.getItem("wz_auto_min")); return [0,1,5,10,20].includes(v) && localStorage.getItem("wz_auto_min") !== null ? v : 1; } catch(e){ return 1; } }
-async function autoRefresh(force){
-  if (S.mode !== "live" || _autoBusy || document.hidden) return;
+let _autoStart = 0;
+async function autoRefresh(force, manuell){
+  // Sicherung: hängt eine alte Runde länger als 60 Sek., gilt sie als abgebrochen
+  if (_autoBusy && Date.now() - _autoStart > 60000) _autoBusy = false;
+  if (S.mode !== "live" || _autoBusy || (document.hidden && !manuell)) return;
   const mins = autoMin();
   if (!force && (!mins || Date.now() - _autoLast < mins * 60000 - 5000)) return;
   if (!["start","users","inbox","system"].includes(S.tab)) return;
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) return;
   if (document.querySelector(".drawer") || document.querySelector("details[open]")) return;
-  _autoBusy = true;
+  _autoBusy = true; _autoStart = Date.now();
   try {
     const [stats, reports, users] = await Promise.all([
       rpc("admin_stats"), rpc("admin_reports", { p_status: null }), rpc("admin_users", { p_search: S.q })
@@ -449,10 +491,14 @@ async function autoRefresh(force){
     _autoLast = Date.now();
     const y = window.scrollY; render(); window.scrollTo(0, y);
     const st = document.getElementById("wz-auto"); if (st) st.textContent = "🔄 aktualisiert " + new Date().toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" });
-  } catch(e){} finally { _autoBusy = false; }
+  } catch(e){
+    // nicht mehr still schlucken: sichtbar machen und bald erneut versuchen
+    const st = document.getElementById("wz-auto"); if (st) st.textContent = "⚠️ nicht aktualisiert – neuer Versuch gleich";
+    _autoLast = 0;
+  } finally { _autoBusy = false; }
 }
 setInterval(() => autoRefresh(false), 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && autoMin()) autoRefresh(true); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ _frischeAnmeldung(true).then(() => { if (autoMin()) autoRefresh(true); }); } });
 document.addEventListener("DOMContentLoaded", () => {
   const sel = document.getElementById("wz-auto-sel"), now = document.getElementById("wz-auto-now");
   if (sel){ sel.value = String(autoMin()); sel.onchange = () => { try { localStorage.setItem("wz_auto_min", sel.value); } catch(e){}
@@ -1710,7 +1756,7 @@ function drawUserRows(){
   }
   { const alle = (S.users || []).filter(u => u.display_name !== "Wuzzo Bot");
     const ok = alle.filter(u => (playTester(u) || {}).ok).map(u => u.display_name || "?");
-    const info = $("div","note", "📲 Play-Tester bestätigt: " + ok.length + " (Google braucht 12)" + (ok.length ? " – " + ok.join(", ") : ""));
+    const info = $("div","note", "📲 In Wuzzo als Play-Tester erkannt: " + ok.length + " (Google braucht 12)" + (ok.length ? " – " + ok.join(", ") : "") + ". ℹ️ Wer die App länger nicht geöffnet hat, fehlt hier evtl. – maßgeblich ist die Liste in der Play Console (Knopf „▶️ Tester in Google Play“).");
     info.style.cssText = "margin:4px 0 8px;font-weight:700"; list.append(info); }
   const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Paket"), $("span","c3",null), $("span","c4",null), $("span"));
   head.children[2].textContent = "Version"; head.children[3].textContent = "Zuletzt aktiv"; list.append(head);
