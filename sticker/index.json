@@ -110,7 +110,25 @@
    "files": [
     "01-wuzzo-katze.webp",
     "02-wuzzo-einhorn-katze.webp",
-    "03-wuzzo-hund.webp"
+    "03-wuzzo-hund.webp",
+    "04-hundi-hallo.webp",
+    "05-hundi-winken.webp",
+    "06-hundi-lachen.webp",
+    "07-hundi-freude.webp"
+   ]
+  },
+  {
+   "id": "grusskarten-1",
+   "name": "💌 Grußkarten 1",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-gute-nacht-lavendel.webp",
+    "02-gute-nacht-mond.webp",
+    "03-hallo-mein-schatz.webp",
+    "04-schoenen-tag.webp",
+    "05-guten-morgen-fruehstueck.webp",
+    "06-guten-morgen-kaffee.webp"
    ]
   },
   {
