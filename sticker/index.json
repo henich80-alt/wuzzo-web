@@ -114,6 +114,38 @@
    ]
   },
   {
+   "id": "sprueche-1",
+   "name": "💬 Sprüche: Grüße & Liebe",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-guten-morgen.webp",
+    "02-hallo.webp",
+    "03-hey-du.webp",
+    "04-schoenen-tag.webp",
+    "05-gute-nacht.webp",
+    "06-schlaf-gut.webp",
+    "07-suesse-traeume.webp",
+    "08-bis-morgen.webp",
+    "09-tschuess.webp",
+    "10-bis-bald.webp",
+    "11-willkommen.webp",
+    "12-schoenes-wochenende.webp",
+    "13-ich-liebe-dich.webp",
+    "14-hab-dich-lieb.webp",
+    "15-vermisse-dich.webp",
+    "16-du-fehlst-mir.webp",
+    "17-kuss.webp",
+    "18-umarmung.webp",
+    "19-du-bist-toll.webp",
+    "20-mein-schatz.webp",
+    "21-fuer-dich.webp",
+    "22-denk-an-dich.webp",
+    "23-du-und-ich.webp",
+    "24-fuer-immer.webp"
+   ]
+  },
+  {
    "id": "tierliebe-1",
    "name": "🐾 Tierliebe",
    "by": "Wuzzo",
