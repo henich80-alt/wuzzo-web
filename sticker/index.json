@@ -101,6 +101,187 @@
     "12-rose.png"
    ],
    "kind": "sticker"
+  },
+  {
+   "id": "wuzzo-maskottchen",
+   "name": "💖 Wuzzo-Maskottchen",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-wuzzo-katze.webp",
+    "02-wuzzo-einhorn-katze.webp",
+    "03-wuzzo-hund.webp"
+   ]
+  },
+  {
+   "id": "tierliebe-1",
+   "name": "🐾 Tierliebe",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-kaetzchen.webp",
+    "02-katze-tasse.webp",
+    "03-katze-brille.webp",
+    "04-katze-geschenk.webp",
+    "05-hund.webp",
+    "06-hund-hut.webp",
+    "07-hund-schleife.webp",
+    "08-baer.webp",
+    "09-baer-engel.webp",
+    "10-baer-diamant.webp",
+    "11-baer-blumen.webp",
+    "12-panda.webp",
+    "13-hase.webp",
+    "14-hase-schleife.webp",
+    "15-frosch-krone.webp",
+    "16-einhorn.webp",
+    "17-einhorn-regenbogen.webp",
+    "18-fuchs.webp",
+    "19-pinguin.webp",
+    "20-pinguin-rosa.webp"
+   ]
+  },
+  {
+   "id": "herzen-rosen",
+   "name": "🌹 Herzen & Rosen",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-herz-geschenk.webp",
+    "02-rosen.webp",
+    "03-herzen-schleife.webp",
+    "04-regenbogen-herz-krone.webp",
+    "05-regenbogen-herz.webp",
+    "06-rosen-herz.webp",
+    "07-blumenstrauss.webp",
+    "08-herz-schloss.webp",
+    "09-kussmund.webp"
+   ]
+  },
+  {
+   "id": "glitzer-smileys",
+   "name": "✨ Glitzer-Smileys",
+   "by": "Wuzzo",
+   "kind": "smiley",
+   "files": [
+    "01-herzen.webp",
+    "02-kuss.webp",
+    "03-cool.webp",
+    "04-lachtraenen.webp",
+    "05-herzaugen.webp",
+    "06-muede.webp",
+    "07-sternaugen.webp"
+   ]
+  },
+  {
+   "id": "glitzer-welt-1",
+   "name": "✨ Glitzer-Welt",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-katze-krone.webp",
+    "02-einhorn.webp",
+    "03-kristall-herz.webp",
+    "04-rose.webp",
+    "05-rotes-herz.webp",
+    "06-katzen-kuscheln.webp",
+    "07-krone.webp",
+    "08-schmetterling.webp",
+    "09-love-ballon.webp",
+    "10-stern.webp",
+    "11-alien.webp",
+    "12-geist.webp",
+    "13-schwarze-katze.webp",
+    "14-baer-pulli.webp",
+    "15-pfoten-herz.webp",
+    "16-katze-kopfhoerer.webp",
+    "17-sonne.webp",
+    "18-katze-wolke.webp",
+    "19-melone.webp",
+    "20-panda-brille.webp",
+    "21-hase-karotte.webp",
+    "22-eule-buch.webp",
+    "23-hund-zunge.webp",
+    "24-marienkaefer.webp",
+    "25-tulpen.webp",
+    "26-kater-zylinder.webp",
+    "27-kaffee.webp",
+    "28-blauer-schmetterling.webp"
+   ]
+  },
+  {
+   "id": "tierliebe-2",
+   "name": "🐾 Tierliebe 2",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-igel-rose.webp",
+    "02-eule-blumen.webp",
+    "03-drache.webp",
+    "04-chamaeleon.webp",
+    "05-kueken.webp",
+    "06-loewe.webp",
+    "07-koala.webp",
+    "08-koala-blume.webp",
+    "09-waschbaer.webp",
+    "10-faultier.webp",
+    "11-maus.webp",
+    "12-kuh.webp",
+    "13-delfin.webp",
+    "14-flamingo.webp",
+    "15-reh.webp",
+    "16-elefant.webp",
+    "17-giraffe.webp",
+    "18-marienkaefer.webp",
+    "19-biene.webp",
+    "20-schaf.webp"
+   ],
+   "premium": true
+  },
+  {
+   "id": "glitzer-welt-2",
+   "name": "✨ Glitzer-Welt 2",
+   "by": "Wuzzo",
+   "kind": "sticker",
+   "files": [
+    "01-diamant.webp",
+    "02-geschenk.webp",
+    "03-fluegel-herz.webp",
+    "04-ente-cap.webp",
+    "05-gebrochenes-herz.webp",
+    "06-erdbeere.webp",
+    "07-cupcake.webp",
+    "08-regenbogen-wolke.webp",
+    "09-lila-herz.webp",
+    "10-regenbogen.webp",
+    "11-wow.webp"
+   ],
+   "premium": true
+  },
+  {
+   "id": "wuzzo-bewegt",
+   "name": "🎞️ Wuzzo bewegt",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "files": [
+    "01-wuzzo-katze.webp",
+    "02-wuzzo-einhorn-katze.webp",
+    "03-wuzzo-hund.webp",
+    "04-kaetzchen.webp",
+    "05-hund.webp",
+    "06-baer.webp",
+    "07-panda-zwinkern.webp",
+    "08-hase.webp",
+    "09-einhorn-regenbogen.webp",
+    "10-fuchs.webp",
+    "11-pinguin.webp",
+    "12-drache.webp",
+    "13-frosch-zwinkern.webp",
+    "14-faultier.webp",
+    "15-delfin.webp",
+    "16-biene.webp"
+   ],
+   "premium": true
   }
  ]
 }
