@@ -3592,7 +3592,7 @@ const STORE_TEXTE = {"de": {"kurz": "Messenger mit Übersetzer, Video- & Gruppen
 function copyText(t, btn){
   const ok = () => { const o = btn.textContent; btn.textContent = "✅ Kopiert"; setTimeout(() => btn.textContent = o, 1500); };
   try { navigator.clipboard.writeText(t).then(ok, () => fallback()); } catch(e){ fallback(); }
-  function fallback(){ const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch(e){} ta.remove(); }
+  function fallback(){ const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); let k = false; try { k = document.execCommand("copy"); } catch(e){} ta.remove(); if (k) ok(); else prompt("Bitte kopieren (Strg+C):", t); }
 }
 // 🧪 ab 27.11.2026: Test-Liste – was wir als Nutzer vor dem Start prüfen (Version 0.52.0)
 // [id, Bereich, Was prüfen, Wie (Schritt), wie viele Handys]
@@ -3933,11 +3933,6 @@ function inviteText(i, apk){
     "2️⃣ Im Play Store auf „Installieren“ tippen. Steht dort „Nicht gefunden“: 30 Minuten warten und nochmal. Hattest du Wuzzo schon mal als Datei installiert? Dann das alte Wuzzo vorher löschen.\n\n" +
     "3️⃣ Wuzzo öffnen und mit dieser E-Mail anmelden: " + (i.email || i.gmail) + "\n" +
     "Du bekommst einen Code per E-Mail – den eintippen. Dann noch Namen und Handynummer eingeben, fertig! 😊\n\nUpdates kommen danach automatisch über Google Play. 💚";
-}
-function copyText(t, btn){
-  const done = () => { const o = btn.textContent; btn.textContent = "✅ Kopiert"; setTimeout(() => btn.textContent = o, 1800); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { prompt("Bitte kopieren (Strg+C):", t); });
-  else prompt("Bitte kopieren (Strg+C):", t);
 }
 function inviteCard(){
   const c = $("div","card");
