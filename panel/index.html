@@ -2484,111 +2484,13 @@ function renderInbox(main){
     { id:"reports", t:"🚩 Nutzer-Meldungen", n:h.reports_open },
     { id:"ai", t:"⚠️ KI-Antworten", n:h.ai_reports_open, need:"admin" },
     { id:"community", t:"💬 Community" },
-    // ❤️ Wuzzo Pflege: vorbereitet, erst nach der Abstimmung einblenden (07.12.2026)
-    // { id:"pflege", t:"❤️ Wuzzo Pflege", need:"programmierer" },
     { id:"feedback", t:"✉️ Feedback", n:h.feedback_open },
   ]);
   if (sub === "community"){ renderCommunity(main); return; } // 💬 ab 0.54
-  if (sub === "pflege"){ if (!darf("programmierer")) return; renderPflege(main); return; } // ❤️ ab 0.54.35
   if (sub === "reports") renderReports(main);
   else if (sub === "ai") legacyCards(grid(main), ["aireports"]);
   else renderFeedback(main);
   main.querySelectorAll(":scope > h2").forEach(e => e.remove());
-}
-
-/* ---------- ❤️ Wuzzo Pflege (ab 0.54.35) – nur Programmierer ----------
-   Oben: Bereiche (Kacheln in der App) anlegen, umbenennen, Zeichen, Reihenfolge, ausblenden, löschen.
-   Unten: Anbieter je Bereich. Sichtbar in der App erst mit „Zustimmung“ UND „In der App anzeigen“. */
-function renderPflege(main){
-  const box = $("div"); main.append(box);
-  box.append($("p","note","Lädt …"));
-  const load = () => rpc("admin_care_providers").then(d => draw(d || {})).catch(e => box.replaceChildren($("p","note","⚠️ Konnte nicht laden: " + e.message + " – ist SQL plus54v schon ausgeführt?")));
-  const inp = (val, ph, w) => { const i = $("input"); i.value = val == null ? "" : val; i.placeholder = ph || ""; if (w) i.style.width = w; return i; };
-  const fail = (e) => alert("Das hat nicht geklappt: " + e.message);
-  const draw = (d) => {
-    const cats = d.categories || [], provs = d.providers || [];
-    box.replaceChildren();
-    box.append($("p","note","❤️ Das sieht man in der App unter Profil → Wuzzo Pflege. Nur du als Programmierer kannst hier etwas ändern."));
-
-    // ----- Bereiche -----
-    const kc = $("div","card"); kc.style.marginBottom = "16px"; box.append(kc);
-    kc.append($("h3",null,"🗂️ Bereiche (Kacheln in der App)"));
-    kc.append($("p","note","Zeichen und Name ändern, Reihenfolge = Zahl (kleiner = weiter oben). „Anzeigen“ aus = Kachel versteckt. Löschen geht nur, wenn kein Anbieter mehr drin ist."));
-    const row = (k) => {
-      const r = $("div"); r.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0";
-      const em = inp(k ? k.emoji : "❤️", "Zeichen", "56px"), nm = inp(k ? k.name : "", "Name, z. B. Friseur", "200px"), so = inp(k ? k.sort : (cats.length + 1) * 10, "Reihenfolge", "80px");
-      so.type = "number";
-      const ac = $("input"); ac.type = "checkbox"; ac.checked = k ? !!k.active : true;
-      const acl = $("label"); acl.style.cssText = "display:flex;gap:4px;align-items:center"; acl.append(ac, $("span",null,"Anzeigen"));
-      const sv = $("button","btn", k ? "💾" : "➕ Bereich anlegen");
-      sv.onclick = () => { if (!nm.value.trim()){ alert("Bitte einen Namen eintragen."); return; }
-        sv.disabled = true; rpc("admin_care_category_save", { p_key:k ? k.key : null, p_emoji:em.value, p_name:nm.value, p_sort:parseInt(so.value || "0", 10), p_active:ac.checked }).then(load).catch(e => { sv.disabled = false; fail(e); }); };
-      r.append(em, nm, so, acl, sv);
-      if (k){
-        r.append($("small",null,"(" + (k.count || 0) + " Anbieter)"));
-        const del = $("button","btn","🗑️"); del.title = "Bereich löschen";
-        del.onclick = () => { if (!confirm("Bereich „" + k.name + "“ wirklich löschen?")) return; rpc("admin_care_category_delete", { p_key:k.key }).then(load).catch(fail); };
-        r.append(del);
-      }
-      return r;
-    };
-    cats.forEach(k => kc.append(row(k)));
-    kc.append($("p","note","Neuen Bereich anlegen:"));
-    kc.append(row(null));
-
-    // ----- Anbieter -----
-    const users = (S.users || []).filter(u => u.display_name && u.display_name !== "Wuzzo Bot").sort((a,b) => a.display_name.localeCompare(b.display_name, "de"));
-    const pc = $("div"); box.append(pc);
-    pc.append($("h3",null,"👩‍⚕️ Anbieter"));
-    pc.append($("p","note","So geht es: 1) Bereich wählen und Felder ausfüllen · 2) Haken „Anbieter hat zugestimmt“ nur setzen, wenn die Person einverstanden ist, dass Name, Angebot und ggf. Telefonnummer in Wuzzo sichtbar sind · 3) Haken „In der App anzeigen“ · 4) Speichern. Ohne Namen oder ohne Haken erscheint nichts in der App."));
-    const form = (r) => {
-      const c = $("div","card"); c.style.marginBottom = "14px";
-      const cat = cats.find(k => k.key === r.category);
-      c.append($("h3",null, r.id ? ((cat ? cat.emoji + " " + cat.name : r.category) + " – " + (r.name || "freier Platz") + (r.active && r.consent_at && r.name ? " – ✅ sichtbar" : " – ⏸️ nicht sichtbar")) : "➕ Neuer Anbieter"));
-      const field = (label, val, ph, area) => { const l = $("label"); l.style.display = "block"; l.style.margin = "8px 0";
-        l.append($("div","note",label)); const i = $(area ? "textarea" : "input"); i.value = val || ""; i.placeholder = ph || ""; i.style.width = "100%"; if (area) i.rows = 3; l.append(i); c.append(l); return i; };
-      const cl = $("label"); cl.style.display = "block"; cl.append($("div","note","Bereich"));
-      const cs = $("select"); cs.style.width = "100%"; cats.forEach(k => cs.append(new Option(k.emoji + " " + k.name + (k.active ? "" : " (versteckt)"), k.key)));
-      cs.value = r.category || (cats[0] && cats[0].key) || ""; cl.append(cs); c.append(cl);
-      const name = field("Name (so sieht man ihn in der App)", r.name, "z. B. Natalia – Hausbesuche");
-      const service = field("Angebot (kurz)", r.service, "z. B. Maniküre, Nägel lackieren, Gel");
-      const desc = field("Beschreibung", r.description, "z. B. Ich komme zu Ihnen nach Hause – auch für Senioren.", true);
-      const area = field("Gebiet / Ort", r.area, "z. B. Bünde und Umgebung");
-      const price = field("Preis-Hinweis (freiwillig)", r.price_note, "z. B. ab 25 €");
-      const phone = field("Telefonnummer (freiwillig – nur mit Zustimmung)", r.phone, "z. B. 0170 1234567");
-      const ul = $("label"); ul.style.display = "block"; ul.style.margin = "8px 0"; ul.append($("div","note","Wuzzo-Konto des Anbieters (für „In Wuzzo anschreiben“)"));
-      const sel = $("select"); sel.style.width = "100%"; sel.append(new Option("– kein Wuzzo-Konto –", ""));
-      users.forEach(u => sel.append(new Option(u.display_name + (u.phone ? " · " + u.phone : ""), u.user_id)));
-      if (r.wuzzo_user && !users.some(u => u.user_id === r.wuzzo_user)) sel.append(new Option(r.wuzzo_name || r.wuzzo_user, r.wuzzo_user));
-      sel.value = r.wuzzo_user || ""; ul.append(sel); c.append(ul);
-      const chk = (label, val) => { const l = $("label"); l.style.cssText = "display:flex;gap:8px;align-items:center;margin:6px 0";
-        const b = $("input"); b.type = "checkbox"; b.checked = !!val; l.append(b, $("span",null,label)); c.append(l); return b; };
-      const house = chk("🏠 Hausbesuch", r.house_visits !== false);
-      const consent = chk("✅ Anbieter hat zugestimmt, dass das Profil in Wuzzo sichtbar ist" + (r.consent_at ? " (seit " + new Date(r.consent_at).toLocaleDateString("de-DE") + ")" : ""), !!r.consent_at);
-      const active = chk("👁️ In der App anzeigen", !!r.active);
-      const btns = $("div"); btns.style.cssText = "display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"; c.append(btns);
-      const save = $("button","btn","💾 Speichern"); btns.append(save);
-      save.onclick = () => {
-        if (!cs.value){ alert("Bitte zuerst oben einen Bereich anlegen."); return; }
-        if (active.checked && !consent.checked){ alert("Bitte erst die Zustimmung des Anbieters bestätigen."); return; }
-        if (active.checked && !name.value.trim()){ alert("Bitte einen Namen eintragen."); return; }
-        save.disabled = true; save.textContent = "Speichert …";
-        rpc("admin_care_provider_save", { p_id:r.id || null, p_category:cs.value, p_name:name.value, p_service:service.value, p_description:desc.value, p_area:area.value,
-          p_house_visits:house.checked, p_price_note:price.value, p_phone:phone.value, p_wuzzo_user:sel.value || null, p_consent:consent.checked, p_active:active.checked })
-          .then(() => { save.textContent = "✅ Gespeichert"; setTimeout(load, 700); })
-          .catch(e => { fail(e); save.disabled = false; save.textContent = "💾 Speichern"; });
-      };
-      if (r.id){
-        const del = $("button","btn","🗑️ Anbieter löschen"); btns.append(del);
-        del.onclick = () => { if (!confirm("Anbieter „" + (r.name || "freier Platz") + "“ wirklich löschen?")) return; rpc("admin_care_provider_delete", { p_id:r.id }).then(load).catch(fail); };
-      }
-      return c;
-    };
-    provs.forEach(r => pc.append(form(r)));
-    const add = $("button","btn","➕ Neuen Anbieter eintragen"); pc.append(add);
-    add.onclick = () => { add.replaceWith(form({ category: cats[0] && cats[0].key })); };
-  };
-  load();
 }
 
 /* ---------- 💶 Geld ---------- */
