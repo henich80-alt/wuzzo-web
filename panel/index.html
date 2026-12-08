@@ -116,6 +116,23 @@ tr:last-child td{border-bottom:none}
 .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--rose);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;box-sizing:border-box}
 .badge.on{display:inline-flex}
 .side #logout{margin-top:6px}
+/* ab 08.12.: Menü immer ganz sichtbar – einzeilig, scrollt selbst, auf kleinen Bildschirmen kompakter */
+@media (min-width:861px){
+  .side{overflow-y:auto;overflow-x:hidden;width:236px;flex-basis:236px;scrollbar-width:thin}
+  .nav .tab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav .tab span{overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:861px) and (max-height:900px){
+  .side{padding:10px 10px;gap:6px}
+  .side .brand{padding:0 6px 2px}
+  .nav{gap:1px}
+  .nav .tab{padding:6px 10px;font-size:14px}
+  .navlbl{padding:6px 10px 2px!important}
+}
+@media (min-width:861px) and (max-height:700px){
+  .nav .tab{padding:4px 10px;font-size:13px}
+  .side .brand img{max-height:30px}
+}
 .wrap{flex:1;min-width:0;max-width:1180px}
 .top{display:none}
 @media (max-width:860px){
