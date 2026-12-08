@@ -1,0 +1,5 @@
+Wuzzo Tipp-Erkennung (ab 0.54.44)
+MobileSAM (Apache License 2.0, https://github.com/ChaoningZhang/MobileSAM), als ONNX exportiert.
+wuzzo_sam_encoder.onnx – Bild verstehen (1x3x1024x1024 -> 1x256x64x64)
+wuzzo_sam_decoder.onnx – Tipp -> Maske
+Wird von der App nur nach Nachfrage einmalig geladen (ca. 44 MB).
