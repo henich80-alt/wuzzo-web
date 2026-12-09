@@ -53,4 +53,14 @@ iptables -I INPUT 5 -p tcp --dport 80 -j ACCEPT
 iptables -I INPUT 5 -p tcp --dport 443 -j ACCEPT
 netfilter-persistent save || true
 systemctl restart caddy
+# 📣 ab 09.12.2026: bei Wuzzo melden, sobald /status antwortet (alle 5 Min. bis es klappt)
+cat > /opt/wuzzo/melden.sh <<MELD
+#!/bin/bash
+[ -f /opt/wuzzo/gemeldet ] && exit 0
+curl -fsS -m 20 "https://$HOST/status" >/dev/null || exit 0
+R=\$(curl -fsS -m 20 -X POST "https://hbusxiioorpsskzvjxza.supabase.co/rest/v1/rpc/cut_server_report" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" -H "Content-Type: application/json" -d '{"p_host":"$HOST"}')
+echo "\$R" | grep -q ok && touch /opt/wuzzo/gemeldet
+MELD
+chmod +x /opt/wuzzo/melden.sh
+echo "*/5 * * * * root /opt/wuzzo/melden.sh" > /etc/cron.d/wuzzo-melden
 echo "WUZZO_FERTIG https://$HOST/status"
