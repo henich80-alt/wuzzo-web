@@ -255,6 +255,56 @@ tr:last-child td{border-bottom:none}
   .ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
   .ugrid > div{background:#0c1433;border:1px solid #22306a;border-radius:12px;padding:8px 10px;font-size:12.5px;opacity:.95}
   .ugrid b{display:block;font-size:16px;margin-top:2px}
+/* 🛰️ Wuzzo-Kontrollraum (ab 10.12.2026) */
+.geld{border-color:rgba(52,211,153,.35)}
+.geld-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.geld-ampel{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid}
+.geld-leiste{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}
+
+.dash-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:22px 0 10px}
+.dash-head h2{margin:0;font-family:var(--f-brand);font-size:18px;letter-spacing:.02em;background:linear-gradient(90deg,var(--volt),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dash.voll{background:var(--abyss);padding:18px 26px;overflow:auto}
+.dash.voll .dash-head h2{font-size:24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;padding:16px 18px;border-radius:18px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(46,230,255,.12),rgba(155,92,255,.12) 60%,rgba(255,95,168,.10));border:1px solid rgba(46,230,255,.35);box-shadow:0 0 30px rgba(46,230,255,.12),inset 0 0 40px rgba(155,92,255,.08)}
+.hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:60%;height:180%;background:radial-gradient(closest-side,rgba(46,230,255,.18),transparent);animation:wz-schweben 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes wz-schweben{to{transform:translate(-30%,10%)}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero-k{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;color:var(--volt)}
+.hero-k small{letter-spacing:0;color:var(--muted)}
+.puls{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:wz-puls 1.6s infinite}
+@keyframes wz-puls{70%{box-shadow:0 0 0 12px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.hero-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+@media (max-width:560px){.hero-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hero-zahlen>div{background:rgba(6,10,31,.45);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:1px}
+.hero-zahlen b{font-family:var(--f-brand);font-size:24px;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(46,230,255,.5)}
+.hero-zahlen small{color:var(--muted);font-size:12px}
+.hero-heute{font-size:14px;color:var(--muted)} .hero-heute b{color:var(--text)}
+.hero-ring{display:grid;justify-items:center;align-content:center;gap:4px;text-align:center}
+.hero-ring>small{color:var(--muted);font-size:12px}
+.ring{position:relative;width:92px;height:92px}
+.ring svg{width:100%;height:100%}
+.ring .arc{animation:wz-ring 1.1s ease-out}
+@keyframes wz-ring{from{stroke-dasharray:0 999}}
+.ring-t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring-t b{font-family:var(--f-brand);font-size:20px} .ring-t small{font-size:10px;color:var(--muted)}
+.ring-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.ring-box{display:grid;justify-items:center;text-align:center;gap:4px;padding:8px;border-radius:12px;background:rgba(255,255,255,.02)}
+.ring-box small{color:var(--muted);font-size:12px}
+.dz{margin:3px 0 1px;font-size:11px;color:var(--muted)} .dz .delta{margin-left:0}
+.delta{margin-left:6px;font-size:11px;font-weight:700;letter-spacing:0;padding:1px 6px;border-radius:999px;text-transform:none;white-space:nowrap}
+.delta.up{color:#34d399;background:rgba(52,211,153,.12)} .delta.down{color:#ff5fa8;background:rgba(255,95,168,.12)} .delta.same{color:var(--muted);background:rgba(255,255,255,.06)}
+.dtile{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.dtile:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,230,255,.15)}
+.spark{height:28px;margin-top:6px} .spark svg{width:100%;height:100%;display:block}
+.rekorde{display:grid;gap:8px;margin-top:10px}
+.rek{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.rek.neu{border-color:var(--warn);box-shadow:0 0 16px rgba(251,191,36,.25)}
+.rek-ic{font-size:22px} .rek b{display:block;font-variant-numeric:tabular-nums} .rek small{color:var(--muted);font-size:12px}
+.tipp{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(46,230,255,.07);border:1px dashed rgba(46,230,255,.4);font-size:13px}
+.blink{animation:wz-blink 1.4s ease-in-out infinite} @keyframes wz-blink{50%{opacity:.25}}
+.balken{transform-origin:left;animation:wz-wachsen .9s ease-out} @keyframes wz-wachsen{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.puls,.blink,.hero:before,.ring .arc,.balken{animation:none}}
 </style>
 
 <div class="app">
@@ -749,7 +799,7 @@ function barChart(title, unit, data, color){
     const path = h > 0 ? 'M' + x + ',' + (H - B) + 'V' + (yy + r) + 'Q' + x + ',' + yy + ' ' + (x + r) + ',' + yy + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + yy + ' ' + (x + bw) + ',' + (yy + r) + 'V' + (H - B) + 'Z' : '';
     svg += '<path d="' + path + '" fill="' + color + '" opacity="' + (i === n - 1 ? 1 : .7) + '"/>';
     svg += '<rect data-i="' + i + '" x="' + (L + i * slot) + '" y="' + T + '" width="' + slot + '" height="' + (H - T - B) + '" fill="transparent"/>';
-    if (i % 3 === 0 || i === n - 1){ const dd = new Date(d.day); svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + dd.getDate() + '.' + (dd.getMonth() + 1) + '.</text>'; }
+    if (i % Math.max(3, Math.ceil(n / 10)) === 0 || i === n - 1){ const dd = new Date(d.day); svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + dd.getDate() + '.' + (dd.getMonth() + 1) + '.</text>'; }
   });
   svg += '</svg>';
   box.insertAdjacentHTML("beforeend", svg);
@@ -1524,30 +1574,14 @@ function renderStart(main){
   // 🧭 Wegweiser gleich unter den Aufgaben
   if (darf("admin")) main.append(wegweiser());
 
-  // Zahlen
-  main.append($("h2",null,"📊 Zahlen"));
-  const F = fixKosten();
-  const netto = netOf(h.revenue_month_cents || 0);
-  const kosten = Number(h.ai_usd_month || 0) * 0.92 + (h.sms_month || 0) * 0.08 + fixSumme(F);
-  const erg = netto - kosten;
-  const tiles = $("div","tiles6");
-  const tile = (k, v, s, cls, fn) => { const t = $("div","tile" + (cls ? " " + cls : "")); t.append($("div","k",k), $("div","v",v)); if (s) t.append($("div","s",s));
-    if (fn){ t.style.cursor = "pointer"; t.onclick = fn; } tiles.append(t); };
-  tile("👥 Nutzer", nf(h.users), "+" + nf(h.new_today) + " heute · +" + nf(h.new_7d) + " in 7 Tagen", "", () => go("users"));
-  tile("🟢 Aktiv heute", nf(h.active_today), nf(h.online_now) + " gerade online · " + nf(h.active_7d) + " in 7 Tagen");
-  tile("💬 Nachrichten heute", nf(h.messages_today), "");
-  if (darf("programmierer")){
-  tile("💰 Einnahmen Monat", euro(h.revenue_month_cents), "heute " + euro(h.revenue_today_cents) + " · gesamt " + euro(h.revenue_total_cents), "", () => go("money"));
-  tile("💸 Kosten Monat", (Math.round(kosten * 100) / 100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}), "KI, SMS, Supabase, Domain", "", () => go("money"));
-  tile("📈 Ergebnis Monat", (Math.round(erg * 100) / 100).toLocaleString("de-DE",{style:"currency",currency:"EUR"}), "nach MwSt, Google (15 %) und Kosten", erg >= 0 ? "good" : "bad", () => go("money"));
-  }
-  main.append(tiles);
-
+  // 📊 Zahlen stehen ab 10.12.2026 im 🛰️ Kontrollraum (Live-Puls, Kennzahlen, 💶 Geld & Finanzamt) – nicht doppelt
   // Pakete
   const pk = $("div","chart"); pk.style.marginTop = "12px";
   const free = h.free || 0, vip = h.vip || 0, prem = h.premium || 0, norm = Math.max(0, (h.users || 0) - free - vip - prem);
   const all = Math.max(1, free + vip + prem + norm);
-  pk.append($("h3",null,"🎛️ Pakete: wer hat was?"), $("div","sub", darf("programmierer") ? nf(h.buyers) + " Nutzer haben schon etwas gekauft" : ""));
+  const gp = (S.growth && S.growth.pkg) || null;
+  pk.append($("h3",null,"🎛️ Pakete: wer hat was?"), $("div","sub", (darf("programmierer") ? nf(h.buyers) + " Nutzer haben schon etwas gekauft" : "")
+    + (gp ? (darf("programmierer") ? " · " : "") + "🙂 Normal: 🎟️ " + nf(gp.pass) + " mit Pass · 💤 " + nf(gp.basis) + " Basis" : "")));
   const bar = $("div","planbar");
   [[norm,"#5d6b9a"],[prem,"#FFC94D"],[vip,"#B98CFF"],[free,"#34d399"]].forEach(([n,c]) => { const d = $("div"); d.style.cssText = "width:" + (n / all * 100) + "%;background:" + c; bar.append(d); });
   const lg = $("div","legend");
@@ -1555,12 +1589,8 @@ function renderStart(main){
     const sp = $("span",null,t); sp.style.setProperty("--c", c); sp.style.cursor = "pointer"; sp.onclick = () => { S.ufilter = f; go("users"); }; lg.append(sp); });
   pk.append(bar, lg); main.append(pk);
 
-  // Verlauf
-  main.append($("h2",null,"📅 Letzte 14 Tage"));
-  const ch = $("div","charts"); const daily = h.daily || (S.stats && S.stats.daily) || [];
-  ch.append(barChart("Neue Nutzer pro Tag", "Anmeldungen", daily.map(d => ({ day:d.day, v:d.users })), "var(--violet)"));
-  ch.append(barChart("Nachrichten pro Tag", "Nachrichten", daily.map(d => ({ day:d.day, v:d.messages })), "var(--volt)"));
-  main.append(ch);
+  // 📊 ab 10.12.2026: Dashboard (ersetzt „Letzte 14 Tage“ – Zeitraum frei wählbar)
+  main.append(dashCard());
   main.append($("p","note","🔒 Private Chats sind auch für dich nicht lesbar. Du siehst nur Zahlen und gemeldete Nachrichten."));
 }
 
@@ -2719,6 +2749,337 @@ function alertsCard(){
   });
   return c;
 }
+/* ---------- 📊 Wuzzo-Kontrollraum: Nutzung genau ansehen (ab 10.12.2026, plus64-dashboard.sql) ----------
+   Nur Lesen: zeigt Zahlen, ändert nichts. Keine Nachrichten-Inhalte. Wuzzo Bot zählt nicht mit. */
+const LAND = { "49":["🇩🇪","Deutschland"], "43":["🇦🇹","Österreich"], "41":["🇨🇭","Schweiz"], "380":["🇺🇦","Ukraine"], "7":["🇷🇺","Russland/Kasachstan"],
+  "48":["🇵🇱","Polen"], "90":["🇹🇷","Türkei"], "40":["🇷🇴","Rumänien"], "31":["🇳🇱","Niederlande"], "420":["🇨🇿","Tschechien"], "421":["🇸🇰","Slowakei"],
+  "36":["🇭🇺","Ungarn"], "359":["🇧🇬","Bulgarien"], "381":["🇷🇸","Serbien"], "385":["🇭🇷","Kroatien"], "30":["🇬🇷","Griechenland"], "46":["🇸🇪","Schweden"],
+  "45":["🇩🇰","Dänemark"], "47":["🇳🇴","Norwegen"], "358":["🇫🇮","Finnland"], "370":["🇱🇹","Litauen"], "371":["🇱🇻","Lettland"], "372":["🇪🇪","Estland"],
+  "998":["🇺🇿","Usbekistan"], "994":["🇦🇿","Aserbaidschan"], "995":["🇬🇪","Georgien"], "374":["🇦🇲","Armenien"], "34":["🇪🇸","Spanien"], "33":["🇫🇷","Frankreich"],
+  "39":["🇮🇹","Italien"], "351":["🇵🇹","Portugal"], "44":["🇬🇧","Großbritannien"], "1":["🇺🇸","USA/Kanada"], "32":["🇧🇪","Belgien"], "352":["🇱🇺","Luxemburg"] };
+function dashCard(){
+  const box = $("div","dash"); box.id = "wz-dash";
+  const T = [[7,"7 Tage"],[14,"14 Tage"],[30,"30 Tage"],[90,"90 Tage"],[365,"1 Jahr"]];
+  if (!S.dashDays){ try { S.dashDays = +localStorage.getItem("wz_dash_days") || 30; } catch(e){ S.dashDays = 30; } }
+  const kopf = $("div","dash-head");
+  kopf.append($("h2",null,"🛰️ Wuzzo-Kontrollraum"));
+  const chips = $("div","chips"); chips.style.margin = "0";
+  T.forEach(([d, l]) => { const c = $("button","chip", l); c.type = "button"; c.setAttribute("aria-pressed", String(S.dashDays === d));
+    c.onclick = () => { S.dashDays = d; try { localStorage.setItem("wz_dash_days", String(d)); } catch(e){} dashNeu(box); }; chips.append(c); });
+  const voll = $("button","chip","⛶ Vollbild"); voll.type = "button"; voll.title = "Großansicht für einen zweiten Bildschirm – aktualisiert sich jede Minute";
+  voll.onclick = () => dashVollbild(box);
+  const csv = $("button","chip","⬇️ Tabelle (CSV)"); csv.type = "button"; csv.title = "Tageszahlen für Excel herunterladen";
+  csv.onclick = () => dashCsv(S.dash && S.dash[S.dashDays]);
+  chips.append(voll, csv);
+  kopf.append(chips);
+  box.append(kopf);
+  const inhalt = $("div"); box.append(inhalt);
+  const D = S.dash && S.dash[S.dashDays];
+  if (D) dashFill(inhalt, D); else inhalt.append($("p","note","Lädt …"));
+  if (!D || Date.now() - D._at > 120000)
+    dashLoad(S.dashDays).then(neu => { if (neu && document.body.contains(inhalt)){ inhalt.replaceChildren(); dashFill(inhalt, neu); } })
+      .catch(e => { if (!D){ inhalt.replaceChildren(); inhalt.append($("p","note","⚠️ Zahlen konnten gerade nicht geladen werden (" + e.message + "). Gleich nochmal – oder oben „Jetzt aktualisieren“.")); } });
+  return box;
+}
+function dashNeu(box){ const y = scrollY; const neu = dashCard(); if (document.fullscreenElement === box){ neu.classList.add("voll"); } box.replaceWith(neu); scrollTo(0, y); }
+function dashVollbild(box){
+  if (document.fullscreenElement){ document.exitFullscreen().catch(() => {}); return; }
+  if (!box.requestFullscreen){ alert("Vollbild geht in diesem Browser nicht."); return; }
+  box.requestFullscreen().then(() => {
+    box.classList.add("voll");
+    const tick = setInterval(() => { const b = document.getElementById("wz-dash"); if (!document.fullscreenElement || !b){ clearInterval(tick); return; }
+      dashLoad(S.dashDays).then(n => { const ziel = b.querySelector(":scope > div:last-child"); if (n && ziel){ ziel.replaceChildren(); dashFill(ziel, n, true); } }).catch(() => {}); }, 60000);
+    document.addEventListener("fullscreenchange", function weg(){ if (!document.fullscreenElement){ clearInterval(tick); const b = document.getElementById("wz-dash"); if (b) b.classList.remove("voll"); document.removeEventListener("fullscreenchange", weg); } });
+  }).catch(() => {});
+}
+function dashCsv(D){
+  if (!D){ alert("Bitte warten, bis die Zahlen geladen sind."); return; }
+  const z = [["Tag","Nachrichten","Schreiber","Anrufe","Neue Nutzer"].join(";")].concat((D.daily || []).map(x => [x.day, x.messages, x.senders, x.calls, x.users].join(";")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + z.join("\r\n")], { type:"text/csv;charset=utf-8" }));
+  a.download = "wuzzo-zahlen-" + D.days + "-tage-" + new Date().toISOString().slice(0,10) + ".csv"; document.body.append(a); a.click(); a.remove();
+}
+async function dashLoad(days){
+  const d = S.mode === "demo" ? dashDemo(days) : await rpc("admin_dashboard", { p_days: days });
+  if (!d) return null;
+  d._at = Date.now(); S.dash = S.dash || {}; S.dash[days] = d; return d;
+}
+function dashDemo(days){
+  const t = new Date(); t.setHours(12,0,0,0); const daily = [], prev = [];
+  for (let i = days - 1; i >= 0; i--){ const m = Math.round(30 + 25 * Math.sin(i / 3) + (days - i) * 0.8);
+    daily.push({ day:new Date(t - i * 864e5).toISOString().slice(0,10), messages:m, senders:Math.round(m / 7), calls:Math.round(m / 12), users:i % 4 === 0 ? 2 : 0 });
+    prev.push(Math.round(m * 0.7)); }
+  const heat = []; for (let d = 1; d <= 7; d++) for (let h = 6; h < 24; h++) heat.push({ d, h, n:Math.round(Math.max(0, 8 * Math.sin((h - 6) / 18 * Math.PI) + (h >= 18 ? 6 : 0) + (d >= 6 ? 3 : 0))) });
+  const sum = daily.reduce((a, x) => a + x.messages, 0);
+  return { days, totals:{ messages:sum, senders:13, group_msgs:Math.round(sum * .55), calls:daily.reduce((a, x) => a + x.calls, 0), calls_ok:60, video:40, call_min:280, new_users:daily.reduce((a, x) => a + x.users, 0), users:22, seen_period:14 },
+    prev:{ messages:Math.round(sum * .7), senders:9, calls:30, new_users:3 }, prev_daily:prev,
+    live:{ msgs_1h:12, senders_1h:4, calls_1h:1, online_5m:3, msgs_today:37, msgs_lastweek_sameday:30 }, loyal:{ dau:9, wau:13, mau:14 },
+    records:{ msg_day:{ day:daily[daily.length - 3].day, n:166 }, user_day:{ day:daily[5].day, n:5 }, call_day:{ day:daily[8].day, n:33 }, longest_call_min:60 },
+    daily, heat, kinds:[{k:"text",n:Math.round(sum*.72)},{k:"audio",n:Math.round(sum*.14)},{k:"image",n:Math.round(sum*.11)},{k:"video",n:Math.round(sum*.03)}],
+    langs:[{l:"Deutsch",n:21},{l:"Українська",n:1}], countries:[{c:"49",n:20},{c:"380",n:2}], versions:[{v:"0.54.57",b:153,n:10},{v:"0.54.54",b:150,n:2},{v:"0.54.52",b:148,n:1}] };
+}
+/* kleine Helfer */
+function dashDelta(jetzt, vorher){
+  const s = $("span","delta");
+  if (vorher == null) return null;
+  if (!vorher){ if (!jetzt) return null; s.textContent = "✨ neu"; s.classList.add("up"); return s; }
+  const p = Math.round((jetzt - vorher) / vorher * 100), fak = jetzt / vorher;
+  s.textContent = fak >= 3 ? "▲ " + nf(Math.round(fak * 10) / 10) + "× so viel" : (p > 0 ? "▲ " : p < 0 ? "▼ " : "= ") + Math.abs(p) + " %"; s.classList.add(p > 0 ? "up" : p < 0 ? "down" : "same");
+  s.title = "Vergleich mit dem gleich langen Zeitraum davor (" + nf(vorher) + ")"; return s;
+}
+function dashSpark(werte, farbe){
+  const n = werte.length; if (n < 2) return null;
+  const W = 120, H = 28, max = Math.max(1, ...werte);
+  const pts = werte.map((v, i) => (i / (n - 1) * W).toFixed(1) + "," + (H - 2 - v / max * (H - 4)).toFixed(1)).join(" ");
+  const id = "sg" + Math.random().toString(36).slice(2, 8);
+  const d = $("div","spark");
+  d.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + farbe + '" stop-opacity=".45"/><stop offset="1" stop-color="' + farbe + '" stop-opacity="0"/></linearGradient></defs>'
+    + '<polygon points="0,' + H + ' ' + pts + ' ' + W + ',' + H + '" fill="url(#' + id + ')"/><polyline points="' + pts + '" fill="none" stroke="' + farbe + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
+  return d;
+}
+function dashRing(prozent, farbe, gross, klein){
+  const r = 34, U = 2 * Math.PI * r, p = Math.max(0, Math.min(100, prozent || 0));
+  const d = $("div","ring");
+  d.innerHTML = '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>'
+    + '<circle class="arc" cx="42" cy="42" r="' + r + '" fill="none" stroke="' + farbe + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (U * p / 100).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(-90 42 42)" style="filter:drop-shadow(0 0 6px ' + farbe + ')"/></svg>';
+  const t = $("div","ring-t"); t.append($("b",null,gross)); if (klein) t.append($("small",null,klein)); d.append(t);
+  return d;
+}
+function dashZaehlen(el){
+  if (S.dashGezaehlt) return; S.dashGezaehlt = true;
+  el.querySelectorAll("[data-zahl]").forEach(x => { const ziel = +x.dataset.zahl, suffix = x.dataset.suffix || ""; if (!(ziel > 0)) return;
+    const t0 = performance.now(), dauer = 900;
+    const f = now => { const q = Math.min(1, (now - t0) / dauer), e = 1 - Math.pow(1 - q, 3); x.textContent = nf(Math.round(ziel * e)) + suffix; if (q < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f); });
+}
+function dashFill(el, D, still){
+  const t = D.totals || {}, p = D.prev || {}, daily = D.daily || [], L = D.live || {}, Y = D.loyal || {}, R = D.records || {};
+  const tg = d => new Date(d).toLocaleDateString("de-DE",{ weekday:"short", day:"2-digit", month:"2-digit" });
+
+  // 💓 Live-Puls
+  const hero = $("div","hero");
+  const live = $("div","hero-live");
+  const kopf = $("div","hero-k"); kopf.append($("span","puls"), $("b",null,"LIVE"), $("small",null," · letzte Stunde"));
+  live.append(kopf);
+  const lz = $("div","hero-zahlen");
+  [["🟢", L.online_5m, "gerade in der App"],["💬", L.msgs_1h, "Nachrichten"],["✍️", L.senders_1h, "schreiben"],["📞", L.calls_1h, "Anrufe"]].forEach(([ic, n, txt]) => {
+    const z = $("div"); const v = $("b",null,nf(n)); v.dataset.zahl = n || 0; z.append($("span",null,ic), v, $("small",null,txt)); lz.append(z); });
+  live.append(lz);
+  const heute = $("div","hero-heute");
+  heute.append($("span",null,"Heute bis jetzt: "), $("b",null,nf(L.msgs_today) + " Nachrichten"));
+  const dh = dashDelta(L.msgs_today || 0, L.msgs_lastweek_sameday); if (dh){ dh.title = "Vergleich: gleicher Wochentag letzte Woche bis zur gleichen Uhrzeit (" + nf(L.msgs_lastweek_sameday) + ")"; heute.append(" ", dh, $("small",null," zur Vorwoche")); }
+  live.append(heute);
+  // Puls-Wert: Treue 40 % · Wachstum 30 % · Aktualität 30 %
+  const treue = Y.mau ? Y.dau / Y.mau : 0;
+  const wachs = p.messages ? Math.max(0, Math.min(1, 0.5 + (t.messages - p.messages) / p.messages / 2)) : (t.messages ? 1 : 0);
+  const vs = D.versions || []; const neueste = vs.length ? Math.max(...vs.map(x => x.b || 0)) : 0;
+  const aktuell = vs.reduce((a, x) => a + x.n, 0) ? (vs.filter(x => x.b === neueste).reduce((a, x) => a + x.n, 0) / vs.reduce((a, x) => a + x.n, 0)) : 0;
+  const puls = Math.round(100 * (0.4 * treue + 0.3 * wachs + 0.3 * aktuell));
+  const pf = puls >= 75 ? "var(--good)" : puls >= 50 ? "var(--volt)" : puls >= 30 ? "var(--warn)" : "var(--rose)";
+  const pr = $("div","hero-ring");
+  pr.append(dashRing(puls, pf, String(puls), "von 100"), $("b",null,"Wuzzo-Puls: " + (puls >= 75 ? "💚 stark" : puls >= 50 ? "💙 gut" : puls >= 30 ? "💛 ruhig" : "❤️ schwach")));
+  pr.append($("small",null,"Treue " + Math.round(treue * 100) + " % · Wachstum " + Math.round(wachs * 100) + " % · neueste Version " + Math.round(aktuell * 100) + " %"));
+  hero.append(live, pr);
+  el.append(hero);
+  if (darf("programmierer")) el.append(dashGeld());
+
+  // Kennzahlen mit Vergleich + Mini-Verlauf
+  const tiles = $("div","tiles6"); tiles.style.marginTop = "12px";
+  const tile = (k, n, sub, delta, werte, farbe, suffix) => { const x = $("div","tile dtile");
+    const v = $("div","v", nf(n) + (suffix || "")); v.dataset.zahl = n || 0; if (suffix) v.dataset.suffix = suffix;
+    x.append($("div","k",k), v); if (delta){ const dz = $("div","dz"); dz.append(delta, $("small",null," zum Zeitraum davor")); x.append(dz); } if (sub) x.append($("div","s",sub));
+    const sp = werte && dashSpark(werte, farbe); if (sp) x.append(sp); tiles.append(x); };
+  const proTag = v => nf(Math.round((v || 0) / Math.max(1, D.days) * 10) / 10) + " pro Tag";
+  tile("💬 Nachrichten", t.messages, proTag(t.messages), dashDelta(t.messages, p.messages), daily.map(x => x.messages), "#2ee6ff");
+  tile("✍️ Haben geschrieben", t.senders, "von " + nf(t.users) + " Nutzern", dashDelta(t.senders, p.senders), daily.map(x => x.senders), "#34d399");
+  tile("📱 App geöffnet", t.seen_period, "Nutzer im Zeitraum", null, null);
+  tile("📞 Anrufe", t.calls, "davon 🎥 " + nf(t.video) + " mit Video", dashDelta(t.calls, p.calls), daily.map(x => x.calls), "#ff5fa8");
+  tile("⏱️ Telefoniert", t.call_min, t.calls_ok ? "Ø " + nf(Math.round((t.call_min || 0) / Math.max(1, t.calls_ok) * 10) / 10) + " Min. pro Gespräch" : "", null, null, null, " Min.");
+  tile("🆕 Neue Nutzer", t.new_users, proTag(t.new_users), dashDelta(t.new_users, p.new_users), daily.map(x => x.users), "#9b5cff");
+  el.append(tiles);
+
+  // Verläufe
+  const ch = $("div","charts"); ch.style.marginTop = "12px";
+  ch.append(dashLinie("💬 Nachrichten pro Tag", daily, D.prev_daily || []));
+  ch.append(barChart("✍️ Wer schreibt? (pro Tag)", "– so viele Personen haben je Tag geschrieben (zusammengezählt)", daily.map(d => ({ day:d.day, v:d.senders })), "var(--good)"));
+  ch.append(barChart("📞 Anrufe pro Tag", "Anrufe", daily.map(d => ({ day:d.day, v:d.calls })), "var(--rose)"));
+  ch.append(barChart("🆕 Neue Nutzer pro Tag", "Anmeldungen", daily.map(d => ({ day:d.day, v:d.users })), "var(--violet)"));
+  el.append(ch);
+
+  // Treue · Chats · Anrufe als Ringe
+  const rg = $("div","chart ringe"); rg.style.marginTop = "12px";
+  rg.append($("h3",null,"🎯 Auf einen Blick"), $("div","sub","Wie treu sind die Nutzer, wo wird geschrieben, wie viele Anrufe klappen?"));
+  const rr = $("div","ring-reihe");
+  const q = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const ri = (proz, farbe, titel, sub) => { const z = $("div","ring-box"); z.append(dashRing(proz, farbe, proz + " %", null), $("b",null,titel), $("small",null,sub)); rr.append(z); };
+  ri(q(Y.dau, Y.mau), "#34d399", "💚 Täglich dabei", nf(Y.dau) + " von " + nf(Y.mau) + " Monats-Nutzern waren heute da");
+  ri(q(Y.wau, Y.mau), "#2ee6ff", "📅 Diese Woche dabei", nf(Y.wau) + " von " + nf(Y.mau) + " Monats-Nutzern");
+  ri(q(t.group_msgs, t.messages), "#9b5cff", "👨‍👩‍👧 In Gruppen", nf(t.group_msgs) + " Gruppen- · " + nf((t.messages || 0) - (t.group_msgs || 0)) + " Einzelnachrichten");
+  ri(q(t.calls_ok, t.calls), "#ff5fa8", "📞 Angenommen", nf(t.calls_ok) + " von " + nf(t.calls) + " Anrufen");
+  ri(q(t.video, t.calls), "#fbbf24", "🎥 Mit Video", nf(t.video) + " Video- · " + nf((t.calls || 0) - (t.video || 0)) + " Sprachanrufe");
+  rg.append(rr); el.append(rg);
+
+  // Wann · Rekorde · Ausblick
+  const ch2 = $("div","charts"); ch2.style.marginTop = "12px";
+  ch2.append(dashHeat(D.heat || []));
+  ch2.append(dashRekorde(R, daily, tg));
+  ch2.append(dashAusblick(D));
+  const ART = { text:"💬 Text", audio:"🎤 Sprachnachricht", image:"📷 Foto", video:"🎬 Video", video_note:"⭕ Video-Kreis", file:"📎 Datei", sticker:"🎨 Sticker", gif:"🎞️ GIF",
+    location:"📍 Standort", contact:"👤 Kontakt", poll:"📊 Umfrage", card:"💌 Karte", gift:"🌹 Geschenk", game:"🎮 Spiel", call:"📞 Anruf-Hinweis" };
+  ch2.append(dashBars("🧩 Was wird geschickt?", (D.kinds || []).map(x => ({ l:ART[x.k] || x.k, n:x.n })), "var(--volt)", "Nachrichten"));
+  ch2.append(dashBars("🌍 Länder (nach Handynummer)", (D.countries || []).map(x => { const l = LAND[x.c]; return { l:l ? l[0] + " " + l[1] : "🏳️ +" + x.c, n:x.n }; }), "var(--good)", "Nutzer"));
+  ch2.append(dashBars("🗣️ Sprachen der Nutzer", (D.langs || []).map(x => ({ l:x.l, n:x.n })), "var(--azure)", "Nutzer"));
+  ch2.append(dashBars("📲 App-Versionen (letzte 30 Tage aktiv)", vs.map(x => ({ l:x.v + (x.b === neueste ? " ✅ neueste" : ""), n:x.n, c:x.b === neueste ? "var(--good)" : "var(--warn)" })), "var(--warn)", "Nutzer"));
+  el.append(ch2);
+  el.append($("p","note","Nur Zahlen – keine Inhalte. Der Wuzzo Bot zählt nicht mit. Tage und Uhrzeiten nach deutscher Zeit. ▲/▼ = Vergleich mit dem gleich langen Zeitraum davor. Stand: " + new Date(D._at || Date.now()).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})));
+  if (!still) dashZaehlen(el);
+}
+function dashGeld(){
+  const box = $("div","chart geld"); box.style.marginTop = "12px";
+  const A = ampel(), k = A.kosten, F = fixKosten(), m = S.money || {}, plan = S.plan || {};
+  const satz = Number(plan.tax_pct ?? 30), klein = plan.klein !== false;
+  const farbe = { ok:"#34d399", yel:"#FFC94D", red:"#ff5c7a", test:"#8aa0d6" }[A.lvl];
+  const kopf = $("div","geld-kopf");
+  kopf.append($("h3",null,"💶 Geld & Finanzamt – automatisch"),
+    $("span","geld-ampel", { ok:"🟢 im Plus", yel:"🟡 knapp", red:"🔴 im Minus", test:"⚪ Testphase – noch kein Verkauf" }[A.lvl]));
+  kopf.lastChild.style.cssText = "border-color:" + farbe + ";color:" + farbe;
+  box.append(kopf, $("div","sub","Käufe aus Google Play, KI, SMS und feste Server-Kosten werden von selbst gezählt. Netto = nach Mehrwertsteuer und 15 % Google."));
+  const t = $("div","tiles6"); t.style.marginTop = "10px";
+  const tile = (kk, v, s2, cls, fn) => { const x = $("div","tile dtile" + (cls ? " " + cls : "")); x.append($("div","k",kk), $("div","v",v)); if (s2) x.append($("div","s",s2));
+    if (fn){ x.style.cursor = "pointer"; x.title = "Öffnen"; x.onclick = fn; } t.append(x); };
+  tile("💰 Einnahmen Monat", eur(A.ein), "Kunden zahlten " + euro(m.revenue_month_cents) + " · heute " + euro((S.home || {}).revenue_today_cents), "", () => go("money","cockpit"));
+  tile("💸 Ausgaben Monat", eur(k.sum), "Server " + eur(k.fix) + " · KI " + eur(k.ai) + " · SMS " + eur(k.sms), "", () => go("money","cockpit"));
+  tile("📈 Ergebnis Monat", eur(A.erg), "", A.erg >= 0 ? "good" : "bad", () => go("money","cockpit"));
+  tile("🏦 Plus seit Start", eur(A.plus), "über " + A.monate + " Monat" + (A.monate > 1 ? "e" : ""), A.plus >= 0 ? "good" : "bad", () => go("money","cockpit"));
+  const st = $("div","tile dtile"); st.style.cursor = "pointer"; st.onclick = () => go("money","blick");
+  st.append($("div","k","🏛️ Finanzamt " + new Date().getFullYear()), $("div","v","…"), $("div","s",satz + " % vom Gewinn zurücklegen · " + (klein ? "Kleinunternehmer: keine USt-Voranmeldung" : "⚠️ USt-Voranmeldung bis zum 10.")));
+  t.append(st);
+  let PA = null; try { PA = payAmpel(); } catch(e){}
+  if (PA) tile(PA.lvl === "rot" ? "🔴 Zahlungen" : PA.lvl === "gelb" ? "🟡 Zahlungen" : "🟢 Zahlungen",
+    PA.lvl === "gruen" ? "✅ 0" : nf(PA.n.rot + PA.n.gelb) + " offen", PA.n.rot ? PA.n.rot + " dringend" : PA.n.gelb ? PA.n.gelb + " bald fällig" : "alles bezahlt – nichts zu tun", PA.lvl === "rot" ? "bad" : "", () => go("pay"));
+  box.append(t);
+  // Steuer fürs Jahr aus der Buchhaltung (einmal laden, 5 Min. merken)
+  const steuerSetzen = J => { st.querySelector(".v").textContent = eur(J.est); if (J.est > 0) st.classList.add("bad");
+    st.querySelector(".s").textContent = "Gewinn " + eur(J.gewinn) + " · davon " + satz + " % zurücklegen · " + (klein ? "Kleinunternehmer: keine USt-Voranmeldung" : "⚠️ USt-Voranmeldung bis zum 10."); };
+  const J0 = S.dashJahr;
+  if (J0 && Date.now() - J0._at < 300000) steuerSetzen(J0);
+  else rpc("admin_finance_series", { p_unit:"year", p_count:1 }).then(r => { r = (r || [])[0] || {}; const n = x => Number(r[x] || 0);
+    const ein = n("einnahmen_netto") + n("sonstige_einnahmen"), aus = n("ki") + n("sms") + n("feste_kosten") + n("sonstige_ausgaben"), gewinn = ein - aus;
+    S.dashJahr = { _at:Date.now(), gewinn, est:Math.max(0, gewinn) * satz / 100 }; if (document.body.contains(st)) steuerSetzen(S.dashJahr); })
+    .catch(() => { st.querySelector(".v").textContent = "–"; });
+  // Wohin geht das Geld? (Monat)
+  const teile = [["🟢 Supabase (Server)", Number(F.supabase) || 0, "#34d399"], ["📞 LiveKit (Anrufe)", Number(F.livekit) || 0, "#ff5fa8"], ["🌐 Domain", Number(F.domain) || 0, "#8d9cc9"],
+    ["🤖 Claude-Abo", Number(F.claude) || 0, "#9b5cff"], ["☁️ Google Cloud", Number(F.gcloud) || 0, "#2a6bff"], ["🧠 KI in der App", k.ai, "#2ee6ff"], ["📱 SMS", k.sms, "#fbbf24"]].filter(x => x[1] > 0);
+  const summe = teile.reduce((a, x) => a + x[1], 0);
+  if (summe > 0){
+    const leiste = $("div","geld-leiste");
+    teile.forEach(([l, v, c]) => { const d = $("div"); d.style.cssText = "width:" + (v / summe * 100) + "%;background:" + c + ";box-shadow:0 0 10px " + c; d.title = l + ": " + eur(v); leiste.append(d); });
+    const lg = $("div","legend"); teile.forEach(([l, v, c]) => { const sp = $("span",null,l + " " + eur(v)); sp.style.setProperty("--c", c); lg.append(sp); });
+    box.append($("div","sub","Wohin geht das Geld diesen Monat?"), leiste, lg);
+  }
+  const knopf = $("div"); knopf.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+  [["🚦 Cockpit", () => go("money","cockpit")], ["🧾 Buchhaltung (EÜR)", () => go("money","books")], ["💳 Bezahlen", () => go("pay")], ["🧮 Rechner", () => go("money","calc")]]
+    .forEach(([l, f]) => { const b = $("button","chip",l); b.type = "button"; b.onclick = f; knopf.append(b); });
+  box.append(knopf);
+  return box;
+}
+function dashLinie(title, daily, prev){
+  const box = $("div","chart");
+  const sum = daily.reduce((a, x) => a + x.messages, 0), psum = prev.reduce((a, x) => a + x, 0);
+  box.append($("h3",null,title), $("div","sub","Summe: " + nf(sum) + " · gestrichelt = Zeitraum davor (" + nf(psum) + ")"));
+  const W = 480, H = 170, Lr = 34, Rr = 6, T = 10, B = 22, n = Math.max(2, daily.length);
+  const max = niceMax(Math.max(1, ...daily.map(x => x.messages), ...prev));
+  const X = i => Lr + i / (n - 1) * (W - Lr - Rr), Yv = v => T + (H - T - B) * (1 - v / max);
+  const pts = daily.map((x, i) => X(i).toFixed(1) + "," + Yv(x.messages).toFixed(1)).join(" ");
+  const ppts = prev.slice(-daily.length).map((v, i) => X(i).toFixed(1) + "," + Yv(v).toFixed(1)).join(" ");
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + '"><defs><linearGradient id="dl-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2ee6ff" stop-opacity=".5"/><stop offset="1" stop-color="#2ee6ff" stop-opacity="0"/></linearGradient></defs>';
+  for (let i = 0; i <= 4; i++){ const v = max * i / 4, yy = Yv(v);
+    svg += '<line x1="' + Lr + '" x2="' + (W - Rr) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)" stroke-width="1"' + (i ? ' stroke-dasharray="2 4"' : '') + '/><text x="' + (Lr - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + nf(v) + '</text>'; }
+  if (ppts) svg += '<polyline points="' + ppts + '" fill="none" stroke="#8d9cc9" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>';
+  svg += '<polygon points="' + X(0) + ',' + (H - B) + ' ' + pts + ' ' + X(daily.length - 1) + ',' + (H - B) + '" fill="url(#dl-g)"/>';
+  svg += '<polyline points="' + pts + '" fill="none" stroke="#2ee6ff" stroke-width="2.2" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(46,230,255,.8))"/>';
+  const step = Math.max(3, Math.ceil(daily.length / 10));
+  daily.forEach((x, i) => { if (i % step === 0 || i === daily.length - 1){ const dd = new Date(x.day); svg += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + dd.getDate() + '.' + (dd.getMonth() + 1) + '.</text>'; }
+    svg += '<rect data-i="' + i + '" x="' + (X(i) - (W - Lr - Rr) / n / 2) + '" y="' + T + '" width="' + ((W - Lr - Rr) / n) + '" height="' + (H - T - B) + '" fill="transparent"/>'; });
+  const l = daily.length - 1; if (l >= 0) svg += '<circle cx="' + X(l) + '" cy="' + Yv(daily[l].messages) + '" r="4" fill="#2ee6ff" class="blink"/>';
+  svg += '</svg>';
+  box.insertAdjacentHTML("beforeend", svg);
+  const tip = $("div","tip"); tip.hidden = true; box.append(tip);
+  box.querySelectorAll("rect[data-i]").forEach(r => {
+    const show = () => { const i = +r.dataset.i, x = daily[i], pv = prev.slice(-daily.length)[i];
+      tip.textContent = new Date(x.day).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}) + ": " + nf(x.messages) + (pv != null ? " (davor " + nf(pv) + ")" : "");
+      const bb = r.getBoundingClientRect(), pb = box.getBoundingClientRect(); tip.style.left = (bb.left - pb.left + bb.width / 2) + "px"; tip.style.top = (bb.top - pb.top + 8) + "px"; tip.hidden = false; };
+    r.addEventListener("mouseenter", show); r.addEventListener("touchstart", show, { passive:true }); r.addEventListener("mouseleave", () => tip.hidden = true);
+  });
+  return box;
+}
+function dashRekorde(R, daily, tg){
+  const box = $("div","chart"); box.append($("h3",null,"🏆 Rekorde"), $("div","sub","Die besten Tage bisher"));
+  const heute = new Date().toISOString().slice(0,10);
+  const list = $("div","rekorde");
+  const zeile = (ic, titel, r, einheit) => { if (!r) return; const z = $("div","rek" + (String(r.day).slice(0,10) === heute ? " neu" : ""));
+    z.append($("span","rek-ic",ic)); const tx = $("div"); tx.append($("b",null,nf(r.n) + " " + einheit), $("small",null,titel + " · " + tg(r.day) + (String(r.day).slice(0,10) === heute ? " · 🎉 HEUTE!" : ""))); z.append(tx); list.append(z); };
+  zeile("🥇", "meiste Nachrichten an einem Tag", R.msg_day, "Nachrichten");
+  zeile("🚀", "meiste Anmeldungen an einem Tag", R.user_day, "neue Nutzer");
+  zeile("📞", "meiste Anrufe an einem Tag", R.call_day, "Anrufe");
+  if (R.longest_call_min){ const z = $("div","rek"); z.append($("span","rek-ic","⏳")); const tx = $("div"); tx.append($("b",null,nf(R.longest_call_min) + " Minuten"), $("small",null,"längstes Gespräch bisher")); z.append(tx); list.append(z); }
+  if (!list.childNodes.length) list.append($("p","note","Noch keine Rekorde."));
+  box.append(list);
+  return box;
+}
+function dashAusblick(D){
+  const box = $("div","chart"); box.append($("h3",null,"🔮 Ausblick"), $("div","sub","Wenn es so weitergeht wie im gewählten Zeitraum"));
+  const daily = D.daily || [], t = D.totals || {}, n = daily.length;
+  const steig = arr => { const k = arr.length; if (k < 2) return 0; const mx = (k - 1) / 2, my = arr.reduce((a, b) => a + b, 0) / k; let z = 0, nn = 0; arr.forEach((v, i) => { z += (i - mx) * (v - my); nn += (i - mx) * (i - mx); }); return nn ? z / nn : 0; };
+  const proTagNeu = (t.new_users || 0) / Math.max(1, n);
+  const in30 = Math.round((t.users || 0) + proTagNeu * 30), in90 = Math.round((t.users || 0) + proTagNeu * 90);
+  const msgs = daily.map(x => x.messages), sTrend = steig(msgs), mittel = msgs.reduce((a, b) => a + b, 0) / Math.max(1, n);
+  const proz = mittel ? Math.round(sTrend * 30 / mittel * 100) : 0;
+  const zl = $("div","rekorde");
+  const z = (ic, gross, klein) => { const r = $("div","rek"); r.append($("span","rek-ic",ic)); const tx = $("div"); tx.append($("b",null,gross), $("small",null,klein)); r.append(tx); zl.append(r); };
+  z("👥", "ca. " + nf(in30) + " Nutzer in 30 Tagen", "heute " + nf(t.users) + " · im Schnitt " + nf(Math.round(proTagNeu * 10) / 10) + " neue pro Tag");
+  z("📆", "ca. " + nf(in90) + " Nutzer in 90 Tagen", "bei gleichem Tempo");
+  z(sTrend > 0.05 ? "📈" : sTrend < -0.05 ? "📉" : "➡️", "Nachrichten: " + (sTrend > 0.05 ? "steigend" : sTrend < -0.05 ? "fallend" : "gleichbleibend"),
+    proz ? (proz > 0 ? "+" : "") + nf(proz) + " % pro Monat (Tendenz)" : "keine klare Richtung");
+  const start = new Date("2026-12-17T00:00:00"), tage = Math.ceil((start - new Date()) / 864e5);
+  if (tage > 0) z("🚀", "Noch " + tage + " Tag" + (tage === 1 ? "" : "e") + " bis zum Start", "17.12.2026 – ab dann kommen neue Nutzer über Google Play");
+  box.append(zl);
+  return box;
+}
+function dashHeat(heat){
+  const box = $("div","chart"); box.append($("h3",null,"🔥 Wann ist am meisten los?"), $("div","sub","Nachrichten nach Wochentag und Uhrzeit – je heller, desto mehr"));
+  const M = {}; let max = 0; heat.forEach(x => { M[x.d + "-" + x.h] = x.n; if (x.n > max) max = x.n; });
+  const TG = ["Mo","Di","Mi","Do","Fr","Sa","So"], W = 480, L = 26, T = 4, cw = (W - L - 4) / 24, chh = 17, H = T + 7 * chh + 16;
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Nachrichten nach Wochentag und Uhrzeit">';
+  for (let d = 1; d <= 7; d++){
+    svg += '<text x="' + (L - 5) + '" y="' + (T + (d - 1) * chh + chh / 2 + 3) + '" text-anchor="end">' + TG[d - 1] + '</text>';
+    for (let h = 0; h < 24; h++){ const n = M[d + "-" + h] || 0, a = n ? 0.15 + 0.85 * n / Math.max(1, max) : 0.04;
+      svg += '<rect x="' + (L + h * cw + 1) + '" y="' + (T + (d - 1) * chh + 1) + '" width="' + (cw - 2) + '" height="' + (chh - 2) + '" rx="3" fill="var(--volt)" fill-opacity="' + a.toFixed(2) + '"' + (n && n === max ? ' style="filter:drop-shadow(0 0 5px var(--volt))"' : '') + '><title>' + TG[d - 1] + ' ' + h + '–' + (h + 1) + ' Uhr: ' + nf(n) + ' Nachrichten</title></rect>'; }
+  }
+  for (let h = 0; h < 24; h += 3) svg += '<text x="' + (L + h * cw + cw / 2) + '" y="' + (H - 3) + '" text-anchor="middle">' + h + '</text>';
+  svg += '</svg>';
+  box.insertAdjacentHTML("beforeend", svg);
+  let top = null; heat.forEach(x => { if (!top || x.n > top.n) top = x; });
+  if (top && top.n){ const tip = $("div","tipp"); tip.append($("b",null,"📢 Tipp: "), "Eine „Nachricht an alle“ erreicht die meisten Leute am " + ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"][top.d - 1] + " gegen " + top.h + " Uhr."); box.append(tip); }
+  return box;
+}
+function dashBars(title, rows, color, unit){
+  const box = $("div","chart"); const sum = rows.reduce((a, x) => a + (x.n || 0), 0);
+  box.append($("h3",null,title), $("div","sub","Summe: " + nf(sum) + " " + unit));
+  if (!rows.length){ box.append($("p","note","Noch keine Daten im Zeitraum.")); return box; }
+  const max = Math.max(1, ...rows.map(x => x.n || 0));
+  const list = $("div"); list.style.cssText = "display:grid;gap:7px;margin-top:10px";
+  rows.slice(0, 10).forEach(x => {
+    const r = $("div"); r.style.cssText = "display:grid;grid-template-columns:minmax(0,10.5em) 1fr auto;gap:8px;align-items:center;font-size:13px";
+    const l = $("span",null,x.l); l.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    const tr = $("div"); tr.style.cssText = "height:12px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden";
+    const b = $("div","balken"); b.style.cssText = "height:100%;border-radius:6px;background:" + (x.c || color) + ";width:" + Math.max(2, (x.n || 0) / max * 100) + "%;box-shadow:0 0 8px " + (x.c || color); tr.append(b);
+    const v = $("span",null,nf(x.n) + " · " + Math.round((x.n || 0) / Math.max(1, sum) * 100) + " %"); v.style.cssText = "color:var(--muted);font-variant-numeric:tabular-nums";
+    r.append(l, tr, v); list.append(r);
+  });
+  box.append(list);
+  return box;
+}
+
 function growthCard(){
   const g = S.growth; if (!g) return null;
   const c = $("div","card wide"); c.style.marginBottom = "12px";
@@ -2739,17 +3100,6 @@ function growthCard(){
     w.forEach(x => { const b = $("div"); b.title = "Woche ab " + fmtDate(x.w) + ": " + x.n; b.style.cssText = "flex:1;min-width:8px;border-radius:4px 4px 0 0;background:var(--volt);height:" + Math.max(4, x.n / max * 100) + "%"; bars.append(b); });
     c.append(bars, $("p","note","Neue Nutzer pro Woche (letzte 12 Wochen) – Maus auf einen Balken = genaue Zahl"));
   }
-  const p = g.pkg || {};
-  c.append($("b",null,"📦 Wer hat welches Paket?"));
-  const t2 = $("div","tiles6");
-  const tile2 = (k, v, s2) => { const x = $("div","tile"); x.append($("div","k",k), $("div","v",v)); if (s2) x.append($("div","s",s2)); t2.append(x); };
-  tile2("👑 VIP", nf(p.vip), "");
-  tile2("⭐ Premium", nf(p.premium), "");
-  tile2("🎟️ Normal mit Pass", nf(p.pass), "");
-  tile2("💤 Basis (ohne Pass)", nf(p.basis), "");
-  tile2("🏅 Für immer kostenlos", nf(p.free), "Familie, Tester, Team");
-  c.append(t2);
-  const lk = $("button","btn","👥 Namen ansehen (Nutzer-Liste)"); lk.onclick = () => go("users"); c.append(lk);
   return c;
 }
 
