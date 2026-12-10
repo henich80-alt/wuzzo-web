@@ -832,6 +832,28 @@ function renderReports(main){
     who.append($("span","pill " + (r.reported_banned ? "ban" : "ok"), r.reported_banned ? "gesperrt" : "aktiv"));
     who.append($("span","meta", r.reports_against_user + "× gemeldet insgesamt"));
     c.append(who, $("div","msg", r.message_body || "(Nachricht wurde gelöscht)"));
+    // 📸 ab 0.54.59: Beweis – die letzten Nachrichten vor der Meldung (nur wenn der Melder sie mitgeschickt hat)
+    const bw = $("button","chip","📸 Beweis ansehen"); bw.type = "button"; bw.style.margin = "6px 0";
+    const bwBox = $("div"); bwBox.hidden = true;
+    bw.onclick = async () => {
+      if (!bwBox.hidden){ bwBox.hidden = true; bw.textContent = "📸 Beweis ansehen"; return; }
+      bw.textContent = "Lädt …";
+      try {
+        const ev = S.mode === "demo" ? [{ von:"Gemeldet", zeit:new Date().toISOString(), art:"text", text:"Hallo Mama, das ist meine neue Nummer" },
+          { von:"Melder", zeit:new Date().toISOString(), art:"text", text:"Wer bist du?" }, { von:"Gemeldet", zeit:new Date().toISOString(), art:"text", text:"Kannst du mir heute noch 900 € überweisen?", gemeldet:true }]
+          : (await rpc("admin_report_evidence", { p_report:r.report_id }) || []);
+        bwBox.replaceChildren();
+        if (!ev.length) bwBox.append($("p","note","Kein Beweis mitgeschickt (ältere App-Version oder abgewählt)."));
+        ev.forEach(x => { const z = $("div"); z.style.cssText = "display:flex;gap:8px;padding:6px 8px;margin:3px 0;border-radius:10px;font-size:13px;"
+            + (x.von === "Melder" ? "background:rgba(42,107,255,.12);margin-left:24px" : "background:rgba(255,255,255,.04);margin-right:24px") + (x.gemeldet ? ";border:1px solid var(--rose)" : "");
+          const k = $("b",null, x.von === "Melder" ? "🙋 Melder" : x.von === "Gemeldet" ? "🚩 " + r.reported_name : "👤 Andere"); k.style.whiteSpace = "nowrap";
+          const t = $("span",null, (x.text || "(" + ({ image:"Foto", audio:"Sprachnachricht", video:"Video", file:"Datei", sticker:"Sticker" }[x.art] || x.art) + ")"));
+          const zt = $("small","meta", x.zeit ? fmtTime(x.zeit) : ""); zt.style.marginLeft = "auto"; zt.style.whiteSpace = "nowrap";
+          z.append(k, t, zt); bwBox.append(z); });
+        bwBox.hidden = false; bw.textContent = "📸 Beweis zuklappen (" + ev.length + ")";
+      } catch(e){ bw.textContent = "📸 Beweis ansehen"; alert("Konnte den Beweis nicht laden: " + e.message); }
+    };
+    c.append(bw, bwBox);
     if (r.status === "offen"){
       const act = $("div","row");
       const ok = $("button","btn","Erledigt, kein Verstoß"); ok.onclick = () => act_(() => rpc("admin_resolve_report", { p_report:r.report_id, p_ban:false }));
