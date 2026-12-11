@@ -4606,5 +4606,150 @@ if (getCfg()) connect(); else render();
   }, true);
 })();
 </script>
+
+<!-- 🌌 ab 11.12.2026: Kosmos-Look – Sternenhimmel, Glas-Karten, Leuchtmenü, Strg+K-Suche, Live-Leiste -->
+<style id="wz-kosmos">
+body{background:#04071a}
+#wz-sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% -10%,#0b1a4d 0%,#050920 55%,#03050f 100%)}
+#wz-sky .aur{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;animation:wz-drift 28s ease-in-out infinite alternate}
+#wz-sky .a1{width:55vw;height:55vw;left:-12vw;top:-18vw;background:radial-gradient(circle,#2a6bff 0%,transparent 65%)}
+#wz-sky .a2{width:45vw;height:45vw;right:-10vw;top:10vh;background:radial-gradient(circle,#9b5cff 0%,transparent 65%);animation-duration:34s}
+#wz-sky .a3{width:50vw;height:50vw;left:25vw;bottom:-30vw;background:radial-gradient(circle,#2ee6ff 0%,transparent 60%);opacity:.35;animation-duration:40s}
+#wz-sky .stars{position:absolute;inset:-50%;background-image:
+ radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 140px 90px,#bfe9ff,transparent),
+ radial-gradient(1.4px 1.4px at 260px 170px,#fff,transparent),radial-gradient(1px 1px at 330px 40px,#d6c7ff,transparent),
+ radial-gradient(1px 1px at 80px 210px,#fff,transparent),radial-gradient(1.3px 1.3px at 390px 260px,#9ff3ff,transparent);
+ background-size:420px 300px;opacity:.55;animation:wz-stars 160s linear infinite}
+#wz-sky .stars.s2{background-size:610px 470px;opacity:.35;animation-duration:260s}
+@keyframes wz-drift{to{transform:translate(6vw,4vh) scale(1.15)}}
+@keyframes wz-stars{to{transform:translate(-420px,-300px)}}
+/* Glas-Karten */
+.chart,.tile,.card,.report,.todo > *,.opt{background:linear-gradient(160deg,rgba(24,36,92,.62),rgba(10,16,48,.55))!important;
+ backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+ border:1px solid rgba(120,160,255,.16)!important;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05);
+ transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.chart:hover,.tile:hover,.card:hover,.opt:hover{transform:translateY(-2px);border-color:rgba(46,230,255,.45)!important;
+ box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 0 1px rgba(46,230,255,.15),0 0 28px rgba(46,230,255,.12)}
+/* Seitenkopf mit Verlauf */
+#main > h1, #main .phead h1, #main > .phead > *:first-child{background:linear-gradient(90deg,#fff 0%,#bfefff 40%,#2ee6ff 70%,#b98cff 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+/* Leuchtmenü */
+.side{background:linear-gradient(180deg,rgba(8,14,44,.82),rgba(5,9,30,.9))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid rgba(120,160,255,.14)!important}
+.nav .tab{transition:background .2s,color .2s}
+.nav .tab[aria-selected="true"]{background:linear-gradient(90deg,rgba(46,230,255,.18),rgba(42,107,255,.06))!important;color:#fff!important;
+ border-color:rgba(46,230,255,.35)!important;box-shadow:0 0 22px rgba(46,230,255,.18),inset 0 0 12px rgba(46,230,255,.08)}
+.nav .tab[aria-selected="true"]::before{content:"";position:absolute;left:-12px;top:20%;bottom:20%;width:3px;border-radius:3px;background:#2ee6ff;box-shadow:0 0 12px #2ee6ff,0 0 24px #2ee6ff}
+.nav .tab i{filter:drop-shadow(0 0 6px rgba(46,230,255,.35))}
+.badge{box-shadow:0 0 12px rgba(255,95,168,.7);animation:wz-pop 2.4s ease-in-out infinite}
+@keyframes wz-pop{50%{transform:scale(1.12)}}
+/* Suche-Knopf + Live-Leiste */
+#wz-k{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 6px;padding:9px 12px;border-radius:12px;border:1px solid rgba(120,160,255,.22);
+ background:rgba(255,255,255,.04);color:var(--muted);font-size:13px}
+#wz-k kbd{margin-left:auto;font-family:var(--f-body);font-size:11px;border:1px solid rgba(120,160,255,.3);border-radius:6px;padding:1px 6px;color:#bfefff}
+#wz-k:hover{border-color:#2ee6ff;color:#fff;box-shadow:0 0 16px rgba(46,230,255,.2)}
+#wz-live{margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(46,230,255,.12),rgba(155,92,255,.10));border:1px solid rgba(46,230,255,.25);font-size:12px;line-height:1.5}
+#wz-live b{font-family:var(--f-brand);font-size:15px;color:#fff}
+#wz-live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;margin-right:6px;animation:wz-blink 1.4s ease-in-out infinite}
+/* Strg+K-Fenster */
+#wz-pal{position:fixed;inset:0;z-index:999;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;background:rgba(2,4,14,.55);backdrop-filter:blur(6px)}
+#wz-pal.on{display:flex}
+#wz-pal .box{width:min(620px,92vw);border-radius:18px;background:linear-gradient(160deg,rgba(20,30,80,.95),rgba(8,12,40,.96));border:1px solid rgba(46,230,255,.35);
+ box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(46,230,255,.15);overflow:hidden;animation:wz-in .18s ease-out}
+#wz-pal input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(120,160,255,.2);background:transparent;padding:16px 18px;font-size:17px;outline:none}
+#wz-pal .list{max-height:52vh;overflow:auto;padding:6px}
+#wz-pal .it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--text);font-size:14px}
+#wz-pal .it small{margin-left:auto;color:var(--muted);font-size:12px}
+#wz-pal .it.sel,#wz-pal .it:hover{background:rgba(46,230,255,.12);box-shadow:inset 0 0 0 1px rgba(46,230,255,.3)}
+#wz-pal .hint{padding:8px 14px;color:var(--muted);font-size:12px;border-top:1px solid rgba(120,160,255,.15)}
+/* weiches Einblenden beim Seitenwechsel */
+#main.wz-anim > *{animation:wz-in .35s ease-out both}
+#main.wz-anim > *:nth-child(2){animation-delay:.04s} #main.wz-anim > *:nth-child(3){animation-delay:.08s} #main.wz-anim > *:nth-child(4){animation-delay:.12s}
+@keyframes wz-in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#wz-sky .aur,#wz-sky .stars,.badge,#main.wz-anim > *{animation:none!important}}
+@media (max-width:900px){#wz-live,#wz-k kbd{display:none}}
+</style>
+<div id="wz-sky" aria-hidden="true"><div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div><div class="stars"></div><div class="stars s2"></div></div>
+<div id="wz-pal" role="dialog" aria-label="Suchen"><div class="box"><input id="wz-pal-q" placeholder="Wohin? z. B. Fehler, Rechner, Preise, Meldungen …" autocomplete="off"><div class="list" id="wz-pal-l"></div><div class="hint">↑ ↓ auswählen · Enter öffnen · Esc schließen · Strg + K jederzeit</div></div></div>
+<script>
+(function(){
+  // 🔎 Strg+K: alle Bereiche und Unterbereiche auf einen Blick
+  const ZIELE = [
+    ["🏠","Übersicht","Kontrollraum, Hinweise, Was ist zu tun",()=>go("start")],
+    ["👥","Nutzer","Alle Nutzer, Paket, Rolle, sperren",()=>go("users","list")],
+    ["🎁","Einladungen","Wer hat wen eingeladen",()=>go("users","invites")],
+    ["🚩","Nutzer-Meldungen","Gemeldete Nachrichten mit Beweis",()=>go("inbox","reports")],
+    ["⚠️","KI-Antworten","Gemeldete KI-Antworten",()=>go("inbox","ai")],
+    ["💬","Community / Forum","Beiträge beantworten",()=>go("inbox","community")],
+    ["✉️","Feedback","Was Nutzer schreiben",()=>go("inbox","feedback")],
+    ["🧭","Geld auf einen Blick","Wann wird was bezahlt",()=>go("money","blick"),"programmierer"],
+    ["🚦","Cockpit","Finanz-Ampel, Rücklage, Steuer",()=>go("money","cockpit")],
+    ["📊","Einnahmen & Ausgaben","",()=>go("money","flow"),"programmierer"],
+    ["🎟️","Jahrespass","Wer läuft bald ab",()=>go("money","pass")],
+    ["🏷️","Preise & Grenzen","",()=>go("money","prices"),"programmierer"],
+    ["🧮","Rechner","Was bleibt bei 1.000 Nutzern",()=>go("money","calc")],
+    ["🔋","Guthaben & Verbrauch","KI, SMS, Sprache",()=>go("money","credit"),"programmierer"],
+    ["🧾","Buchhaltung (EÜR)","Fürs Finanzamt",()=>go("money","books"),"programmierer"],
+    ["⏱️","Arbeitszeit","",()=>go("money","work"),"programmierer"],
+    ["💳","Bezahlen & Preise","Rechnungen mit Ampel",()=>go("pay"),"programmierer"],
+    ["🛠️","System heute","Server-Zustand, SMS",()=>go("system","today"),"admin"],
+    ["🐞","Fehler-Berichte","",()=>go("system","errors"),"admin"],
+    ["📲","Updates & Freigabe","Version freigeben, Update erzwingen",()=>go("system","updates"),"admin"],
+    ["🆘","Familie & SOS","",()=>go("system","family"),"admin"],
+    ["🚦","Betrieb","Anmeldungen, Verkauf, Spar-Modus",()=>go("system","ops"),"admin"],
+    ["📢","Nachricht an alle","",()=>go("system","broadcast"),"admin"],
+    ["🔗","Dienste & Konten","Alle Konten, Kosten, Links",()=>go("links"),"programmierer"],
+    ["🧪","Test-Liste","Geht / Geht nicht",()=>go("tests"),"admin"],
+    ["🚀","Start 17.12.","Checkliste mit Ampel",()=>go("launch"),"programmierer"],
+    ["✅","Rechts-Check","",()=>go("authority","check"),"programmierer"],
+    ["🚓","Behördenanfrage","",()=>go("authority","auth"),"programmierer"],
+    ["⛶","Kontrollraum Vollbild","Für den zweiten Bildschirm",()=>{go("start");setTimeout(()=>{const b=[...document.querySelectorAll("#main button")].find(x=>/Vollbild/.test(x.textContent));b&&b.click();},300);}],
+    ["🔄","Jetzt aktualisieren","Alle Zahlen neu laden",()=>{const b=document.getElementById("wz-auto-now");b&&b.click();}],
+  ];
+  const pal = document.getElementById("wz-pal"), q = document.getElementById("wz-pal-q"), L = document.getElementById("wz-pal-l");
+  let treffer = [], sel = 0;
+  const norm = t => (t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  function zeigen(){
+    const w = norm(q.value).trim().split(/\s+/).filter(Boolean);
+    treffer = ZIELE.filter(z => (!z[4] || (typeof darf === "function" && darf(z[4]))) && w.every(x => norm(z[1]+" "+z[2]).includes(x)));
+    sel = Math.min(sel, Math.max(0, treffer.length-1));
+    L.replaceChildren(...treffer.map((z,i) => { const b=document.createElement("button"); b.className="it"+(i===sel?" sel":""); b.innerHTML=""; 
+      const e=document.createElement("span"); e.textContent=z[0]; const t=document.createElement("b"); t.textContent=z[1]; const s=document.createElement("small"); s.textContent=z[2];
+      b.append(e,t,s); b.onclick=()=>{zu(); z[3]();}; return b; }));
+    if (!treffer.length){ const d=document.createElement("div"); d.className="hint"; d.textContent="Nichts gefunden – anders schreiben?"; L.append(d); }
+  }
+  function auf(){ if (!document.getElementById("side") || document.getElementById("side").hidden) return; pal.classList.add("on"); q.value=""; sel=0; zeigen(); setTimeout(()=>q.focus(),10); }
+  function zu(){ pal.classList.remove("on"); }
+  window.wzSuche = auf;
+  q.addEventListener("input", ()=>{ sel=0; zeigen(); });
+  q.addEventListener("keydown", e => {
+    if (e.key==="ArrowDown"){ sel=Math.min(sel+1,treffer.length-1); zeigen(); e.preventDefault(); }
+    else if (e.key==="ArrowUp"){ sel=Math.max(sel-1,0); zeigen(); e.preventDefault(); }
+    else if (e.key==="Enter" && treffer[sel]){ zu(); treffer[sel][3](); }
+    else if (e.key==="Escape") zu();
+  });
+  pal.addEventListener("click", e => { if (e.target === pal) zu(); });
+  document.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); pal.classList.contains("on") ? zu() : auf(); } });
+  // Knopf + Live-Leiste ins Menü
+  const nav = document.getElementById("tabs");
+  if (nav){
+    const k = document.createElement("button"); k.id="wz-k"; k.type="button"; k.innerHTML="🔎 <span>Suchen …</span><kbd>Strg K</kbd>"; k.onclick=auf; nav.before(k);
+    const live = document.createElement("div"); live.id="wz-live"; document.getElementById("who").before(live);
+    const START = new Date("2026-12-17T00:00:00+01:00");
+    function tick(){
+      const now = new Date(), d = START - now;
+      const uhr = now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+      let txt;
+      if (d > 0){ const t=Math.floor(d/864e5), h=Math.floor(d%864e5/36e5); txt = "🚀 Start in <b>"+t+"</b> Tg. <b>"+h+"</b> Std."; }
+      else txt = "🚀 Wuzzo ist <b>live</b> für alle";
+      const DD = window.S && S.dash && S.dash[S.dashDays]; const on = (DD && DD.live && DD.live.online_5m != null) ? DD.live.online_5m : null;
+      live.innerHTML = '<span class="dot"></span>'+(S && S.mode==="demo"?"Demo":"Live")+' · '+uhr+(on!=null?' · <b>'+on+'</b> online':'')+'<br>'+txt;
+    }
+    tick(); setInterval(tick, 20000);
+  }
+  // weiches Einblenden bei jedem Seitenwechsel
+  const m = document.getElementById("main");
+  if (m) new MutationObserver(() => { m.classList.remove("wz-anim"); void m.offsetWidth; m.classList.add("wz-anim"); }).observe(m, {childList:true});
+})();
+</script>
 </body>
 </html>
