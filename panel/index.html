@@ -4741,7 +4741,7 @@ body{background:#04071a}
       let txt;
       if (d > 0){ const t=Math.floor(d/864e5), h=Math.floor(d%864e5/36e5); txt = "🚀 Start in <b>"+t+"</b> Tg. <b>"+h+"</b> Std."; }
       else txt = "🚀 Wuzzo ist <b>live</b> für alle";
-      const DD = window.S && S.dash && S.dash[S.dashDays]; const on = (DD && DD.live && DD.live.online_5m != null) ? DD.live.online_5m : null;
+      const DD = typeof S !== "undefined" && S.dash && S.dash[S.dashDays]; const on = (DD && DD.live && DD.live.online_5m != null) ? DD.live.online_5m : null;
       live.innerHTML = '<span class="dot"></span>'+(S && S.mode==="demo"?"Demo":"Live")+' · '+uhr+(on!=null?' · <b>'+on+'</b> online':'')+'<br>'+txt;
     }
     tick(); setInterval(tick, 20000);
@@ -4806,6 +4806,85 @@ body.wz-mini .side .brand img{height:26px!important}
   btn.onclick = () => mini(!document.body.classList.contains("wz-mini"));
   try { if (localStorage.getItem("wz_mini") === "1") mini(true); } catch(e){}
   side.querySelectorAll(".nav .tab").forEach(t => { const sp = t.querySelector("span"); if (sp) t.title = sp.textContent; });
+})();
+</script>
+
+<!-- 🎆 ab 11.12.2026: Mitte 2.0 – Kopf-Banner, Schnell-Knöpfe, Leucht-Überschriften, Aufgaben-Karten -->
+<style id="wz-mitte2">
+/* Kopf-Banner */
+.ph{position:relative;padding:22px 24px;border-radius:22px;margin:14px 0 18px!important;overflow:hidden;align-items:center!important;
+ background:linear-gradient(135deg,rgba(42,107,255,.22),rgba(155,92,255,.16) 50%,rgba(46,230,255,.10));border:1px solid rgba(120,160,255,.25);
+ box-shadow:0 20px 50px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.ph::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;pointer-events:none;
+ background:conic-gradient(from var(--wz-a,0deg),transparent 0 70%,#2ee6ff 80%,#9b5cff 88%,transparent 95%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:wz-spin 6s linear infinite}
+@property --wz-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes wz-spin{to{--wz-a:360deg}}
+.ph::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(46,230,255,.35),transparent 65%);filter:blur(10px)}
+.ph h1{font-size:28px!important;letter-spacing:.01em;color:#fff!important;text-shadow:0 0 18px rgba(46,230,255,.45),0 0 2px rgba(255,255,255,.6)}
+.ph .sub{font-size:14.5px;color:#b8c6f0!important;margin-top:4px}
+#wz-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+#wz-quick button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+ background:rgba(4,8,30,.45);color:#e6eeff;font-weight:700;font-size:13px;transition:all .2s}
+#wz-quick button:hover{transform:translateY(-2px);border-color:#2ee6ff;box-shadow:0 8px 22px rgba(46,230,255,.25);background:rgba(46,230,255,.12)}
+#wz-quick button b{background:#ff5fa8;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;box-shadow:0 0 10px rgba(255,95,168,.7)}
+/* Überschriften mit Leuchtlinie */
+#main h2{display:flex;align-items:center;gap:10px;font-family:var(--f-brand);font-size:16px!important;letter-spacing:.02em;margin:26px 0 12px!important}
+#main h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(46,230,255,.7),rgba(155,92,255,.35),transparent)}
+/* Aufgaben als Leucht-Karten */
+.todo{gap:10px!important}
+.todo button{position:relative;overflow:hidden;padding:14px 16px!important;border-radius:16px!important;border-left-width:1px!important;transition:transform .2s,box-shadow .2s,border-color .2s}
+.todo button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--wz-c,#2ee6ff);box-shadow:0 0 14px var(--wz-c,#2ee6ff)}
+.todo button.red{--wz-c:#ff5fa8} .todo button.yel{--wz-c:#fbbf24} .todo button.ok{--wz-c:#34d399}
+.todo button.red{animation:wz-alarm 2.6s ease-in-out infinite}
+@keyframes wz-alarm{50%{box-shadow:0 0 0 1px rgba(255,95,168,.45),0 0 26px rgba(255,95,168,.25)}}
+.todo button:hover{transform:translateX(4px);border-color:var(--wz-c,#2ee6ff)!important}
+.todo .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:19px!important;
+ background:color-mix(in srgb,var(--wz-c,#2ee6ff) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wz-c,#2ee6ff) 40%,transparent)}
+.todo .go{transition:transform .2s} .todo button:hover .go{transform:translateX(4px)}
+/* Unter-Reiter als Leucht-Leiste */
+.subnav{border-bottom:0!important;padding:6px!important;border-radius:16px;background:rgba(4,8,30,.45);border:1px solid rgba(120,160,255,.16);gap:4px!important}
+.subnav button{border-color:transparent!important;transition:all .2s}
+.subnav button:hover{color:#fff!important;background:rgba(46,230,255,.08)}
+.subnav button[aria-pressed="true"]{background:linear-gradient(135deg,#2ee6ff,#2a6bff)!important;color:#04071a!important;box-shadow:0 6px 18px rgba(46,230,255,.35)}
+/* Knöpfe */
+.btn{transition:all .2s}
+.btn:hover:not(:disabled){background:rgba(46,230,255,.14);box-shadow:0 0 16px rgba(46,230,255,.3);transform:translateY(-1px)}
+.btn.danger:hover:not(:disabled){background:rgba(255,95,168,.14);box-shadow:0 0 16px rgba(255,95,168,.35)}
+/* Kacheln mit Farbkante oben */
+.tile,.chart{position:relative}
+.tile::before,.chart::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:2px;opacity:.7;
+ background:linear-gradient(90deg,transparent,#2ee6ff,#9b5cff,transparent)}
+@media (prefers-reduced-motion:reduce){.ph::before,.todo button.red{animation:none}}
+@media (max-width:760px){.ph h1{font-size:22px!important}.ph{padding:16px}}
+</style>
+<script>
+(function(){
+  // ⚡ Schnell-Knöpfe im Kopf der Übersicht
+  const m = document.getElementById("main"); if (!m) return;
+  const KN = [
+    ["🔎","Suchen",() => window.wzSuche && wzSuche(),null],
+    ["🚩","Meldungen",() => go("inbox","reports"),"b-inbox","moderator"],
+    ["📲","Updates",() => go("system","updates"),"b-system","admin"],
+    ["💬","Forum",() => go("inbox","community"),null,"moderator"],
+    ["🧮","Rechner",() => go("money","calc"),null,"programmierer"],
+    ["🚀","Start-Liste",() => go("launch"),"b-launch","programmierer"],
+  ];
+  function rein(){
+    if (typeof S === "undefined" || S.tab !== "start" || document.getElementById("wz-quick")) return;
+    const ph = m.querySelector(".ph"); if (!ph) return;
+    const q = document.createElement("div"); q.id = "wz-quick";
+    KN.filter(k => !k[4] || (typeof darf === "function" && darf(k[4]))).forEach(([e,t,fn,badge]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = e + " " + t; b.onclick = fn;
+      const n = badge && document.getElementById(badge); const z = n && n.classList.contains("on") ? n.textContent.trim() : "";
+      if (z && z !== "0"){ const bb = document.createElement("b"); bb.textContent = z; b.append(bb); }
+      q.append(b);
+    });
+    (ph.firstChild || ph).append(q);
+  }
+  new MutationObserver(rein).observe(m, {childList:true});
+  setTimeout(rein, 500);
 })();
 </script>
 </body>
