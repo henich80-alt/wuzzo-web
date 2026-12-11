@@ -4754,11 +4754,19 @@ body{background:#04071a}
 
 <!-- 💫 ab 11.12.2026: Leuchtmenü 2.0 – Symbole in Leuchtkreisen, Lichtlinie, Profilkarte, Mini-Modus -->
 <style id="wz-menu2">
-.side{overflow:visible}
-.side::after{content:"";position:absolute;top:0;right:-1px;width:2px;height:100%;pointer-events:none;
- background:linear-gradient(180deg,transparent 0%,#2ee6ff 45%,#9b5cff 55%,transparent 100%);background-size:100% 40%;background-repeat:no-repeat;
- animation:wz-streak 7s ease-in-out infinite;opacity:.8;filter:drop-shadow(0 0 6px #2ee6ff)}
-@keyframes wz-streak{0%{background-position:0 -40%}100%{background-position:0 140%}}
+.side{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:rgba(46,230,255,.35) transparent;
+ background:linear-gradient(180deg,transparent,#2ee6ff 45%,#9b5cff 55%,transparent) right 0 top -40% / 2px 40% no-repeat,
+ linear-gradient(180deg,rgba(8,14,44,.82),rgba(5,9,30,.9))!important;animation:wz-streak 7s ease-in-out infinite}
+@keyframes wz-streak{0%{background-position:right 0 top -40%,0 0}100%{background-position:right 0 top 140%,0 0}}
+/* Menü passt immer auf den Bildschirm – bei wenig Höhe automatisch kompakter */
+@media (max-height:950px){.nav .tab{height:36px;box-sizing:border-box;padding:0 10px!important;line-height:1.2}
+ .nav .tab i{width:26px!important;height:26px!important;flex-basis:26px;font-size:13px}
+ #wz-live{display:none}#wz-me .cd{display:block!important}
+ #wz-me{padding:6px 8px}#wz-me .av{width:30px;height:30px;flex-basis:30px}#wz-k{margin:4px 0 2px;padding:6px 10px}.side{gap:6px!important;padding-block:12px!important}
+ .navlbl{padding:6px 10px 2px!important}#logout{padding:5px 10px!important}}
+@media (max-height:720px){.nav .tab{height:31px}.nav .tab i{width:22px!important;height:22px!important;flex-basis:22px;font-size:12px}.navlbl{padding:3px 10px 0!important;font-size:9.5px!important}
+ .side .brand img{height:28px!important}#wz-k{padding:4px 10px}.side > div:has(#wz-auto-now){display:none!important}.nav .tab{height:30px}}
+#wz-me .cd{display:none;font-style:normal;font-size:11.5px;color:#bfefff;margin-top:1px}
 .navlbl{display:flex;align-items:center;gap:8px;color:#9fb4ff;opacity:.75!important}
 .navlbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(46,230,255,.5),transparent)}
 .nav .tab{--c:#2ee6ff}
@@ -4789,19 +4797,21 @@ body.wz-mini .nav .tab{justify-content:center;padding:6px!important}
 body.wz-mini .nav .tab .badge{position:absolute;top:0;right:2px;min-width:16px;height:16px;font-size:10px}
 body.wz-mini #wz-me{flex-direction:column;padding:8px 4px} body.wz-mini #wz-me button{margin:0}
 body.wz-mini .side .brand img{height:26px!important}
-@media (prefers-reduced-motion:reduce){.side::after{animation:none}}
-@media (max-width:860px){.side::after,#wz-me{display:none}}
+@media (prefers-reduced-motion:reduce){.side{animation:none!important}}
+@media (max-width:860px){#wz-me{display:none}}
 </style>
 <script>
 (function(){
   const side = document.getElementById("side"), who = document.getElementById("who");
   if (!side || !who) return;
   const me = document.createElement("div"); me.id = "wz-me";
-  me.innerHTML = '<span class="av">V</span><div><b>Valentin</b><small></small></div><button type="button" title="Menü schmal / breit">«</button>';
+  me.innerHTML = '<span class="av">V</span><div><b>Valentin</b><small></small><em class="cd"></em></div><button type="button" title="Menü schmal / breit">«</button>';
   who.before(me);
   const small = me.querySelector("small"), btn = me.querySelector("button");
   function rolle(){ small.textContent = (typeof ROLLEN !== "undefined" && ROLLEN[S.role]) || "Team"; }
-  rolle(); setInterval(rolle, 3000);
+  const cd = me.querySelector(".cd");
+  function zaehler(){ const lv = document.getElementById("wz-live"); if (lv) cd.textContent = lv.textContent.replace(/\s*🚀/," · 🚀").trim(); }
+  rolle(); zaehler(); setInterval(() => { rolle(); zaehler(); }, 3000);
   function mini(on){ document.body.classList.toggle("wz-mini", on); btn.textContent = on ? "»" : "«"; try { localStorage.setItem("wz_mini", on ? "1" : ""); } catch(e){} }
   btn.onclick = () => mini(!document.body.classList.contains("wz-mini"));
   try { if (localStorage.getItem("wz_mini") === "1") mini(true); } catch(e){}
