@@ -1547,7 +1547,8 @@ function renderStart(main){
 
   // 🔔 ab 0.49.9: Hinweise (Käufe, Geld-Wächter, Ansturm) + 📈 neue Nutzer
   if (darf("programmierer")){ const ac = alertsCard(); if (ac) main.append(ac); }
-  if (darf("admin")){ const gc = growthCard(); if (gc) main.append(gc); }
+  // 🛰️ ab 11.12.2026: Kontrollraum ganz oben (ersetzt die Kachel „📈 Neue Nutzer“ – steckt im Kontrollraum, nicht doppelt)
+  main.append(dashCard());
 
   // Was ist zu tun?
   main.append($("h2",null,"📋 Was ist zu tun?"));
@@ -1611,8 +1612,6 @@ function renderStart(main){
     const sp = $("span",null,t); sp.style.setProperty("--c", c); sp.style.cursor = "pointer"; sp.onclick = () => { S.ufilter = f; go("users"); }; lg.append(sp); });
   pk.append(bar, lg); main.append(pk);
 
-  // 📊 ab 10.12.2026: Dashboard (ersetzt „Letzte 14 Tage“ – Zeitraum frei wählbar)
-  main.append(dashCard());
   main.append($("p","note","🔒 Private Chats sind auch für dich nicht lesbar. Du siehst nur Zahlen und gemeldete Nachrichten."));
 }
 
