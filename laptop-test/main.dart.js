@@ -60175,7 +60175,7 @@ for(s=0;s<31;++s){r=B.oP[s]
 if(r.a===$.jt())return r.b}return"Deutsch"},
 bj2(a){var s=0,r=A.k(t.E),q
 var $async$bj2=A.f(function(b,c){if(b===1)return A.h(c,r)
-for(;;)switch(s){case 0:q=A.hZ("ui_tr_"+a+".json")
+for(;;)switch(s){case 0:q=A.hZ("ui_tr2_"+a+".json")
 s=1
 break
 case 1:return A.i(q,r)}})
@@ -263257,7 +263257,7 @@ else{q=$.t
 if(q==="nacht")q=B.z
 else if(q==="ozean")q=B.y
 else q=$.p?B.x:B.A}p=t.p
-q=A.c([k,B.bn,j,B.au,A.e(r,m,m,m,m,A.C(m,m,q,m,m,m,m,m,m,m,m,15,m,m,m,m,m,!0,m,m,m,m,m,m,m,m),m,m,m),B.co,n.afM("1",A.b("\xd6ffne Wuzzo auf deinem Handy.")),n.afM("2",A.b("Tippe auf Profil \u2192 \ud83d\udcbb Wuzzo am PC \u2192 \u201ePC verbinden\u201c.")),n.afM("3",A.b("Richte die Kamera auf diesen QR-Code."))],p)
+q=A.c([k,B.bn,j,B.au,A.e(r,m,m,m,m,A.C(m,m,q,m,m,m,m,m,m,m,m,15,m,m,m,m,m,!0,m,m,m,m,m,m,m,m),m,m,m),B.co,n.afM("1",A.b("\xd6ffne Wuzzo auf deinem Handy.")),n.afM("2",A.X("Tippe auf {a} \u2192 {b} \u2192 {c} \u2192 \u201e{d}\u201c.",A.q(["a",A.b("Profil"),"b","\ud83d\udd12 "+A.b("Privatsph\xe4re & Sicherung"),"c",A.b("Wuzzo am PC"),"d",A.b("PC verbinden")],t.N,t.X))),n.afM("3",A.b("Richte die Kamera auf diesen QR-Code."))],p)
 k=n.e
 if(k!=null&&n.d!=null)q.push(new A.M(B.fM,A.e(k,m,m,m,m,A.C(m,m,A.aa(),m,m,m,m,m,m,m,m,m,m,m,m,m,m,!0,m,m,m,m,m,m,m,m),m,m,m),m))
 q.push(new A.ew($.d89(),new A.cPx(),m,m,t.D0))
