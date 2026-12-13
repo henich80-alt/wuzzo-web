@@ -2372,7 +2372,9 @@ function renderCommunity(main){
         const wn = $("button","opt","⚠️ Verwarnen"); wn.onclick = () => { const why = prompt("Verwarnung an " + p.name + " (bekommt eine Nachricht vom Wuzzo Bot):", "Bitte halte dich an die Community-Regeln"); if (!why) return;
           act_(() => rpc("admin_community_warn", { p_user:p.user_id, p_reason:why })); };
         const ok2 = $("button","opt","✅ Meldung: kein Verstoß"); ok2.onclick = () => act_(() => rpc("admin_community_reports_done", { p_post:p.id, p_comment:null })).then(() => render());
-        o.append(ans, mg, hd);
+        const im = $("button","opt","🖼️ Bild"); im.onclick = () => { const u = prompt("Bild-Adresse (nur https://wuzzo.de/…, leer = Bild entfernen):", "https://wuzzo.de/forum/"); if (u === null) return;
+          act_(() => rpc("admin_community_set_image", { p_id:p.id, p_url:u.trim() || null })).then(() => render()); };
+        o.append(ans, mg, hd, im);
         if (p.user_id && p.kind !== "news") o.append(wn);
         if (p.reports) o.append(ok2);
         c.append(o);
