@@ -1,0 +1,298 @@
+-- 🏠 Private Räume (Beta) – erst NUR für Wuzzo-Entwickler (profiles.is_admin) zum Ausprobieren.
+-- Ein Raum ist eine erweiterte Gruppe: eigene Welt (Farbe, Banner), Pinnwand, Einladungs-Code,
+-- Beitritt nur mit Freigabe, Rechte, Level und ⚡ Blitzgruß. Nichts doppelt: Chat, Anrufe,
+-- Spiele, Umfragen und Termine bleiben die der Gruppe.
+
+create table if not exists public.rooms (
+  chat_id       uuid primary key references public.chats(id) on delete cascade,
+  theme         text not null default 'krone',
+  color         text not null default '#B48CFF',
+  banner        text not null default 'Welcome',
+  welcome       text,
+  write_mode    text not null default 'all'    check (write_mode in ('all','admins')),
+  invite_mode   text not null default 'admins' check (invite_mode in ('all','admins')),
+  need_approval boolean not null default true,
+  no_forward    boolean not null default false,
+  invite_code   text unique,
+  invite_until  timestamptz,
+  created_by    uuid references public.profiles(id) on delete set null,
+  created_at    timestamptz not null default now()
+);
+alter table public.rooms enable row level security;
+
+create table if not exists public.room_pins (
+  id         bigint generated always as identity primary key,
+  chat_id    uuid not null references public.chats(id) on delete cascade,
+  user_id    uuid references public.profiles(id) on delete set null,
+  kind       text not null check (kind in ('note','list','countdown','photo','idea')),
+  title      text not null check (char_length(title) between 1 and 120),
+  body       text check (body is null or char_length(body) <= 2000),
+  data       jsonb not null default '{}'::jsonb check (length(data::text) <= 8000),
+  color      text not null default 'gelb',
+  pinned     boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists room_pins_chat_idx on public.room_pins(chat_id, created_at desc);
+alter table public.room_pins enable row level security;
+
+create table if not exists public.room_pin_hearts (
+  pin_id  bigint references public.room_pins(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete cascade,
+  primary key (pin_id, user_id)
+);
+alter table public.room_pin_hearts enable row level security;
+
+create table if not exists public.room_requests (
+  chat_id    uuid references public.chats(id) on delete cascade,
+  user_id    uuid references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (chat_id, user_id)
+);
+alter table public.room_requests enable row level security;
+
+create table if not exists public.room_events (
+  id         bigint generated always as identity primary key,
+  chat_id    uuid not null references public.chats(id) on delete cascade,
+  user_id    uuid references public.profiles(id) on delete set null,
+  target     uuid references public.profiles(id) on delete set null,
+  kind       text not null check (kind in ('blitz','join','pin','create')),
+  created_at timestamptz not null default now()
+);
+create index if not exists room_events_chat_idx on public.room_events(chat_id, created_at desc);
+alter table public.room_events enable row level security;
+
+-- Hilfen
+create or replace function public._room_admin(p_chat uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from chat_members where chat_id = p_chat and user_id = auth.uid() and role = 'admin');
+$$;
+create or replace function public._room_member(p_chat uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from chat_members where chat_id = p_chat and user_id = auth.uid());
+$$;
+create or replace function public._room_code() returns text language sql volatile as $$
+  select upper(translate(substr(md5(random()::text || clock_timestamp()::text), 1, 8), '01', 'XZ'));
+$$;
+
+-- 🏠 Gruppe zum Raum machen (Beta: nur Entwickler, nur Admins der Gruppe)
+create or replace function public.room_create(p_chat uuid, p_theme text default 'krone', p_color text default '#B48CFF',
+  p_banner text default 'Welcome', p_welcome text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Private Räume sind noch in der Testphase'; end if;
+  if not exists (select 1 from chats where id = p_chat and is_group) then raise exception 'Keine Gruppe'; end if;
+  if not public._room_admin(p_chat) then raise exception 'Nur Admins der Gruppe'; end if;
+  insert into rooms (chat_id, theme, color, banner, welcome, invite_code, invite_until, created_by)
+  values (p_chat, coalesce(p_theme,'krone'), coalesce(p_color,'#B48CFF'), left(coalesce(nullif(trim(p_banner),''),'Welcome'), 40),
+          left(nullif(trim(p_welcome),''), 300), public._room_code(), now() + interval '7 days', auth.uid())
+  on conflict (chat_id) do update set theme = excluded.theme, color = excluded.color, banner = excluded.banner, welcome = excluded.welcome;
+  insert into room_events (chat_id, user_id, kind) values (p_chat, auth.uid(), 'create');
+  return public.room_get(p_chat);
+end $$;
+
+-- 📦 Alles für die Raum-Startseite
+create or replace function public.room_get(p_chat uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r rooms; pts int; msgs int;
+begin
+  if not public._room_member(p_chat) then raise exception 'Kein Zugriff'; end if;
+  select * into r from rooms where chat_id = p_chat;
+  if r.chat_id is null then return null; end if;
+  select count(*) into msgs from messages where chat_id = p_chat and created_at > now() - interval '30 days' and not deleted;
+  pts := msgs + 5 * (select count(*) from room_pins where chat_id = p_chat)
+             + 3 * (select count(*) from room_events where chat_id = p_chat and kind = 'blitz')
+             + 2 * (select count(*) from room_pin_hearts h join room_pins p on p.id = h.pin_id where p.chat_id = p_chat);
+  return jsonb_build_object(
+    'chat_id', r.chat_id, 'theme', r.theme, 'color', r.color, 'banner', r.banner, 'welcome', r.welcome,
+    'write_mode', r.write_mode, 'invite_mode', r.invite_mode, 'need_approval', r.need_approval, 'no_forward', r.no_forward,
+    'is_admin', public._room_admin(p_chat),
+    'invite_code', case when public._room_admin(p_chat) or r.invite_mode = 'all' then r.invite_code end,
+    'invite_until', r.invite_until,
+    'points', pts, 'level', 1 + floor(sqrt(greatest(pts, 0) / 25.0))::int,
+    'next_at', (power(1 + floor(sqrt(greatest(pts, 0) / 25.0))::int, 2) * 25)::int,
+    'streak', (select count(distinct created_at::date) from messages where chat_id = p_chat and created_at > now() - interval '30 days'),
+    'msgs30', msgs,
+    'pins', (select coalesce(jsonb_agg(x order by x.pinned desc, x.created_at desc), '[]'::jsonb) from (
+        select p.id, p.kind, p.title, p.body, p.data, p.color, p.pinned, p.created_at, p.user_id,
+               p.user_id = auth.uid() as mine,
+               (select count(*) from room_pin_hearts h where h.pin_id = p.id) as hearts,
+               exists (select 1 from room_pin_hearts h where h.pin_id = p.id and h.user_id = auth.uid()) as my_heart
+        from room_pins p where p.chat_id = p_chat order by p.pinned desc, p.created_at desc limit 60) x),
+    'requests', case when public._room_admin(p_chat) then (select coalesce(jsonb_agg(jsonb_build_object(
+        'user_id', q.user_id, 'name', coalesce(nullif(pr.display_name,''), 'Wuzzo-Nutzer'), 'avatar_url', pr.avatar_url, 'at', q.created_at)), '[]'::jsonb)
+        from room_requests q join profiles pr on pr.id = q.user_id where q.chat_id = p_chat) else '[]'::jsonb end,
+    'events', (select coalesce(jsonb_agg(e order by e.created_at desc), '[]'::jsonb) from (
+        select kind, user_id, target, created_at from room_events where chat_id = p_chat order by created_at desc limit 20) e),
+    'new_members', (select coalesce(jsonb_agg(user_id), '[]'::jsonb) from chat_members where chat_id = p_chat and joined_at > now() - interval '3 days')
+  );
+end $$;
+
+-- ⚙️ Einstellungen (nur Admins)
+create or replace function public.room_update(p_chat uuid, p_set jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public._room_admin(p_chat) then raise exception 'Nur Admins der Gruppe'; end if;
+  update rooms set
+    theme = coalesce(p_set->>'theme', theme),
+    color = coalesce(p_set->>'color', color),
+    banner = left(coalesce(nullif(trim(p_set->>'banner'),''), banner), 40),
+    welcome = case when p_set ? 'welcome' then left(nullif(trim(p_set->>'welcome'),''), 300) else welcome end,
+    write_mode = coalesce(p_set->>'write_mode', write_mode),
+    invite_mode = coalesce(p_set->>'invite_mode', invite_mode),
+    need_approval = coalesce((p_set->>'need_approval')::boolean, need_approval),
+    no_forward = coalesce((p_set->>'no_forward')::boolean, no_forward)
+  where chat_id = p_chat;
+  return public.room_get(p_chat);
+end $$;
+
+-- 🔗 Neuer Einladungs-Code (läuft nach p_days ab)
+create or replace function public.room_new_code(p_chat uuid, p_days int default 7)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r rooms;
+begin
+  select * into r from rooms where chat_id = p_chat;
+  if r.chat_id is null then raise exception 'Kein Raum'; end if;
+  if not (public._room_admin(p_chat) or (r.invite_mode = 'all' and public._room_member(p_chat))) then raise exception 'Nur Admins der Gruppe'; end if;
+  update rooms set invite_code = public._room_code(), invite_until = now() + make_interval(days => greatest(1, least(coalesce(p_days,7), 30)))
+  where chat_id = p_chat;
+  return public.room_get(p_chat);
+end $$;
+
+-- 🚪 Mit Code beitreten → Anfrage (oder direkt, wenn keine Freigabe nötig)
+create or replace function public.room_join(p_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r rooms; me uuid := auth.uid();
+begin
+  select * into r from rooms where invite_code = upper(trim(p_code));
+  if r.chat_id is null or r.invite_until < now() then raise exception 'Dieser Einladungs-Code gilt nicht mehr'; end if;
+  if exists (select 1 from chat_members where chat_id = r.chat_id and user_id = me) then
+    return jsonb_build_object('status', 'member', 'chat_id', r.chat_id);
+  end if;
+  if exists (select 1 from profiles where id = me and banned) then raise exception 'Kein Zugriff'; end if;
+  if r.need_approval then
+    insert into room_requests (chat_id, user_id) values (r.chat_id, me) on conflict do nothing;
+    return jsonb_build_object('status', 'requested', 'chat_id', r.chat_id,
+      'title', (select title from chats where id = r.chat_id));
+  end if;
+  insert into chat_members (chat_id, user_id) values (r.chat_id, me) on conflict do nothing;
+  insert into room_events (chat_id, user_id, kind) values (r.chat_id, me, 'join');
+  return jsonb_build_object('status', 'member', 'chat_id', r.chat_id);
+end $$;
+
+-- ✅ Anfrage annehmen / ablehnen (nur Admins)
+create or replace function public.room_decide(p_chat uuid, p_user uuid, p_ok boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public._room_admin(p_chat) then raise exception 'Nur Admins der Gruppe'; end if;
+  if not exists (select 1 from room_requests where chat_id = p_chat and user_id = p_user) then return public.room_get(p_chat); end if;
+  delete from room_requests where chat_id = p_chat and user_id = p_user;
+  if p_ok then
+    insert into chat_members (chat_id, user_id) values (p_chat, p_user) on conflict do nothing;
+    insert into room_events (chat_id, user_id, kind) values (p_chat, p_user, 'join');
+  end if;
+  return public.room_get(p_chat);
+end $$;
+
+-- 📌 Pinnwand
+create or replace function public.room_pin_add(p_chat uuid, p_kind text, p_title text, p_body text, p_data jsonb, p_color text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r rooms;
+begin
+  if not public._room_member(p_chat) then raise exception 'Kein Zugriff'; end if;
+  select * into r from rooms where chat_id = p_chat;
+  if r.chat_id is null then raise exception 'Kein Raum'; end if;
+  if r.write_mode = 'admins' and not public._room_admin(p_chat) then raise exception 'Nur Admins dürfen hier etwas anheften'; end if;
+  if (select count(*) from room_pins where chat_id = p_chat and created_at > now() - interval '1 hour' and user_id = auth.uid()) >= 30 then
+    raise exception 'Zu viele Zettel – bitte kurz warten';
+  end if;
+  insert into room_pins (chat_id, user_id, kind, title, body, data, color)
+  values (p_chat, auth.uid(), p_kind, left(trim(p_title), 120), left(nullif(trim(p_body),''), 2000), coalesce(p_data, '{}'::jsonb), coalesce(p_color, 'gelb'));
+  insert into room_events (chat_id, user_id, kind) values (p_chat, auth.uid(), 'pin');
+  return public.room_get(p_chat);
+end $$;
+
+-- Liste abhaken / Daten ändern: jedes Mitglied darf Listen abhaken; Titel/Text nur Verfasser oder Admin
+create or replace function public.room_pin_update(p_id bigint, p_data jsonb, p_title text default null, p_body text default null, p_pinned boolean default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare p room_pins; boss boolean;
+begin
+  select * into p from room_pins where id = p_id;
+  if p.id is null or not public._room_member(p.chat_id) then raise exception 'Kein Zugriff'; end if;
+  boss := p.user_id = auth.uid() or public._room_admin(p.chat_id);
+  if p_pinned is not null and not public._room_admin(p.chat_id) then raise exception 'Anpinnen dürfen nur Admins'; end if;
+  if (p_title is not null or p_body is not null) and not boss then raise exception 'Nur wer den Zettel geschrieben hat'; end if;
+  if p_data is not null and p.kind <> 'list' and not boss then raise exception 'Nur wer den Zettel geschrieben hat'; end if;
+  update room_pins set
+    data = coalesce(p_data, data),
+    title = coalesce(left(nullif(trim(p_title),''), 120), title),
+    body = case when p_body is not null then left(nullif(trim(p_body),''), 2000) else body end,
+    pinned = coalesce(p_pinned, pinned),
+    updated_at = now()
+  where id = p_id;
+  return public.room_get(p.chat_id);
+end $$;
+
+create or replace function public.room_pin_delete(p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare p room_pins;
+begin
+  select * into p from room_pins where id = p_id;
+  if p.id is null then raise exception 'Nicht gefunden'; end if;
+  if not (p.user_id = auth.uid() or public._room_admin(p.chat_id)) then raise exception 'Nur wer den Zettel geschrieben hat'; end if;
+  delete from room_pins where id = p_id;
+  return public.room_get(p.chat_id);
+end $$;
+
+create or replace function public.room_pin_heart(p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c uuid;
+begin
+  select chat_id into c from room_pins where id = p_id;
+  if c is null or not public._room_member(c) then raise exception 'Kein Zugriff'; end if;
+  if exists (select 1 from room_pin_hearts where pin_id = p_id and user_id = auth.uid()) then
+    delete from room_pin_hearts where pin_id = p_id and user_id = auth.uid();
+  else
+    insert into room_pin_hearts (pin_id, user_id) values (p_id, auth.uid());
+  end if;
+  return public.room_get(c);
+end $$;
+
+-- ⚡ Blitzgruß: höchstens 1× pro Stunde an dieselbe Person, kommt als Anstupser in den Raum-Chat
+create or replace function public.room_blitz(p_chat uuid, p_target uuid, p_emoji text default '👋')
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public._room_member(p_chat) then raise exception 'Kein Zugriff'; end if;
+  if p_target = auth.uid() then raise exception 'Dich selbst kannst du nicht grüßen 😉'; end if;
+  if not exists (select 1 from chat_members where chat_id = p_chat and user_id = p_target) then raise exception 'Nicht im Raum'; end if;
+  if exists (select 1 from room_events where chat_id = p_chat and user_id = auth.uid() and target = p_target and kind = 'blitz'
+             and created_at > now() - interval '1 hour') then
+    raise exception 'Du hast gerade erst gegrüßt – in einer Stunde wieder';
+  end if;
+  insert into room_events (chat_id, user_id, target, kind) values (p_chat, auth.uid(), p_target, 'blitz');
+  insert into messages (chat_id, sender_id, body, effect, effect_data)
+  values (p_chat, auth.uid(), '⚡ Blitzgruß!', 'nudge',
+          jsonb_build_object('blitz', left(coalesce(nullif(p_emoji,''), '👋'), 8), 'to', p_target));
+  return public.room_get(p_chat);
+end $$;
+
+-- Welche meiner Gruppen sind Räume? (für Chatliste/Gruppen-Info)
+create or replace function public.my_rooms()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('chat_id', r.chat_id, 'theme', r.theme, 'color', r.color)), '[]'::jsonb)
+  from rooms r join chat_members m on m.chat_id = r.chat_id and m.user_id = auth.uid();
+$$;
+
+do $$ declare f text; begin
+  foreach f in array array['_room_admin(uuid)','_room_member(uuid)','room_create(uuid,text,text,text,text)','room_get(uuid)',
+    'room_update(uuid,jsonb)','room_new_code(uuid,int)','room_join(text)','room_decide(uuid,uuid,boolean)',
+    'room_pin_add(uuid,text,text,text,jsonb,text)','room_pin_update(bigint,jsonb,text,text,boolean)','room_pin_delete(bigint)',
+    'room_pin_heart(bigint)','room_blitz(uuid,uuid,text)','my_rooms()'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+revoke all on function public._room_code() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+select '✅ plus75 Private Räume (Beta) eingetragen' as ergebnis;
