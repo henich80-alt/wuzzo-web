@@ -2235,7 +2235,9 @@ function renderBlick(main){
      ["Steuer-Rücklage", "jeden Monat den Betrag oben auf ein eigenes Konto legen", eur(M.est) + " diesen Monat"],
      klein ? ["Umsatzsteuer-Voranmeldung", "nicht nötig als Kleinunternehmer (Vorjahr unter 25.000 € Umsatz)", "✅"]
            : ["Umsatzsteuer-Voranmeldung", "jeden Monat bzw. jedes Quartal bis zum 10. (ELSTER)", "⚠️ nicht vergessen"],
-     ["Gewerbe", "noch anmelden, bevor verkauft wird – dann bekommst du die Steuernummer", "👤 Valentin"]]
+     ["Gewerbe", "angemeldet bei der Stadt Bünde (26.11.2026), Beginn 17.12.2026", "✅"],
+     ["Gewerbe-Gebühr Stadt Bünde", "26,00 € bis 04.01.2027 überweisen – Verwendungszweck: Kassenzeichen 1100-WKF-0008082; danach in 🧾 Buchhaltung als Ausgabe buchen (Kategorie Gebühren)", new Date() > new Date("2027-01-05") ? "✅" : "👤 Valentin"],
+     ["Fragebogen zur steuerlichen Erfassung", "über ELSTER bis 17.01.2027 – danach kommt die Steuernummer per Post", "👤 Valentin"]]
       .forEach(([a, b, c]) => { const r = $("div","kv"); const l = $("span"); l.append($("b",null,a), document.createElement("br"), $("span","note",b)); r.append(l, $("b",null,c)); tm.append(r); });
     fz.append(tm);
   }).catch(() => { zahl.replaceChildren($("p","note","Die Zahlen konnten nicht geladen werden (plus50b-finanzen.sql nötig).")); });
