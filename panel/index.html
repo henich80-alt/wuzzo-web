@@ -2236,7 +2236,7 @@ function renderBlick(main){
      klein ? ["Umsatzsteuer-Voranmeldung", "nicht nötig als Kleinunternehmer (Vorjahr unter 25.000 € Umsatz)", "✅"]
            : ["Umsatzsteuer-Voranmeldung", "jeden Monat bzw. jedes Quartal bis zum 10. (ELSTER)", "⚠️ nicht vergessen"],
      ["Gewerbe", "angemeldet bei der Stadt Bünde (26.11.2026), Beginn 17.12.2026", "✅"],
-     ["Gewerbe-Gebühr Stadt Bünde", "26,00 € bis 04.01.2027 überweisen – Verwendungszweck: Kassenzeichen 1100-WKF-0008082; danach in 🧾 Buchhaltung als Ausgabe buchen (Kategorie Gebühren)", new Date() > new Date("2027-01-05") ? "✅" : "👤 Valentin"],
+     ["Gewerbe-Gebühr Stadt Bünde", "26,00 € bezahlt (16.12.2026) und in 🧾 Buchhaltung als Ausgabe gebucht – Bescheid als Beleg dort hochladen", "✅"],
      ["Fragebogen zur steuerlichen Erfassung", "über ELSTER bis 17.01.2027 – danach kommt die Steuernummer per Post", "👤 Valentin"]]
       .forEach(([a, b, c]) => { const r = $("div","kv"); const l = $("span"); l.append($("b",null,a), document.createElement("br"), $("span","note",b)); r.append(l, $("b",null,c)); tm.append(r); });
     fz.append(tm);
