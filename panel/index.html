@@ -4573,7 +4573,11 @@ async function afterLogin(){
     const r = await S.client.rpc("admin_role"); S.role = r.error ? null : r.data;
     // 🔒 Das Panel ist NUR für den Programmierer – alle anderen kommen nicht hinein
     if (S.role !== "programmierer"){ S.mode = "noadmin"; try { await S.client.auth.signOut(); } catch(e){} render(); return; }
-    S.mode = "live"; S.tab = "start"; await loadAll(); render();
+    S.mode = "live"; S.tab = "start"; await loadAll();
+    // 🔗 ab 17.12.2026: Direkt-Link aus der App (z. B. wuzzo.de/panel#inbox/reports)
+    const h = (location.hash || "").replace("#","").split("/");
+    if (h[0]) { S.tab = h[0]; if (h[1]) S.sub[h[0]] = h[1]; history.replaceState(null, "", location.pathname); }
+    render();
   } catch(e){ S.mode = "login"; render(); alertNote("Verbindung fehlgeschlagen. Prüfe URL und Schlüssel."); }
 }
 async function logout(){
