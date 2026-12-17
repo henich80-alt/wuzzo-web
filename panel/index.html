@@ -1984,7 +1984,9 @@ function dienstKostenCard(A){
     ["☁️ Google Cloud / Firebase", "Push-Benachrichtigungen, Google-Play-Schnittstelle (Käufe prüfen)", F.gcloud ? eur(F.gcloud) + " / Monat" : "0 € (kostenloser Rahmen)", F.gcloud ? "monatlich, Karte" : "kostenlos, solange im Gratis-Rahmen", "https://console.cloud.google.com/billing"],
     ["☁️ Oracle Cloud (Always Free)", "Eigener Server für Profi-Ausschneiden (Person ohne Hintergrund) – Frankfurt, Konto wuzzo1980 · Status: wird eingerichtet", "0 €", "kostenlos für immer – NIE auf „Upgrade / Pay As You Go“ tippen", "https://cloud.oracle.com/?tenant=wuzzo1980&region=eu-frankfurt-1"],
     ["🐙 GitHub Pages", "Die Webseite wuzzo.de selbst", "0 €", "kostenlos", "https://github.com/henich80-alt/wuzzo-web"],
-    ["🏗️ GitHub Actions", "Baut Wuzzo in der Cloud und lädt es zu Google Play hoch (ohne Laptop)", "0 €", "kostenlos bis 2.000 Minuten im Monat", "https://github.com/settings/billing/usage"],
+    ["🏗️ GitHub Actions", "Baut Wuzzo und Skyline in der Cloud (ohne Laptop) · Konto henich80-alt", "0 € bis höchstens 10 $ / Monat", "Gratis-Minuten zuerst, danach Mastercard · Budget 10 $ mit „Stop usage“ (seit 17.12.2026) – mehr geht nie", "https://github.com/settings/billing/budgets"],
+    ["🎙️ Microsoft Azure – Skyline-Stimme", "Seraphina-Stimme für Skyline (Deutsch, Russisch, Ukrainisch) · Dienst skyline-stimme-henich, Frankfurt · Anmeldung über GitHub, E-Mail henich80@gmail.com", "0 €", "Tarif Free F0 (kann nichts abbuchen) · Gratis-Konto seit 17.12.2026 – Mitte Januar 2027 fragt Microsoft nach Umstellung → erst Claude fragen", "https://portal.azure.com/#@henich80gmail.onmicrosoft.com/resource/subscriptions/18f28bc4-8a10-48a9-a2a1-0681ddc3eaf0/resourceGroups/skyline/providers/Microsoft.CognitiveServices/accounts/skyline-stimme-henich/overview"],
+    ["📧 Google Apps Script", "Gmail-Sortierer + Mail-Leser und Skyline-Mails · Konto henich80@gmail.com", "0 €", "kostenlos", "https://script.google.com/home"],
     ["🎞️ KLIPY", "GIF- und Sticker-Suche im Smiley-Feld (ab 0.54.7) – Test-Schlüssel 100 Suchen/Stunde, vor dem Start kostenlosen Produktions-Schlüssel beantragen", "0 €", "kostenlos, keine Werbung", "https://partner.klipy.com/"],
     ["😀 Smiley-Pakete", "Wuzzo-Smileys, Sticker und GIFs zum Holen (liegen auf wuzzo.de/sticker)", "0 €", "kostenlos", "https://wuzzo.de/sticker/"],
     ["▶️ Google Play", "App-Verkauf: Google behält 15 % jedes Kaufs", "15 % pro Kauf", "wird automatisch abgezogen", "https://play.google.com/console/u/1/developers/8787141740191790937/app/4974409909997434422/app-dashboard"],
@@ -2237,7 +2239,8 @@ function renderBlick(main){
            : ["Umsatzsteuer-Voranmeldung", "jeden Monat bzw. jedes Quartal bis zum 10. (ELSTER)", "⚠️ nicht vergessen"],
      ["Gewerbe", "angemeldet bei der Stadt Bünde (26.11.2026), Beginn 17.12.2026", "✅"],
      ["Gewerbe-Gebühr Stadt Bünde", "26,00 € bezahlt (16.12.2026) und in 🧾 Buchhaltung als Ausgabe gebucht – Bescheid als Beleg dort hochladen", "✅"],
-     ["Fragebogen zur steuerlichen Erfassung", "über ELSTER bis 17.01.2027 – danach kommt die Steuernummer per Post", "👤 Valentin"]]
+     ["Fragebogen zur steuerlichen Erfassung", "über ELSTER bis 17.01.2027 – danach kommt die Steuernummer per Post", "👤 Valentin"],
+     ["Microsoft Azure (Skyline-Stimme)", "Gratis-Konto seit 17.12.2026 – um den 16.01.2027 entscheiden, ob umstellen (bleibt 0 € mit Free F0) – erst Claude fragen", "🔔 Mitte Jan."]]
       .forEach(([a, b, c]) => { const r = $("div","kv"); const l = $("span"); l.append($("b",null,a), document.createElement("br"), $("span","note",b)); r.append(l, $("b",null,c)); tm.append(r); });
     fz.append(tm);
   }).catch(() => { zahl.replaceChildren($("p","note","Die Zahlen konnten nicht geladen werden (plus50b-finanzen.sql nötig).")); });
@@ -3683,7 +3686,7 @@ const DIENSTE_LISTE = [
     ["🎤 Deepgram", "https://console.deepgram.com/", "Sprache → Text (Dolmetscher)", "Startguthaben", false],
   ]],
   ["🌐 Webseite & Recht", [
-    ["🏗️ GitHub – Wuzzo in der Cloud bauen", "https://github.com/henich80-alt/wuzzo-app/actions", "Bau-Straße „Wuzzo bauen“: baut die App ohne Laptop und lädt sie zu Google Play hoch (privates Projekt wuzzo-app)", "kostenlos (2.000 Bau-Minuten/Monat, ca. 20 Min. pro Bau)", true],
+    ["🏗️ GitHub – Wuzzo in der Cloud bauen", "https://github.com/henich80-alt/wuzzo-app/actions", "Bau-Straße „Wuzzo bauen“: baut die App ohne Laptop und lädt sie zu Google Play hoch (privates Projekt wuzzo-app)", "Gratis-Minuten, danach höchstens 10 $/Monat (Budget)", true],
     ["⏱️ GitHub – Verbrauch Bau-Minuten", "https://github.com/settings/billing/usage", "Wie viele der 2.000 Gratis-Minuten diesen Monat verbraucht sind", "", false],
     ["🔐 GitHub – Geheimnisse der Bau-Straße", "https://github.com/henich80-alt/wuzzo-app/settings/secrets/actions", "KEYSTORE_BASE64, KEY_PROPERTIES, PLAY_SERVICE_ACCOUNT – nie weitergeben, nur du trägst sie ein", "", false],
     ["✅ Google-Play-Zugang prüfen", "https://github.com/henich80-alt/wuzzo-app/actions/workflows/play-zugang-pruefen.yml", "Testet, ob GitHub bei Google Play hineinkommt (lädt nichts hoch)", "kostenlos", false],
@@ -3706,6 +3709,14 @@ const DIENSTE_LISTE = [
     ["🗓️ Supabase: tägliche Sicherung", "https://supabase.com/dashboard/project/hbusxiioorpsskzvjxza/database/backups/scheduled", "Mit Pro jeden Tag, 7 Tage lang", "im Pro-Preis enthalten", false],
     ["🔑 GitHub-Token erneuern", "https://github.com/settings/personal-access-tokens", "Läuft nach 1 Jahr ab – dann neu erstellen", "", false],
   ]],
+  ["💻 Skyline (Laptop-Helferin) · seit 17.12.2026", [
+    ["⬇️ Skyline herunterladen", "https://wuzzo.de/download/Skyline-Setup.exe", "Aktuelle Version 1.0.2 für Windows · mit Wuzzo verbunden als Senator", "kostenlos", true],
+    ["🎙️ Azure – Skyline-Stimme", "https://portal.azure.com/#@henich80gmail.onmicrosoft.com/resource/subscriptions/18f28bc4-8a10-48a9-a2a1-0681ddc3eaf0/resourceGroups/skyline/providers/Microsoft.CognitiveServices/accounts/skyline-stimme-henich/overview", "Dienst skyline-stimme-henich · Region germanywestcentral · Schlüssel 1 steht nur in Skyline (⚙️) – nie weitergeben · Anmeldung: über GitHub (henich80-alt), E-Mail henich80@gmail.com", "Free F0: 0 € (500.000 Zeichen/Monat)", true],
+    ["💳 Azure – Kosten & Abo", "https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/overview", "Prüfen, dass 0 € anfällt · Gratis-Konto (200 $ Startguthaben, 30 Tage) – NICHT auf „Upgrade“ klicken, ohne Claude zu fragen", "0 €", false],
+    ["📧 Skyline-Mails (Apps Script)", "https://script.google.com/home", "Projekt „Skayline-Mails“: gibt Skyline die wichtigen Mails (nur lesen) · Konto henich80@gmail.com · geheimer Schlüssel steht in Skyline (⚙️)", "kostenlos", false],
+    ["📬 Gmail-Sortierer + Mail-Leser", "https://script.google.com/home/projects/1wu-g8t7fhRXWHLi6iXo8eTBeX8Zuh4SV-qi7DoKJFgatY2xgLvM8GZOs/edit", "Sortiert Gmail, schickt um 7 Uhr die Zusammenfassung · Mail-Leser als Web-App (Zugriff Jeder, mit Schlüssel im Link) · Stand 17.12.2026", "kostenlos", false],
+    ["🏗️ GitHub – Budget für Bauen", "https://github.com/settings/billing/budgets", "Actions-Budget 10 $ mit „Stop usage“ · Zahlungsart Mastercard (selbst eingetragen am 17.12.2026)", "höchstens 10 $ im Monat", true],
+  ]],
   ["🍏 Später", [
     ["🍏 Apple Developer", "https://developer.apple.com/account", "Für die iPhone-Version", "99 $ im Jahr (erst wenn iPhone kommt)", true],
   ]],
@@ -3718,6 +3729,12 @@ const ZAHLUNGEN = [
       "Öffnet direkt die Paket-Auswahl → Pro wählen („Upgrade“) · Spend Cap AN lassen · Karte selbst eintragen – danach bucht Supabase jeden Monat selbst ab","25 $ ≈ 23 € im Monat","monat","2026-12-16"],
     ["gew","🏢 Gewerbe-Gebühr Stadt Bünde","",
       "Kommt als Bescheid/Rechnung von der Stadt – dann per Überweisung mit den Daten auf dem Bescheid bezahlen","26 € einmalig","bescheid",""],
+  ]],
+  ["Automatisch mit Obergrenze", [
+    ["ghact","🏗️ GitHub Actions – Bau-Minuten über dem Gratis-Kontingent","https://github.com/settings/billing/usage",
+      "Bucht GitHub am Monatsende selbst von der Mastercard ab – nur wenn die Gratis-Minuten aufgebraucht sind. Budget 10 $ mit „Stop usage“ = nie mehr. Rechnungen: github.com/settings/billing/payment_history → als Ausgabe in 🧾 Buchhaltung eintragen","0 € bis höchstens 10 $ im Monat","monat",""],
+    ["azure","🎙️ Microsoft Azure – Skyline-Stimme","https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/overview",
+      "Tarif Free F0 = 0 €. Gratis-Konto seit 17.12.2026 – Mitte Januar 2027 fragt Microsoft nach „nutzungsbasierter Bezahlung“: NICHT selbst umstellen, erst Claude fragen","0 €","bescheid","2027-01-16"],
   ]],
   ["Guthaben aufladen (nur wenn Wuzzo warnt)", [
     ["sms","📱 SMS-Guthaben – Brevo","https://app.brevo.com/",
