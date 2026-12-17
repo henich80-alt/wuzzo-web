@@ -1,0 +1,58 @@
+// =====================================================================
+//  SKYLINE-MAILS – eigenes kleines Projekt (nicht im Mail-Sortierer!)
+//  Gibt Skyline am Laptop deine wichtigen Mails (nur LESEN).
+//  Nutzt die Labels deines Mail-Sortierers: „Zu-erledigen“ und „Sortiert-Wichtig“.
+//  Kosten: 0 €.
+//
+//  Einrichten:
+//   1. Funktion "einrichten" einmal ausführen → im Protokoll steht dein geheimer Schlüssel.
+//   2. Bereitstellen → Neue Bereitstellung → Web-App
+//      Ausführen als: Ich · Wer hat Zugriff: Jeder
+//   3. Web-App-Adresse + Schlüssel in Skyline unter ⚙️ → Mails eintragen.
+//  Ohne den richtigen Schlüssel bekommt niemand etwas zu sehen.
+// =====================================================================
+
+function einrichten() {
+  const p = PropertiesService.getScriptProperties();
+  let k = p.getProperty('SKYLINE_KEY');
+  if (!k) {
+    k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    p.setProperty('SKYLINE_KEY', k);
+  }
+  console.log('Dein geheimer Schlüssel für Skyline: ' + k);
+  console.log('Danach: Bereitstellen → Neue Bereitstellung → Web-App (Ausführen als: Ich · Zugriff: Jeder)');
+}
+
+function doGet(e) {
+  const k = PropertiesService.getScriptProperties().getProperty('SKYLINE_KEY');
+  const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  if (!k || !e || !e.parameter || e.parameter.k !== k) return out({ error: 'kein Zugriff' });
+
+  const seen = {};
+  const mails = [];
+  const add = (q, stufe, max) => {
+    GmailApp.search(q, 0, max).forEach(t => {
+      if (seen[t.getId()]) return;
+      seen[t.getId()] = 1;
+      const m = t.getMessages().pop();
+      const text = String(m.getPlainBody() || '').replace(/\s+/g, ' ').trim();
+      mails.push({
+        stufe: stufe,
+        von: String(m.getFrom()).replace(/<.*>/, '').replace(/"/g, '').trim(),
+        betreff: t.getFirstMessageSubject(),
+        vorschau: text.slice(0, 400),
+        frist: frist(text),
+        datum: Utilities.formatDate(m.getDate(), 'Europe/Berlin', 'dd.MM.yyyy HH:mm'),
+        id: t.getId()
+      });
+    });
+  };
+  add('label:zu-erledigen -in:trash', 'rot', 15);
+  add('label:sortiert-wichtig newer_than:2d -in:trash', 'gelb', 15);
+  return out({ mails: mails, stand: new Date().toISOString() });
+}
+
+function frist(text) {
+  const m = text.match(/(bis (zum )?|spätestens( am)? |frist[^0-9]{0,15})(\d{1,2}\.\d{1,2}\.(\d{2,4})?)/i);
+  return m ? m[4] : '';
+}
