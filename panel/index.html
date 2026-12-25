@@ -3833,6 +3833,11 @@ function payStatus(z, st){
     if (d && heute - d < 365 * 864e5) return { lvl:"gelb", txt:"Verlängerung bald fällig" };
     return { lvl:"gelb", txt: d ? "Jahr ist um – bitte prüfen" : "einmal prüfen und „Bezahlt“ klicken" };
   }
+  // ab 25.12.2026: bucht selbst mit fester Obergrenze (GitHub Actions) → nie rot, nur Anfang des Monats kurz prüfen
+  if (id === "ghact"){
+    if (d && d.getMonth() === heute.getMonth() && d.getFullYear() === heute.getFullYear()) return { lvl:"gruen", txt:"diesen Monat geprüft (" + d.toLocaleDateString("de-DE") + ")" };
+    return heute.getDate() <= 5 ? { lvl:"gelb", txt:"neuer Monat – Rechnung vom Vormonat kurz ansehen" } : { lvl:"gruen", txt:"läuft automatisch – höchstens 10 $ im Monat, nichts zu tun" };
+  }
   // monatlich
   if (d && d.getMonth() === heute.getMonth() && d.getFullYear() === heute.getFullYear()) return { lvl:"gruen", txt:"diesen Monat bezahlt (" + d.toLocaleDateString("de-DE") + ")" };
   if (bis && !d){
