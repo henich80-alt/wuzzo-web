@@ -3922,11 +3922,13 @@ function launchDone(id, st){
   if (id === "supa"){ const pz = payState().supa; if (pz) return true; }
   if (id === "sicher"){ try { const h = JSON.parse(localStorage.getItem("wz_sicher") || "{}"); if (Object.values(h).filter(Boolean).length >= 12) return true; } catch(e){} }
   if (id === "web" || id === "panel" || id === "sql50d" || id === "sql51" || id === "playsync" || id === "app") return true; // von Claude ausgeführt
+  if (id === "haendler" || id === "produkte" || id === "startpass") return true; // ✅ 24.12.2026 erledigt: Zahlungsprofil + alle 5 Produkte aktiv (von Claude geprüft)
   return !!st[id];
 }
 function launchStatus(z, st){
   const [id,,,, bis] = z;
   if (launchDone(id, st)) return { lvl:"gruen", txt:"erledigt" };
+  if (id === "prod") return { lvl:"gelb", txt:"beantragt am 24.12.2026 – Google prüft (bis zu 7 Tage). Danach gibst du die Produktion selbst frei." };
   const t = Math.ceil((new Date(bis + "T23:59:59") - new Date()) / 864e5);
   if (t < 0) return { lvl:"rot", txt:"überfällig seit " + new Date(bis).toLocaleDateString("de-DE") + "!" };
   if (t <= 3) return { lvl:"rot", txt:"nur noch " + t + " Tag" + (t === 1 ? "" : "e") + " – bis " + new Date(bis).toLocaleDateString("de-DE") };
