@@ -595,6 +595,8 @@ async function loadAll(){
   await loadInvitesQuiet();
   // 🎁 ab 0.53: Einlade-Aktion (plus53)
   try { S.invStats = await rpc("admin_invite_stats"); } catch(e){ S.invStats = null; }
+  // 🆕 ab 25.12.2026: neue Nutzer ab Eröffnung (plus98)
+  try { S.newUsers = await rpc("admin_new_users", { p_limit: 500 }); } catch(e){ S.newUsers = null; }
   if (darf("programmierer")){
     const fin = await S.client.from("finance_entries").select("*").order("booked_on", { ascending:false });
     if (!fin.error) S.fin = fin.data || [];
@@ -1781,9 +1783,11 @@ function renderUsers(main){
   // 🎁 ab 0.53: Unterseite „Einladungen“ (wer hat wen mitgebracht, Zähler bis 10 / 25)
   const usub = subnav(main, "users", [
     { id:"list", t:"👥 Alle Nutzer" },
+    { id:"neu", t:"🆕 Neue Nutzer", n:(S.newUsers || {}).total || 0 },
     { id:"invites", t:"🎁 Einladungen", n:((S.invStats || {}).items || []).length },
   ]);
   if (usub === "invites"){ renderInviteStats(main); return; }
+  if (usub === "neu"){ renderNewUsers(main); return; }
   const F = [
     ["all","Alle", u => true],
     ["free","🏅 Für immer kostenlos", u => planOf(u).k === "free"],
@@ -1870,6 +1874,62 @@ function playTester(u){
   if ((u.app_build || 0) >= 103) return { ok:true, t:"📲 Play-Tester ✅" };
   if (u.app_build) return { ok:false, t:"❔ Tester?" };
   return null;
+}
+// 🆕 ab 25.12.2026: eigenes Blatt „Neue Nutzer“ – alle, die sich ab der Eröffnung angemeldet haben.
+// Die bisherigen Nutzer bleiben unverändert unter „Alle Nutzer“. Meldung an Valentin kommt über den Wuzzo Bot (9–23 Uhr).
+function renderNewUsers(main){
+  const d = S.newUsers;
+  if (!d){ main.append($("p","note","Noch nicht eingerichtet – plus98-neue-nutzer.sql in Supabase ausführen.")); return; }
+  const g = grid(main);
+  [["🆕","Heute", d.today], ["📅","Letzte 7 Tage", d.week], ["🚀","Seit Eröffnung", d.total], ["💶","Davon bezahlt", d.paid]].forEach(([i,t,n]) => {
+    const c = $("div","card"); c.append($("small",null,i + " " + t), $("b",null,nf(n || 0))); c.querySelector("b").style.cssText = "display:block;font-size:30px;margin-top:4px"; g.append(c);
+  });
+  const info = $("div","card wide"); info.style.margin = "12px 0";
+  const top = $("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap";
+  const bell = $("button","btn", d.notify ? "🔔 Meldung an mich: AN" : "🔕 Meldung an mich: AUS");
+  bell.onclick = async () => {
+    if (S.mode !== "live"){ alertNote("Geht nur mit echter Verbindung."); return; }
+    try { await rpc("admin_new_users_notify", { p_on: !d.notify }); d.notify = !d.notify; render(); }
+    catch(e){ alertNote("❌ Hat nicht geklappt: " + (e.message || e)); }
+  };
+  top.append($("b",null,"🆕 Neue Nutzer ab " + fmtDate(d.since) + " " + new Date(d.since).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr"), bell);
+  info.append(top, $("p","note",
+    "Hier stehen nur Nutzer, die sich ab der Eröffnung angemeldet haben. Die " + nf(d.old_total || 0) + " bisherigen Nutzer (Tester, Familie, Team) bleiben unverändert unter „👥 Alle Nutzer“. " +
+    "🔔 Bei neuen Anmeldungen schickt dir der Wuzzo Bot eine Nachricht – alle 15 Minuten gesammelt, nur zwischen 9 und 23 Uhr. Wer sich nachts anmeldet, kommt in der Nachricht um 9 Uhr."));
+  // kleiner Verlauf der letzten 14 Tage
+  const days = d.days || []; if (days.length){
+    const map = {}; days.forEach(x => map[x.d] = x.n);
+    const bars = $("div"); bars.style.cssText = "display:flex;gap:4px;align-items:flex-end;height:70px;margin-top:10px";
+    const max = Math.max(1, ...days.map(x => x.n));
+    for (let i = 13; i >= 0; i--){
+      const dt = new Date(Date.now() - i * 86400000); const k = dt.toLocaleDateString("sv-SE",{timeZone:"Europe/Berlin"}); const n = map[k] || 0;
+      const col = $("div"); col.style.cssText = "flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;opacity:.85";
+      const b = $("div"); b.style.cssText = "width:100%;border-radius:4px 4px 0 0;background:var(--volt);height:" + Math.max(2, n / max * 50) + "px";
+      b.title = dt.toLocaleDateString("de-DE") + ": " + n;
+      col.append($("span",null,n ? String(n) : ""), b, $("span",null,dt.getDate() + "."));
+      bars.append(col);
+    }
+    info.append(bars);
+  }
+  main.append(info);
+  const items = d.items || [];
+  if (!items.length){ main.append($("div","empty","Seit der Eröffnung hat sich noch niemand Neues angemeldet. Sobald jemand kommt, steht er hier – und du bekommst eine Nachricht.")); return; }
+  const list = $("div","ulist");
+  const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Bezahlt?"), $("span","c3","Angemeldet"), $("span","c4","Aktivität"), $("span")); list.append(head);
+  const ST = { bezahlt:["ok","✅ bezahlt"], frei:["free","🏅 kostenlos"], wartet:["inv","⏳ wartet auf Zahlung"] };
+  items.forEach(u => {
+    const r = $("button","urow"); const nm = $("span","nm");
+    const land = u.country ? (/^\d+$/.test(u.country) ? " · +" + u.country : " · " + String(u.country).toUpperCase()) : "";
+    nm.append($("b",null,(SPRACHE[u.language] ? SPRACHE[u.language] + " " : "") + u.name + (u.banned ? " 🚫" : "")),
+              $("small",null,(u.phone ? "+" + String(u.phone).replace(/^\+/,"") : u.email || "") + land + (u.invited_by ? " · eingeladen von " + u.invited_by : "")));
+    const st = ST[u.status] || ST.wartet; const pl = $("span"); pl.append($("span","pill " + st[0], st[1]));
+    const c3 = $("span","c3", new Date(u.seit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + " Uhr");
+    const c4 = $("span","c4", nf(u.msgs || 0) + " Nachrichten" + (u.last_seen ? " · " + ago(u.last_seen) : ""));
+    r.append(nm, pl, c3, c4, $("span","ch","›"));
+    r.onclick = () => { const full = (S.users || []).find(x => x.user_id === u.user_id); if (full) openUser(full); else alertNote("Person noch nicht in der Liste – bitte Panel neu laden."); };
+    list.append(r);
+  });
+  main.append(list);
 }
 function drawUserRows(){
   const list = document.getElementById("urows"); if (!list) return; list.replaceChildren();
