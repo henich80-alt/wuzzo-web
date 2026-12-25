@@ -315,6 +315,7 @@ tr:last-child td{border-bottom:none}
       <button class="tab" data-tab="start"><i>🏠</i><span>Übersicht</span></button>
       <button class="tab" data-tab="users"><i>👥</i><span>Nutzer &amp; Einladungen</span></button>
       <button class="tab" data-tab="inbox"><i>📥</i><span>Meldungen &amp; Community</span><b class="badge" id="b-inbox"></b></button>
+      <button class="tab" data-tab="alissa"><i>💻</i><span>Alissa (Laptop)</span></button>
       <div class="navlbl">Geld</div>
       <button class="tab" data-tab="money"><i>💶</i><span>Einnahmen &amp; Kosten</span></button>
       <button class="tab" data-tab="pay"><i>💳</i><span>Bezahlen &amp; Preise</span><b class="badge" id="b-pay"></b></button>
@@ -617,9 +618,9 @@ function render(){
   side.hidden = !inside;                                 // 🔒 vor der Anmeldung keine Menüs
   document.getElementById("top").style.display = inside ? "none" : "flex";
   document.getElementById("logout").style.display = inside ? "" : "none";
-  if (!["start","users","pay","launch","inbox","money","system","links","authority","tests"].includes(S.tab)) S.tab = "start";
+  if (!["start","users","pay","launch","inbox","money","system","links","authority","tests","alissa"].includes(S.tab)) S.tab = "start";
   // 🔐 Wer sieht was? 👮 Moderator: Start, Nutzer, Meldungen · 🛡️ Admin: + System · 👑 Programmierer: alles
-  const NEED = { start:"moderator", users:"moderator", inbox:"moderator", system:"admin", money:"programmierer", links:"programmierer", authority:"programmierer", pay:"programmierer", launch:"programmierer", tests:"admin" };
+  const NEED = { start:"moderator", users:"moderator", inbox:"moderator", system:"admin", money:"programmierer", links:"programmierer", authority:"programmierer", pay:"programmierer", launch:"programmierer", tests:"admin", alissa:"programmierer" };
   if (!darf(NEED[S.tab] || "programmierer")) S.tab = "start";
   tabs.querySelectorAll(".tab").forEach(b => {
     b.setAttribute("aria-selected", String(b.dataset.tab === S.tab));
@@ -642,8 +643,61 @@ function render(){
   else if (S.tab === "pay") renderPay(main);
   else if (S.tab === "launch") renderLaunch(main);
   else if (S.tab === "tests") renderTests(main);
+  else if (S.tab === "alissa") renderAlissa(main);
   else renderLegal(main);
   try { testsBadge(); } catch(e){}
+}
+/* ---------- 💻 Alissa am Laptop (ab 25.12.2026) – nur Programmierer ---------- */
+// Zeigt nur den Gerätezustand und eigene Aufträge. Keine Bildschirminhalte, keine fremde Tätigkeit.
+let _alTimer = 0;
+function renderAlissa(main){
+  pageHead(main, "💻 Alissa", "Schreib deiner Laptop-Helferin, sie erledigt es und antwortet hier.");
+  const box = $("div"); box.style.cssText = "max-width:760px;width:100%;display:grid;gap:14px";
+  const zustand = $("div","card"), verlauf = $("div","card"), knoepfe = $("div"), form = document.createElement("form");
+  [zustand, verlauf].forEach(k => { k.style.cssText = "width:100%;box-sizing:border-box;max-width:none;text-align:left;margin:0"; });
+  zustand.append($("p","note","Laptop wird gesucht …"));
+  knoepfe.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+  form.style.cssText = "display:flex;gap:8px";
+  const inp = document.createElement("textarea"); inp.rows = 2; inp.maxLength = 300; inp.placeholder = "Zum Beispiel: Setz Milch auf die Einkaufsliste"; inp.setAttribute("aria-label","Auftrag an Alissa");
+  inp.style.cssText = "flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:12px;box-sizing:border-box";
+  const ok = document.createElement("button"); ok.className = "btn"; ok.type = "submit"; ok.textContent = "Senden";
+  form.append(inp, ok); const hinweis = $("p","note",""); hinweis.setAttribute("role","status");
+  box.append(zustand, form, hinweis, knoepfe, verlauf); main.append(box);
+  let dev = null;
+  const zeit = t => t ? new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) : "";
+  async function senden(cmd, arg){
+    if (!dev){ hinweis.textContent = "Noch kein Laptop verbunden."; return false; }
+    try { await rpc("pc_send", { p_device: dev, p_cmd: cmd, p_arg: arg || null }); hinweis.textContent = "Geschickt. Alissa holt es sich gleich ab."; laden(); return true; }
+    catch(e){ hinweis.textContent = "Nicht geschickt: " + e.message; return false; }
+  }
+  [["🩺 Prüfen","check"],["🧹 Aufräumen","cleanup"],["📥 Downloads sortieren","sort_downloads"],["😴 Standby","standby"],["🔌 Herunterfahren","shutdown"]].forEach(([t, c]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t;
+    b.onclick = () => { if (["standby","shutdown"].includes(c) && !confirm("Arbeitet gerade jemand am Laptop? Wirklich " + t.slice(3) + "?")) return; senden(c); };
+    knoepfe.append(b);
+  });
+  form.onsubmit = async e => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; ok.disabled = true; if (await senden("ask", t)) inp.value = ""; ok.disabled = false; };
+  inp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && innerWidth > 860){ e.preventDefault(); form.requestSubmit(); } };
+  async function laden(){
+    try {
+      const l = await rpc("pc_list") || [], p = l.find(x => x.online && x.data && x.data.assistant) || l.find(x => x.data && x.data.assistant) || l.find(x => x.online);
+      if (!box.isConnected) return;
+      zustand.replaceChildren();
+      if (!p){ dev = null; zustand.append($("b",null,"Kein Laptop gefunden"), $("p","note","Dieses Panel und Alissa müssen mit demselben Wuzzo-Konto verbunden sein.")); return; }
+      dev = p.device_id; const d = p.data || {};
+      zustand.append($("b",null,(p.online ? "🟢 " : "⚪ ") + (p.name || "Laptop") + (p.online ? " läuft" : " ist aus, Aufträge warten bis zum Einschalten")));
+      const t = $("p",null,d.summary || ""); t.style.whiteSpace = "pre-line"; zustand.append(t);
+      if (d.voice_problem) zustand.append($("p","note","🎙️ " + d.voice_problem));
+      if ((d.tasks || []).length){ zustand.append($("b",null,"Feste Aufgaben")); d.tasks.forEach(x => zustand.append($("p","note",x.id + ". " + x.text))); }
+      const r = await rpc("pc_recent", { p_device: dev }) || [];
+      const NAMEN = { check:"Prüfen", cleanup:"Aufräumen", sort_downloads:"Downloads sortieren", shutdown:"Herunterfahren", standby:"Standby", say:"Sagen", open:"Öffnen" };
+      verlauf.replaceChildren($("b",null,"Verlauf")); if (!r.length) verlauf.append($("p","note","Noch keine Aufträge."));
+      r.forEach(j => { const z = $("div"); z.style.cssText = "padding:10px 0;border-bottom:1px solid var(--line)";
+        const f = $("div","note",zeit(j.created_at) + "  " + (j.cmd === "ask" ? j.arg : NAMEN[j.cmd] || j.cmd));
+        const a = $("div",null,j.result || (j.status === "neu" ? "wartet …" : "Alissa arbeitet …")); a.style.cssText = "white-space:pre-line;margin-top:4px;overflow-wrap:anywhere"; z.append(f, a); verlauf.append(z); });
+    } catch(e){ if (box.isConnected) hinweis.textContent = "Nicht geladen: " + e.message; }
+  }
+  laden(); clearInterval(_alTimer);
+  _alTimer = setInterval(() => { if (!box.isConnected) return clearInterval(_alTimer); if (!document.hidden) laden(); }, 5000);
 }
 /* ---------- ⚖️ Recht & Behörden (ab 0.54: Rechts-Check) ---------- */
 function renderLegal(main){
@@ -4805,7 +4859,7 @@ body{background:#04071a}
 .nav .tab[data-tab="start"]{--c:#2ee6ff} .nav .tab[data-tab="users"]{--c:#5c8dff} .nav .tab[data-tab="inbox"]{--c:#ff5fa8}
 .nav .tab[data-tab="money"]{--c:#34d399} .nav .tab[data-tab="pay"]{--c:#fbbf24}
 .nav .tab[data-tab="system"]{--c:#9b5cff} .nav .tab[data-tab="links"]{--c:#38bdf8} .nav .tab[data-tab="tests"]{--c:#a3e635}
-.nav .tab[data-tab="launch"]{--c:#fb7185} .nav .tab[data-tab="authority"]{--c:#c4b5fd}
+.nav .tab[data-tab="launch"]{--c:#fb7185} .nav .tab[data-tab="alissa"]{--c:#8b7bff} .nav .tab[data-tab="authority"]{--c:#c4b5fd}
 #wz-me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(135deg,rgba(255,201,77,.12),rgba(155,92,255,.10));border:1px solid rgba(255,201,77,.28)}
 #wz-me .av{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-brand);font-weight:700;color:#04071a;
  background:conic-gradient(from 200deg,#2ee6ff,#9b5cff,#ff5fa8,#fbbf24,#2ee6ff);box-shadow:0 0 14px rgba(155,92,255,.6);position:relative}
