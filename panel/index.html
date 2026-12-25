@@ -2571,6 +2571,37 @@ async function planAct(u, plan, months, label, close){
     const nu = (S.users || []).find(x => x.user_id === u.user_id); if (nu) openUser(nu); else close();
   } catch(e){ alert("Das hat nicht geklappt:\n\n" + e.message); }
 }
+// 🚓 ab 25.12.2026: Verhalten & Beweise (plus101) – Stufen, Meldungen mit Texten, Hilfe zur Anzeige
+function evidenceSection(u){
+  const sec = $("div","dsec"); sec.append($("h3",null,"🚓 Verhalten & Beweise"));
+  const st = $("p","note","Lädt …"); sec.append(st);
+  const STEP = { 1:"⚠️ Verwarnung", 2:"🔒 3 Std. gesperrt", 3:"🚨 gesperrt bis zur Prüfung" };
+  const dt = d => d ? new Date(d).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "–";
+  rpc("admin_evidence", { p_user: u.user_id }).then(e => {
+    const reps = e.reports || [], steps = e.steps || [], us = e.user || {};
+    st.textContent = reps.length ? reps.length + " Meldung(en) · " + (steps.length ? "Stufen: " + steps.map(x => STEP[x.step] + " (" + dt(x.at) + ")").join(" → ") : "noch keine Stufe") +
+      (us.ban_until ? " · gesperrt bis " + dt(us.ban_until) : "") : "Keine Meldungen – alles gut.";
+    if (!reps.length) return;
+    const lines = ["Beweis-Zusammenstellung Wuzzo (erstellt " + dt(new Date()) + ")", "",
+      "Betroffenes Konto: " + (us.name || "?") + " · Konto-ID " + us.id, "Telefon: " + (us.phone ? "+" + String(us.phone).replace(/^\+/,"") : "–") + " · E-Mail: " + (us.email || "–"),
+      "Angemeldet seit: " + dt(us.created) + " · zuletzt aktiv: " + dt(us.last_seen), "", "Meldungen:"];
+    reps.forEach((r, i) => {
+      lines.push((i + 1) + ". " + dt(r.at) + " – gemeldet von " + r.reporter + " – Grund: " + (r.reason || "–"));
+      if (r.text) lines.push("   Nachricht: „" + r.text + "“");
+      (Array.isArray(r.evidence) ? r.evidence : []).forEach(x => { if (x && x.text) lines.push("   " + (x.at ? dt(x.at) + " " : "") + (x.von || x.from || "") + ": " + x.text); });
+    });
+    if (steps.length){ lines.push("", "Maßnahmen in Wuzzo:"); steps.forEach(x => lines.push("– " + dt(x.at) + ": " + STEP[x.step])); }
+    const text = lines.join("\n");
+    const pre = $("pre",null,text); pre.style.cssText = "white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:260px;overflow:auto;background:rgba(0,0,0,.25);padding:10px;border-radius:10px";
+    const cp = $("button","btn","📋 Beweise kopieren");
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(text); cp.textContent = "✅ Kopiert"; } catch(err){ cp.textContent = "❌ ging nicht"; } };
+    const pol = $("a","btn","🚓 Online-Anzeige (Polizei NRW)"); pol.href = "https://internetwache.polizei.nrw"; pol.target = "_blank"; pol.rel = "noopener"; pol.style.textDecoration = "none";
+    sec.append(pre, cp, pol, $("p","note",
+      "Wann zur Polizei? Bei Drohung gegen Leib und Leben (z. B. „ich bringe dich um“ ernst gemeint), Erpressung, Kinder-Gefährdung oder Volksverhetzung: Beweise kopieren → Online-Anzeige. " +
+      "Bei akuter Gefahr sofort 110. Wuzzo schickt nichts automatisch an die Polizei – das entscheidest du. Die betroffene Person kann auch selbst Anzeige erstatten (bundesweit: portal.onlinewache.polizei.de)."));
+  }).catch(err => { st.textContent = "❌ " + (err.message || err); });
+  return sec;
+}
 function openUser(u){
   drawer((p, close) => {
     const pl = planOf(u);
@@ -2592,6 +2623,7 @@ function openUser(u){
     p.append(f);
     // 📊 ab 0.53: ALLES über diese Person (KI, Nachrichten, Anrufe, Einladungen, Käufe, Geräte)
     if (S.mode === "live") p.append(userDetailSection(u));
+    if (S.mode === "live") p.append(evidenceSection(u)); // 🚓 ab 25.12.2026
     const live = S.mode === "live" && darf("admin");
     // Paket (ab 🛡️ Admin)
     const s1 = $("div","dsec"); if (!live) s1.style.display = "none"; s1.append($("h3",null,"🎛️ Paket"));
