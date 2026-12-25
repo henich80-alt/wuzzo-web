@@ -1875,6 +1875,42 @@ function playTester(u){
   if (u.app_build) return { ok:false, t:"❔ Tester?" };
   return null;
 }
+// 🧾 ab 25.12.2026: Nachweis je Kauf – Pflicht-Häkchen (Widerrufsrecht erlischt), App-Version, Zeit, AGB-Stand, Bestätigung (plus99)
+function renderProofs(main){
+  const info = $("div","card wide"); info.style.marginBottom = "12px";
+  info.append($("b",null,"🧾 Kauf-Nachweise – Widerrufsrecht"),
+    $("p","note","Zu jedem Kauf speichert der Server dauerhaft: den genauen Wortlaut des Pflicht-Häkchens („sofort freischalten – Widerrufsrecht erlischt“), wann zugestimmt wurde, mit welcher App-Version, welcher Stand der Nutzungsbedingungen galt und wann die Bestätigung mit Bestellnummer vom Wuzzo Bot rausging. " +
+      "Bleibt auch, wenn der Kunde sein Konto löscht. Bei einer Beschwerde: Bestellnummer (GPA.…) suchen → „📋 Nachweis kopieren“ → in die Antwort einfügen."));
+  const q = $("input","search"); q.type = "search"; q.placeholder = "🔎 Bestellnummer oder Name"; q.value = S.proofQ || "";
+  const list = $("div"); main.append(info, q, list);
+  const NAMEN = { wuzzo_startpass:"🎟️ Start-Pass", wuzzo_start:"🎫 Mini-Pass", wuzzo_jahr:"🔄 Verlängerung", wuzzo_premium_6m:"⭐ Premium 6 Monate", wuzzo_vip_6m:"👑 VIP-Familie 6 Monate" };
+  const dt = d => d ? new Date(d).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}) + " Uhr" : "–";
+  const load = async () => {
+    list.replaceChildren($("p","note","⏳ Lade …"));
+    let rows = [];
+    try { rows = await rpc("admin_purchase_proofs", { p_search: S.proofQ || "" }) || []; }
+    catch(e){ list.replaceChildren($("p","err","❌ " + (e.message || e) + " – plus99-kauf-nachweis-widerruf.sql ausführen.")); return; }
+    list.replaceChildren();
+    if (!rows.length){ list.append($("div","empty","Noch keine Käufe. Sobald jemand kauft, steht der Nachweis hier automatisch.")); return; }
+    rows.forEach(r => {
+      const c = $("div","card wide"); c.style.marginBottom = "10px";
+      const top = $("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center";
+      top.append($("b",null,(NAMEN[r.product] || r.product) + " · " + euro(r.cents) + " · " + r.name),
+        $("span","pill " + (r.refunded ? "inv" : "ok"), r.refunded ? "↩️ erstattet " + fmtDate(r.refunded) : "✅ gültig"));
+      const text = "Kauf-Nachweis Wuzzo\n" +
+        "Bestellnummer: " + (r.order || "–") + "\nKunde: " + r.name + "\nPaket: " + (NAMEN[r.product] || r.product) + " (" + euro(r.cents) + ")\n" +
+        "Kauf: " + dt(r.at) + "\nZustimmung (Pflicht-Häkchen): " + dt(r.consent_at) + "\nWortlaut: " + (r.consent_text || "–") + "\n" +
+        "App-Version: " + (r.app || "–") + "\nGeltende Bedingungen: " + (r.terms || "–") + "\n" +
+        "Bestätigung mit Bestellnummer (Wuzzo Bot): " + dt(r.confirm) + (r.refunded ? "\nErstattet über Google Play: " + dt(r.refunded) : "");
+      const pre = $("pre",null,text); pre.style.cssText = "white-space:pre-wrap;font-size:12.5px;line-height:1.5;margin:8px 0;opacity:.9";
+      const cp = $("button","btn","📋 Nachweis kopieren");
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(text); cp.textContent = "✅ Kopiert"; } catch(e){ cp.textContent = "❌ Kopieren ging nicht"; } };
+      c.append(top, pre, cp); list.append(c);
+    });
+  };
+  let t; q.oninput = () => { S.proofQ = q.value; clearTimeout(t); t = setTimeout(load, 350); };
+  if (S.mode === "live") load(); else list.append($("p","note","Nur mit echter Verbindung."));
+}
 // 🆕 ab 25.12.2026: eigenes Blatt „Neue Nutzer“ – alle, die sich ab der Eröffnung angemeldet haben.
 // Die bisherigen Nutzer bleiben unverändert unter „Alle Nutzer“. Meldung an Valentin kommt über den Wuzzo Bot (9–23 Uhr).
 function renderNewUsers(main){
@@ -2678,10 +2714,12 @@ function renderMoney(main){
     { id:"prices", t:"🏷️ Preise & Grenzen", need:"programmierer" },
     { id:"calc", t:"🧮 Rechner" },
     { id:"overview", t:"📈 Verkäufe" },
+    { id:"proofs", t:"🧾 Kauf-Nachweise", need:"programmierer" },
     { id:"credit", t:"🔋 Guthaben & Verbrauch", need:"programmierer" },
     { id:"books", t:"🧾 Buchhaltung (EÜR)", need:"programmierer" },
     { id:"work", t:"⏱️ Arbeitszeit", need:"programmierer" },
   ]);
+  if (sub === "proofs"){ renderProofs(main); return; }
   if (sub === "blick") renderBlick(main); // 🧭 ab 02.12.2026: wann wird was bezahlt + Finanzamt
   else if (sub === "cockpit") renderCockpit(main);
   else if (sub === "flow") renderFlow(main);
