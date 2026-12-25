@@ -2588,7 +2588,7 @@ function evidenceSection(u){
     reps.forEach((r, i) => {
       lines.push((i + 1) + ". " + dt(r.at) + " – gemeldet von " + r.reporter + " – Grund: " + (r.reason || "–"));
       if (r.text) lines.push("   Nachricht: „" + r.text + "“");
-      (Array.isArray(r.evidence) ? r.evidence : []).forEach(x => { if (x && x.text) lines.push("   " + (x.at ? dt(x.at) + " " : "") + (x.von || x.from || "") + ": " + x.text); });
+      (Array.isArray(r.evidence) ? r.evidence : []).forEach(x => { if (x && x.text) lines.push("   " + ((x.at || x.zeit) ? dt(x.at || x.zeit) + " " : "") + (x.von || x.from || "") + ": " + x.text); });
     });
     if (steps.length){ lines.push("", "Maßnahmen in Wuzzo:"); steps.forEach(x => lines.push("– " + dt(x.at) + ": " + STEP[x.step])); }
     const text = lines.join("\n");
