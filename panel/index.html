@@ -1919,7 +1919,7 @@ function renderNewUsers(main){
   const ST = { bezahlt:["ok","✅ bezahlt"], frei:["free","🏅 kostenlos"], wartet:["inv","⏳ wartet auf Zahlung"] };
   items.forEach(u => {
     const r = $("button","urow"); const nm = $("span","nm");
-    const land = u.country ? (/^\d+$/.test(u.country) ? " · +" + u.country : " · " + String(u.country).toUpperCase()) : "";
+    const land = u.phone ? "" : u.country ? (/^\d+$/.test(u.country) ? " · +" + u.country : " · " + String(u.country).toUpperCase()) : "";
     nm.append($("b",null,(SPRACHE[u.language] ? SPRACHE[u.language] + " " : "") + u.name + (u.banned ? " 🚫" : "")),
               $("small",null,(u.phone ? "+" + String(u.phone).replace(/^\+/,"") : u.email || "") + land + (u.invited_by ? " · eingeladen von " + u.invited_by : "")));
     const st = ST[u.status] || ST.wartet; const pl = $("span"); pl.append($("span","pill " + st[0], st[1]));
