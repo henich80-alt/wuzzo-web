@@ -1,46 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/laptop-test/">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wuzzo am Laptop – dein Messenger mit Übersetzer, genau wie auf dem Handy.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060A1F">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="wuzzo">
+  <meta name="apple-mobile-web-app-title" content="Wuzzo">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>wuzzo</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Wuzzo</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html,body{margin:0;height:100%;background:#060A1F}
+    #wz-load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+      background:radial-gradient(700px 400px at 50% 30%,rgba(122,63,224,.25),transparent 70%),#060A1F;
+      color:#8D9CC9;font:16px/1.4 system-ui,"Segoe UI",Roboto,Arial,sans-serif;transition:opacity .4s}
+    #wz-load img{width:120px;height:120px;border-radius:28px;animation:wzp 1.6s ease-in-out infinite}
+    #wz-load .bar{width:160px;height:4px;border-radius:4px;background:#121D47;overflow:hidden}
+    #wz-load .bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#B48CFF,#2EE6FF);animation:wzb 1.2s ease-in-out infinite}
+    @keyframes wzp{50%{transform:scale(1.05)}}
+    @keyframes wzb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+  </style>
+  <script>
+    // 🌍 Übersetzen am Laptop: der eingebaute, kostenlose Übersetzer von Chrome/Edge (läuft im Browser, 0 €).
+    // Rückgabe: null = geht hier nicht · '' = nichts zu übersetzen · Text = Übersetzung
+    window.wzTr = (function () {
+      var ok = ('Translator' in self) && ('LanguageDetector' in self);
+      var det = null, tr = {}, waiting = {};
+      function detector() { return det || (det = LanguageDetector.create().catch(function (e) { det = null; throw e; })); }
+      function translator(s, t) {
+        var k = s + '>' + t;
+        if (tr[k]) return tr[k];
+        var p = Translator.availability({ sourceLanguage: s, targetLanguage: t }).then(function (a) {
+          if (a === 'unavailable') throw new Error('na');
+          return Translator.create({ sourceLanguage: s, targetLanguage: t });
+        });
+        tr[k] = p.catch(function (e) { delete tr[k]; waiting[k] = 1; throw e; });
+        return tr[k];
+      }
+      // Neue Sprachen darf der Browser erst nach einem Klick laden → beim nächsten Klick nachholen
+      document.addEventListener('pointerdown', function () {
+        if (!ok) return;
+        if (!det) detector().catch(function () {});
+        Object.keys(waiting).forEach(function (k) {
+          delete waiting[k];
+          var p = k.split('>');
+          translator(p[0], p[1]).catch(function () {});
+        });
+      }, true);
+      return {
+        ok: function () { return ok; },
+        translate: function (text, target) {
+          if (!ok || !text) return Promise.resolve(null);
+          return detector().then(function (d) { return d.detect(text); }).then(function (r) {
+            r = r && r[0];
+            if (!r || r.detectedLanguage === 'und' || r.confidence < 0.45) return text.trim().length < 25 ? '' : null;
+            var s = String(r.detectedLanguage).split('-')[0];
+            if (s === target) return '';
+            return translator(s, target).then(function (t) { return t.translate(text); }).then(function (o) {
+              o = (o || '').trim();
+              return o && o !== text.trim() ? o : '';
+            });
+          }).catch(function () { return null; });
+        }
+      };
+    })();
+  </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="wz-load"><img src="logo.png" alt="Wuzzo"><div class="bar"><i></i></div><div>Wuzzo wird geladen …</div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var l = document.getElementById('wz-load');
+      if (l) { l.style.opacity = '0'; setTimeout(function () { l.remove(); }, 450); }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
