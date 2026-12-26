@@ -30,22 +30,34 @@
     // 🌍 Übersetzen am Laptop: der eingebaute, kostenlose Übersetzer von Chrome/Edge (läuft im Browser, 0 €).
     // Rückgabe: null = geht hier nicht · '' = nichts zu übersetzen · Text = Übersetzung
     window.wzTr = (function () {
-      var ok = ('Translator' in self) && ('LanguageDetector' in self);
-      var det = null, tr = {}, waiting = {};
-      function detector() { return det || (det = LanguageDetector.create().catch(function (e) { det = null; throw e; })); }
+      var has = ('Translator' in self) && ('LanguageDetector' in self);
+      var state = has ? 'checking' : 'no'; // checking | ok | no
+      var det = null, tr = {}, waiting = {}, broken = {};
+      function to(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
+      if (has) {
+        to(LanguageDetector.availability(), 6000).then(function (a) { state = a === 'unavailable' ? 'no' : 'ok'; })
+          .catch(function () { state = 'no'; });
+      }
+      function detector() {
+        return det || (det = to(LanguageDetector.create(), 15000).catch(function (e) { det = null; throw e; }));
+      }
       function translator(s, t) {
         var k = s + '>' + t;
+        if (broken[k]) return Promise.reject(new Error('broken'));
         if (tr[k]) return tr[k];
-        var p = Translator.availability({ sourceLanguage: s, targetLanguage: t }).then(function (a) {
-          if (a === 'unavailable') throw new Error('na');
-          return Translator.create({ sourceLanguage: s, targetLanguage: t });
+        tr[k] = to(Translator.availability({ sourceLanguage: s, targetLanguage: t }), 6000).then(function (a) {
+          if (a === 'unavailable') { broken[k] = 1; throw new Error('na'); }
+          return Translator.create({ sourceLanguage: s, targetLanguage: t }); // lädt die Sprache beim ersten Mal (läuft weiter)
+        }).catch(function (e) {
+          delete tr[k];
+          if (String(e && e.message) === 'timeout') broken[k] = 1; else waiting[k] = 1;
+          throw e;
         });
-        tr[k] = p.catch(function (e) { delete tr[k]; waiting[k] = 1; throw e; });
         return tr[k];
       }
       // Neue Sprachen darf der Browser erst nach einem Klick laden → beim nächsten Klick nachholen
       document.addEventListener('pointerdown', function () {
-        if (!ok) return;
+        if (state !== 'ok') return;
         if (!det) detector().catch(function () {});
         Object.keys(waiting).forEach(function (k) {
           delete waiting[k];
@@ -54,10 +66,11 @@
         });
       }, true);
       return {
-        ok: function () { return ok; },
+        ok: function () { return state !== 'no'; },
+        // Rückgabe: null = geht hier nicht · '' = nichts zu übersetzen · Text = Übersetzung (hängt nie länger als 20 s)
         translate: function (text, target) {
-          if (!ok || !text) return Promise.resolve(null);
-          return detector().then(function (d) { return d.detect(text); }).then(function (r) {
+          if (state === 'no' || !text) return Promise.resolve(null);
+          return to(detector().then(function (d) { return d.detect(text); }).then(function (r) {
             r = r && r[0];
             if (!r || r.detectedLanguage === 'und' || r.confidence < 0.45) return text.trim().length < 25 ? '' : null;
             var s = String(r.detectedLanguage).split('-')[0];
@@ -66,7 +79,7 @@
               o = (o || '').trim();
               return o && o !== text.trim() ? o : '';
             });
-          }).catch(function () { return null; });
+          }), 20000).catch(function () { return null; });
         }
       };
     })();
