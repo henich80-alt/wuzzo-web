@@ -361,7 +361,16 @@ const $ = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.cla
 const fmtDate = d => new Date(d).toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" });
 const fmtTime = d => new Date(d).toLocaleString("de-DE", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
 const nf = n => Number(n || 0).toLocaleString("de-DE");
-function getCfg(){ try { return JSON.parse(localStorage.getItem("wuzzo-admin-cfg") || "null"); } catch(e){ return null; } }
+// 🔑 ab 27.12.2026: Wuzzo-Datenbank fest eingebaut (öffentlicher Schlüssel, steht auch in der App) – kein „Verbinden“-Fenster mehr
+const WZ_CFG = { url:"https://hbusxiioorpsskzvjxza.supabase.co", key:"sb_publishable_ZUZ5BuGvwXJWtzaN9OrASQ_mzcCslb1" };
+function getCfg(){ try { return JSON.parse(localStorage.getItem("wuzzo-admin-cfg") || "null") || WZ_CFG; } catch(e){ return WZ_CFG; } }
+// 🔗 Link aus der App: #login=<Einmal-Code>&go=money/credit  (oder alt: #money/credit)
+const WZ_START = (() => {
+  const raw = (location.hash || "").replace(/^#/, ""); let login = null, go = raw;
+  if (raw.indexOf("login=") === 0){ const q = new URLSearchParams(raw); login = q.get("login"); go = q.get("go") || ""; }
+  if (raw) { try { history.replaceState(null, "", location.pathname); } catch(e){} } // Einmal-Code sofort aus der Adresszeile
+  return { login, go };
+})();
 function setCfg(c){ try { c ? localStorage.setItem("wuzzo-admin-cfg", JSON.stringify(c)) : localStorage.removeItem("wuzzo-admin-cfg"); } catch(e){} }
 
 /* ---------- Beispieldaten für den Demo-Modus ---------- */
@@ -4769,7 +4778,16 @@ async function connect(){
   if (!cfg || !window.supabase){ S.mode = "setup"; render(); return; }
   try { S.client = window.supabase.createClient(cfg.url, cfg.key); }
   catch(e){ S.mode = "setup"; render(); return; }
-  const { data } = await S.client.auth.getSession();
+  let { data } = await S.client.auth.getSession();
+  // 📱 aus der App geöffnet: mit dem Einmal-Code sofort anmelden (keine E-Mail, kein Passwort)
+  if (WZ_START.login){
+    const t = WZ_START.login; WZ_START.login = null;
+    try {
+      let r = await S.client.auth.verifyOtp({ token_hash: t, type: "magiclink" });
+      if (r.error) r = await S.client.auth.verifyOtp({ token_hash: t, type: "email" });
+      if (!r.error) data = (await S.client.auth.getSession()).data;
+    } catch(e){}
+  }
   if (data && data.session) await afterLogin(); else { S.mode = "login"; render(); }
 }
 async function afterLogin(){
@@ -4781,8 +4799,8 @@ async function afterLogin(){
     if (S.role !== "programmierer"){ S.mode = "noadmin"; try { await S.client.auth.signOut(); } catch(e){} render(); return; }
     S.mode = "live"; S.tab = "start"; await loadAll();
     // 🔗 ab 17.12.2026: Direkt-Link aus der App (z. B. wuzzo.de/panel#inbox/reports)
-    const h = (location.hash || "").replace("#","").split("/");
-    if (h[0]) { S.tab = h[0]; if (h[1]) S.sub[h[0]] = h[1]; history.replaceState(null, "", location.pathname); }
+    const h = (WZ_START.go || "").split("/"); WZ_START.go = "";
+    if (h[0]) { S.tab = h[0]; if (h[1]) S.sub[h[0]] = h[1]; }
     render();
   } catch(e){ S.mode = "login"; render(); alertNote("Verbindung fehlgeschlagen. Prüfe URL und Schlüssel."); }
 }
@@ -4796,7 +4814,7 @@ document.getElementById("tabs").addEventListener("click", e => {
 });
 document.getElementById("logout").onclick = () => { if (S.mode === "demo"){ S.mode = "setup"; render(); } else logout(); };
 
-if (getCfg()) connect(); else render();
+connect();
 </script>
 
 <!-- 🔒 Wuzzo-Schutz: kein Rechtsklick-Fenster, kein Kopieren, kein Drucken, keine Entwickler-Tasten -->
