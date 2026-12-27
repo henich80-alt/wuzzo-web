@@ -90,3 +90,6 @@ select.lang:focus { outline: 2px solid var(--volt); }
 /* 👑 ab 03.12.2026: WUZZO-Logo mit Krone */
 .brandlogo { height: 46px; width: auto; display: block; }
 .herologo { width: min(340px, 80%); height: auto; display: block; margin: 0 auto 6px; filter: drop-shadow(0 0 18px rgba(46,155,255,.35)); }
+
+/* Logo oben nicht mehr gequetscht (27.12.2026) */
+header.top img.brandlogo { width: auto; height: 32px; border-radius: 0; }

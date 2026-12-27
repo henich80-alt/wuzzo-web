@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wuzzo – czatuj bez barier językowych</title>
-<meta name="description" content="Wuzzo – komunikator z szyfrowaniem, tłumaczem, połączeniami głosowymi i wideo.">
+<title>Wuzzo – komunikator z tłumaczem dla rodzin (Android)</title>
+<meta name="description" content="Każdy pisze w swoim języku, a Wuzzo od razu tłumaczy. Szyfrowany komunikator rodzinny z połączeniami, przyciskiem SOS, kapsułą czasu i grami. Na Androida.">
 <link rel="canonical" href="https://wuzzo.de/pl/">
 <link rel="alternate" hreflang="de" href="https://wuzzo.de/">
 <link rel="alternate" hreflang="uk" href="https://wuzzo.de/uk/">
@@ -17,6 +17,17 @@
 <link rel="alternate" hreflang="it" href="https://wuzzo.de/it/">
 <link rel="alternate" hreflang="pt" href="https://wuzzo.de/pt/">
 <link rel="alternate" hreflang="x-default" href="https://wuzzo.de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wuzzo">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://wuzzo.de/pl/">
+<meta property="og:title" content="Wuzzo – komunikator z tłumaczem dla rodzin (Android)">
+<meta property="og:description" content="Każdy pisze w swoim języku, a Wuzzo od razu tłumaczy. Szyfrowany komunikator rodzinny z połączeniami, przyciskiem SOS, kapsułą czasu i grami. Na Androida.">
+<meta property="og:image" content="https://wuzzo.de/video/og/pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wuzzo", "operatingSystem": "Android", "applicationCategory": "CommunicationApplication", "url": "https://wuzzo.de/pl/", "image": "https://wuzzo.de/icon.png", "description": "Każdy pisze w swoim języku, a Wuzzo od razu tłumaczy. Szyfrowany komunikator rodzinny z połączeniami, przyciskiem SOS, kapsułą czasu i grami. Na Androida.", "inLanguage": "pl", "installUrl": "https://play.google.com/store/apps/details?id=de.wuzzo.wuzzo"}</script>
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 <script>
@@ -25,6 +36,7 @@
   var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="pl", page="", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
+  if(/bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){ return; }
   if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
@@ -55,6 +67,16 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 .wzfaq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
 .wzfaq summary{cursor:pointer;font-weight:700;padding:12px 0}
 .wzfaq p{margin:0 0 12px;color:#d3dcf5}
+</style>
+<style id="wz-videos-css">
+.vids h2{font-size:22px;margin:26px 0 4px}
+.vids .sub{color:var(--muted);margin:0 0 12px}
+.vids .vg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.vids .vg{grid-template-columns:repeat(2,1fr)}}
+.vids figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vids video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.vids figcaption{padding:10px 12px 12px;font-size:14px;line-height:1.35;color:var(--muted)}
+.vids figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -87,6 +109,9 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
   
   
   
+  <!-- wz-videos -->
+  <section class="vids"><h2>Wuzzo w 30 sekund</h2><p class="sub">Małe historie o babci i jej wnuku. Dotknij i obejrzyj. Filmy po niemiecku.</p><div class="vg"><figure><video controls preload="none" playsinline poster="/video/familie.jpg" src="/video/familie.mp4" aria-label="Jedna rodzina, dwa języki"></video><figcaption><b>Jedna rodzina, dwa języki</b>Tłumaczenie i SOS</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/zeitkapsel.jpg" src="/video/zeitkapsel.mp4" aria-label="Kapsuła czasu"></video><figcaption><b>Kapsuła czasu</b>Wiadomości, które otworzą się później</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/anklopfen.jpg" src="/video/anklopfen.mp4" aria-label="Puk, puk"></video><figcaption><b>Puk, puk</b>Najpierw zapukaj, potem zadzwoń</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/schach.jpg" src="/video/schach.mp4" aria-label="Szachy z babcią"></video><figcaption><b>Szachy z babcią</b>Graj prosto na czacie</figcaption></figure></div></section>
+  <!-- /wz-videos -->
   <!-- wz-pakete -->
   <section class="pk"><h2>Pakiety i ceny</h2><p class="sub">Wiadomości tekstowe, naklejki, tłumaczenie w telefonie i SOS są zawsze w cenie.</p><div class="cards"><a class="c" href="https://wuzzo.de/app/"><h3>🎟️ Start-Pass</h3><div class="pr"><b data-p="wuzzo_startpass"></b> rocznie</div><ul><li>Pisanie bez limitu, naklejki, tłumaczenie</li><li>Odbieranie połączeń i dołączanie do grupowych</li><li>50 MB zdjęć i wiadomości głosowych miesięcznie</li><li>🆘 SOS dla rodziny</li></ul><span class="buy">▶️ Kup w aplikacji</span></a><a class="c" href="https://wuzzo.de/app/"><h3>🎫 Mini-Pass</h3><div class="pr"><span class="pr-two"><b data-p="wuzzo_start"></b> w 1. roku, potem <b data-p="wuzzo_jahr"></b> rocznie</span><span class="pr-one" hidden><b data-p="wuzzo_jahr"></b> rocznie</span></div><ul><li>Czaty, zdjęcia, filmy i wiadomości głosowe</li><li>Rozmowy głosowe i grupowe</li><li>Udział w rozmowach wideo</li><li>🤖 Pomocnik AI: 20 pytań miesięcznie</li></ul><span class="buy">▶️ Kup w aplikacji</span></a><a class="c top" href="https://wuzzo.de/app/"><h3>⭐ Premium</h3><div class="pr"><b data-p="wuzzo_premium_6m"></b> na 6 miesięcy · karnet roczny w cenie</div><ul><li>🎥 Rozpoczynanie rozmów wideo – w grupach do 8 osób</li><li>🖥️ Udostępnianie ekranu</li><li>✨ Profesjonalne tłumaczenie z AI</li><li>Więcej miejsca na zdjęcia i filmy</li></ul><span class="buy">▶️ Kup w aplikacji</span></a><a class="c" href="https://wuzzo.de/app/"><h3>👑 Rodzina VIP</h3><div class="pr"><b data-p="wuzzo_vip_6m"></b> na 6 miesięcy · dla maks. 5 osób</div><ul><li>Wszystko z Premium dla całej rodziny</li><li>🎥 Grupowe rozmowy wideo do 12 osób</li><li>Najwięcej miejsca i minut wideo</li></ul><span class="buy">▶️ Kup w aplikacji</span></a></div><p class="pay">Płatność bezpiecznie przez Google Play. Ceny z VAT.</p></section>
   <section class="wzfaq"><h2>Częste pytania</h2><details><summary>Czy moje wiadomości są bezpieczne?</summary><p>Tak. Czaty we dwoje są szyfrowane end-to-end – tylko wy dwoje możecie je przeczytać.</p></details><details><summary>Jak działa tłumaczenie?</summary><p>Wiadomości są tłumaczone bezpośrednio w telefonie – za darmo, bez limitu, a nawet bez internetu.</p></details><details><summary>Jak zapłacić?</summary><p>Bezpiecznie przez Google Play – tak, jak masz to ustawione w Google. Wuzzo nigdy nie widzi Twoich danych płatniczych.</p></details><details><summary>Czy Wuzzo jest na iPhone&#x27;a lub komputer?</summary><p>Obecnie Wuzzo jest dostępne na telefony z Androidem; wersji na iPhone&#x27;a jeszcze nie ma. Na komputerze Wuzzo działa już pod adresem wuzzo.de/pc.</p></details></section>

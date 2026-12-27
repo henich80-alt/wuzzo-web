@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wuzzo – Dil sınırı olmadan sohbet</title>
-<meta name="description" content="Wuzzo – şifreleme, çevirmen, sesli ve görüntülü aramalı mesajlaşma uygulaması.">
+<title>Wuzzo – Aileler için çevirmenli mesajlaşma (Android)</title>
+<meta name="description" content="Herkes kendi dilinde yazar, Wuzzo hemen çevirir. Aramalar, SOS düğmesi, zaman kapsülü ve oyunlarla şifreli aile mesajlaşma uygulaması. Android için.">
 <link rel="canonical" href="https://wuzzo.de/tr/">
 <link rel="alternate" hreflang="de" href="https://wuzzo.de/">
 <link rel="alternate" hreflang="uk" href="https://wuzzo.de/uk/">
@@ -17,6 +17,17 @@
 <link rel="alternate" hreflang="it" href="https://wuzzo.de/it/">
 <link rel="alternate" hreflang="pt" href="https://wuzzo.de/pt/">
 <link rel="alternate" hreflang="x-default" href="https://wuzzo.de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wuzzo">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://wuzzo.de/tr/">
+<meta property="og:title" content="Wuzzo – Aileler için çevirmenli mesajlaşma (Android)">
+<meta property="og:description" content="Herkes kendi dilinde yazar, Wuzzo hemen çevirir. Aramalar, SOS düğmesi, zaman kapsülü ve oyunlarla şifreli aile mesajlaşma uygulaması. Android için.">
+<meta property="og:image" content="https://wuzzo.de/video/og/tr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wuzzo", "operatingSystem": "Android", "applicationCategory": "CommunicationApplication", "url": "https://wuzzo.de/tr/", "image": "https://wuzzo.de/icon.png", "description": "Herkes kendi dilinde yazar, Wuzzo hemen çevirir. Aramalar, SOS düğmesi, zaman kapsülü ve oyunlarla şifreli aile mesajlaşma uygulaması. Android için.", "inLanguage": "tr", "installUrl": "https://play.google.com/store/apps/details?id=de.wuzzo.wuzzo"}</script>
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 <script>
@@ -25,6 +36,7 @@
   var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="tr", page="", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
+  if(/bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){ return; }
   if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
@@ -55,6 +67,16 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 .wzfaq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
 .wzfaq summary{cursor:pointer;font-weight:700;padding:12px 0}
 .wzfaq p{margin:0 0 12px;color:#d3dcf5}
+</style>
+<style id="wz-videos-css">
+.vids h2{font-size:22px;margin:26px 0 4px}
+.vids .sub{color:var(--muted);margin:0 0 12px}
+.vids .vg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.vids .vg{grid-template-columns:repeat(2,1fr)}}
+.vids figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vids video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.vids figcaption{padding:10px 12px 12px;font-size:14px;line-height:1.35;color:var(--muted)}
+.vids figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -87,6 +109,9 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
   
   
   
+  <!-- wz-videos -->
+  <section class="vids"><h2>30 saniyede Wuzzo</h2><p class="sub">Bir büyükanne ve torunundan küçük hikâyeler. Dokun ve izle. Videolar Almanca.</p><div class="vg"><figure><video controls preload="none" playsinline poster="/video/familie.jpg" src="/video/familie.mp4" aria-label="Bir aile, iki dil"></video><figcaption><b>Bir aile, iki dil</b>Çeviri ve SOS</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/zeitkapsel.jpg" src="/video/zeitkapsel.mp4" aria-label="Zaman kapsülü"></video><figcaption><b>Zaman kapsülü</b>Daha sonra açılan mesajlar</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/anklopfen.jpg" src="/video/anklopfen.mp4" aria-label="Tık tık"></video><figcaption><b>Tık tık</b>Önce kapıyı çal, sonra ara</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/schach.jpg" src="/video/schach.mp4" aria-label="Büyükanneye karşı satranç"></video><figcaption><b>Büyükanneye karşı satranç</b>Doğrudan sohbette oyna</figcaption></figure></div></section>
+  <!-- /wz-videos -->
   <!-- wz-pakete -->
   <section class="pk"><h2>Paketler ve fiyatlar</h2><p class="sub">Yazılar, çıkartmalar, telefonda çeviri ve SOS her zaman dahil.</p><div class="cards"><a class="c" href="https://wuzzo.de/app/"><h3>🎟️ Start-Pass</h3><div class="pr">yılda <b data-p="wuzzo_startpass"></b></div><ul><li>Sınırsız yazma, çıkartmalar, çeviri</li><li>Aramaları yanıtlama ve grup aramalarına katılma</li><li>Ayda 50 MB fotoğraf ve sesli mesaj</li><li>🆘 Aile için SOS</li></ul><span class="buy">▶️ Uygulamada al</span></a><a class="c" href="https://wuzzo.de/app/"><h3>🎫 Mini-Pass</h3><div class="pr"><span class="pr-two">1. yıl <b data-p="wuzzo_start"></b>, sonra yılda <b data-p="wuzzo_jahr"></b></span><span class="pr-one" hidden>yılda <b data-p="wuzzo_jahr"></b></span></div><ul><li>Sohbetler, fotoğraflar, videolar ve sesli mesajlar</li><li>Sesli ve grup aramaları</li><li>Görüntülü aramalara katılma</li><li>🤖 Yapay zekâ yardımcısı: ayda 20 soru</li></ul><span class="buy">▶️ Uygulamada al</span></a><a class="c top" href="https://wuzzo.de/app/"><h3>⭐ Premium</h3><div class="pr">6 ay için <b data-p="wuzzo_premium_6m"></b> · yıllık geçiş dahil</div><ul><li>🎥 Görüntülü arama başlatma – gruplarda 8 kişiye kadar</li><li>🖥️ Ekran paylaşımı</li><li>✨ Yapay zekâ ile profesyonel çeviri</li><li>Fotoğraf ve videolar için daha fazla alan</li></ul><span class="buy">▶️ Uygulamada al</span></a><a class="c" href="https://wuzzo.de/app/"><h3>👑 VIP Aile</h3><div class="pr">6 ay için <b data-p="wuzzo_vip_6m"></b> · 5 kişiye kadar</div><ul><li>Premium&#x27;daki her şey tüm aile için</li><li>🎥 12 kişiye kadar grup görüntülü aramaları</li><li>En fazla alan ve video dakikası</li></ul><span class="buy">▶️ Uygulamada al</span></a></div><p class="pay">Ödeme Google Play üzerinden güvenle yapılır. Fiyatlara KDV dahildir.</p></section>
   <section class="wzfaq"><h2>Sık sorulan sorular</h2><details><summary>Mesajlarım güvende mi?</summary><p>Evet. İki kişilik sohbetler uçtan uca şifrelidir – onları yalnızca siz ikiniz okuyabilirsiniz.</p></details><details><summary>Çeviri nasıl çalışır?</summary><p>Mesajlar doğrudan telefonunda çevrilir – ücretsiz, sınırsız ve internetsiz bile.</p></details><details><summary>Nasıl ödeme yaparım?</summary><p>Google Play üzerinden güvenle – Google&#x27;da nasıl ayarladıysan öyle. Wuzzo ödeme bilgilerini asla görmez.</p></details><details><summary>Wuzzo iPhone veya bilgisayar için var mı?</summary><p>Wuzzo şu anda Android telefonlar için mevcut; henüz iPhone sürümü yok. Bilgisayarda Wuzzo şimdiden wuzzo.de/pc adresinde çalışıyor.</p></details></section>

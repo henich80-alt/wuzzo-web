@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /panel/
 Disallow: /laptop-test/
+
+Sitemap: https://wuzzo.de/sitemap.xml

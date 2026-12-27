@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wuzzo – Chatten ohne Sprachgrenzen</title>
-<meta name="description" content="Wuzzo – Messenger mit Verschlüsselung, Übersetzer, Sprach- und Videoanrufen.">
+<title>Wuzzo – Messenger mit Übersetzer für Familien (Android)</title>
+<meta name="description" content="Jeder schreibt in seiner Sprache, Wuzzo übersetzt sofort. Verschlüsselter Messenger für Familien mit Anrufen, SOS-Knopf, Zeitkapsel und Spielen. Für Android.">
 <link rel="canonical" href="https://wuzzo.de/">
 <link rel="alternate" hreflang="de" href="https://wuzzo.de/">
 <link rel="alternate" hreflang="uk" href="https://wuzzo.de/uk/">
@@ -17,6 +17,17 @@
 <link rel="alternate" hreflang="it" href="https://wuzzo.de/it/">
 <link rel="alternate" hreflang="pt" href="https://wuzzo.de/pt/">
 <link rel="alternate" hreflang="x-default" href="https://wuzzo.de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wuzzo">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://wuzzo.de/">
+<meta property="og:title" content="Wuzzo – Messenger mit Übersetzer für Familien (Android)">
+<meta property="og:description" content="Jeder schreibt in seiner Sprache, Wuzzo übersetzt sofort. Verschlüsselter Messenger für Familien mit Anrufen, SOS-Knopf, Zeitkapsel und Spielen. Für Android.">
+<meta property="og:image" content="https://wuzzo.de/video/og/de.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wuzzo", "operatingSystem": "Android", "applicationCategory": "CommunicationApplication", "url": "https://wuzzo.de/", "image": "https://wuzzo.de/icon.png", "description": "Jeder schreibt in seiner Sprache, Wuzzo übersetzt sofort. Verschlüsselter Messenger für Familien mit Anrufen, SOS-Knopf, Zeitkapsel und Spielen. Für Android.", "inLanguage": "de", "installUrl": "https://play.google.com/store/apps/details?id=de.wuzzo.wuzzo"}, {"@context": "https://schema.org", "@type": "VideoObject", "name": "Wuzzo – Eine Familie, zwei Sprachen", "description": "Übersetzen und SOS", "thumbnailUrl": "https://wuzzo.de/video/familie.jpg", "contentUrl": "https://wuzzo.de/video/familie.mp4", "uploadDate": "2026-12-27T12:00:00+01:00", "duration": "PT30S", "inLanguage": "de"}, {"@context": "https://schema.org", "@type": "VideoObject", "name": "Wuzzo – Die Zeitkapsel", "description": "Nachrichten, die später aufgehen", "thumbnailUrl": "https://wuzzo.de/video/zeitkapsel.jpg", "contentUrl": "https://wuzzo.de/video/zeitkapsel.mp4", "uploadDate": "2026-12-27T12:00:00+01:00", "duration": "PT24S", "inLanguage": "de"}, {"@context": "https://schema.org", "@type": "VideoObject", "name": "Wuzzo – Klopf, klopf", "description": "Erst anklopfen, dann anrufen", "thumbnailUrl": "https://wuzzo.de/video/anklopfen.jpg", "contentUrl": "https://wuzzo.de/video/anklopfen.mp4", "uploadDate": "2026-12-27T12:00:00+01:00", "duration": "PT21S", "inLanguage": "de"}, {"@context": "https://schema.org", "@type": "VideoObject", "name": "Wuzzo – Schach gegen Oma", "description": "Spielen direkt im Chat", "thumbnailUrl": "https://wuzzo.de/video/schach.jpg", "contentUrl": "https://wuzzo.de/video/schach.mp4", "uploadDate": "2026-12-27T12:00:00+01:00", "duration": "PT22S", "inLanguage": "de"}]</script>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <script>
@@ -25,6 +36,7 @@
   var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="de", page="", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
+  if(/bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){ return; }
   if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
@@ -55,6 +67,16 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 .wzfaq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
 .wzfaq summary{cursor:pointer;font-weight:700;padding:12px 0}
 .wzfaq p{margin:0 0 12px;color:#d3dcf5}
+</style>
+<style id="wz-videos-css">
+.vids h2{font-size:22px;margin:26px 0 4px}
+.vids .sub{color:var(--muted);margin:0 0 12px}
+.vids .vg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.vids .vg{grid-template-columns:repeat(2,1fr)}}
+.vids figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vids video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.vids figcaption{padding:10px 12px 12px;font-size:14px;line-height:1.35;color:var(--muted)}
+.vids figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -87,6 +109,9 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
   
   
   
+  <!-- wz-videos -->
+  <section class="vids"><h2>Wuzzo in 30 Sekunden</h2><p class="sub">Kleine Geschichten von Oma und ihrem Enkel. Antippen und anschauen.</p><div class="vg"><figure><video controls preload="none" playsinline poster="/video/familie.jpg" src="/video/familie.mp4" aria-label="Eine Familie, zwei Sprachen"></video><figcaption><b>Eine Familie, zwei Sprachen</b>Übersetzen und SOS</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/zeitkapsel.jpg" src="/video/zeitkapsel.mp4" aria-label="Die Zeitkapsel"></video><figcaption><b>Die Zeitkapsel</b>Nachrichten, die später aufgehen</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/anklopfen.jpg" src="/video/anklopfen.mp4" aria-label="Klopf, klopf"></video><figcaption><b>Klopf, klopf</b>Erst anklopfen, dann anrufen</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/schach.jpg" src="/video/schach.mp4" aria-label="Schach gegen Oma"></video><figcaption><b>Schach gegen Oma</b>Spielen direkt im Chat</figcaption></figure></div></section>
+  <!-- /wz-videos -->
   <!-- wz-pakete -->
   <section class="pk"><h2>Pakete &amp; Preise</h2><p class="sub">Texte, Sticker, Übersetzen auf dem Handy und SOS sind immer dabei.</p><div class="cards"><a class="c" href="https://wuzzo.de/app/"><h3>🎟️ Start-Pass</h3><div class="pr"><b data-p="wuzzo_startpass"></b> pro Jahr</div><ul><li>Unbegrenzt schreiben, Sticker, Übersetzen</li><li>Anrufe annehmen und bei Gruppenanrufen mitmachen</li><li>50 MB Fotos &amp; Sprachnachrichten im Monat</li><li>🆘 SOS für die Familie</li></ul><span class="buy">▶️ In der App holen</span></a><a class="c" href="https://wuzzo.de/app/"><h3>🎫 Mini-Pass</h3><div class="pr"><span class="pr-two"><b data-p="wuzzo_start"></b> im 1. Jahr, danach <b data-p="wuzzo_jahr"></b> pro Jahr</span><span class="pr-one" hidden><b data-p="wuzzo_jahr"></b> pro Jahr</span></div><ul><li>Alles aus dem Start-Pass</li><li>📞 Selbst anrufen, auch in Gruppen</li><li>500 MB Fotos, Videos &amp; Sprache</li><li>Bei Videoanrufen mitmachen</li><li>🤖 KI-Helfer: 20 Fragen im Monat</li></ul><span class="buy">▶️ In der App holen</span></a><a class="c top" href="https://wuzzo.de/app/"><h3>⭐ Premium</h3><div class="pr"><b data-p="wuzzo_premium_6m"></b> für 6 Monate · Mini-Pass inklusive</div><ul><li>🎥 Videoanrufe starten – in Gruppen bis 8 Personen</li><li>🖥️ Bildschirm teilen</li><li>✨ Profi-Übersetzung mit KI</li><li>Mehr Platz für Fotos &amp; Videos</li></ul><span class="buy">▶️ In der App holen</span></a><a class="c" href="https://wuzzo.de/app/"><h3>👑 VIP-Familie</h3><div class="pr"><b data-p="wuzzo_vip_6m"></b> für 6 Monate · für bis zu 5 Personen</div><ul><li>Alles aus Premium für die ganze Familie</li><li>🎥 Gruppen-Videoanrufe bis 12 Personen</li><li>Am meisten Platz und Video-Minuten</li></ul><span class="buy">▶️ In der App holen</span></a></div><p class="pay">Gekauft wird in der Wuzzo-App über Google Play – sicher und ohne Abo. Preise inkl. MwSt.</p></section>
   <section class="wzfaq"><h2>Häufige Fragen</h2><details><summary>Sind meine Nachrichten sicher?</summary><p>Ja. Chats zu zweit sind Ende-zu-Ende-verschlüsselt – nur ihr beide könnt sie lesen.</p></details><details><summary>Wie funktioniert das Übersetzen?</summary><p>Nachrichten werden direkt auf deinem Handy übersetzt – kostenlos, unbegrenzt und sogar ohne Internet.</p></details><details><summary>Wie bezahle ich?</summary><p>Sicher über Google Play – so, wie du es bei Google eingerichtet hast. Wuzzo sieht deine Zahlungsdaten nie.</p></details><details><summary>Gibt es Wuzzo fürs iPhone oder den PC?</summary><p>Zurzeit gibt es Wuzzo für Android-Handys, eine iPhone-Version gibt es noch nicht. Am PC geht Wuzzo schon jetzt unter wuzzo.de/pc.</p></details></section>

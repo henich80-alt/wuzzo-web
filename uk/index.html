@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wuzzo – спілкування без мовних кордонів</title>
-<meta name="description" content="Wuzzo – месенджер із шифруванням, перекладачем, голосовими й відеодзвінками.">
+<title>Wuzzo – месенджер із перекладачем для родини (Android)</title>
+<meta name="description" content="Кожен пише своєю мовою, а Wuzzo одразу перекладає. Зашифрований сімейний месенджер із дзвінками, кнопкою SOS, капсулою часу та іграми. Для Android.">
 <link rel="canonical" href="https://wuzzo.de/uk/">
 <link rel="alternate" hreflang="de" href="https://wuzzo.de/">
 <link rel="alternate" hreflang="uk" href="https://wuzzo.de/uk/">
@@ -17,6 +17,17 @@
 <link rel="alternate" hreflang="it" href="https://wuzzo.de/it/">
 <link rel="alternate" hreflang="pt" href="https://wuzzo.de/pt/">
 <link rel="alternate" hreflang="x-default" href="https://wuzzo.de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wuzzo">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://wuzzo.de/uk/">
+<meta property="og:title" content="Wuzzo – месенджер із перекладачем для родини (Android)">
+<meta property="og:description" content="Кожен пише своєю мовою, а Wuzzo одразу перекладає. Зашифрований сімейний месенджер із дзвінками, кнопкою SOS, капсулою часу та іграми. Для Android.">
+<meta property="og:image" content="https://wuzzo.de/video/og/uk.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wuzzo", "operatingSystem": "Android", "applicationCategory": "CommunicationApplication", "url": "https://wuzzo.de/uk/", "image": "https://wuzzo.de/icon.png", "description": "Кожен пише своєю мовою, а Wuzzo одразу перекладає. Зашифрований сімейний месенджер із дзвінками, кнопкою SOS, капсулою часу та іграми. Для Android.", "inLanguage": "uk", "installUrl": "https://play.google.com/store/apps/details?id=de.wuzzo.wuzzo"}</script>
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 <script>
@@ -25,6 +36,7 @@
   var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="uk", page="", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
+  if(/bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){ return; }
   if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
@@ -55,6 +67,16 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 .wzfaq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
 .wzfaq summary{cursor:pointer;font-weight:700;padding:12px 0}
 .wzfaq p{margin:0 0 12px;color:#d3dcf5}
+</style>
+<style id="wz-videos-css">
+.vids h2{font-size:22px;margin:26px 0 4px}
+.vids .sub{color:var(--muted);margin:0 0 12px}
+.vids .vg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.vids .vg{grid-template-columns:repeat(2,1fr)}}
+.vids figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vids video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.vids figcaption{padding:10px 12px 12px;font-size:14px;line-height:1.35;color:var(--muted)}
+.vids figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -87,6 +109,9 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
   
   
   
+  <!-- wz-videos -->
+  <section class="vids"><h2>Wuzzo за 30 секунд</h2><p class="sub">Маленькі історії про бабусю та її онука. Торкнись і дивись. Відео німецькою.</p><div class="vg"><figure><video controls preload="none" playsinline poster="/video/familie.jpg" src="/video/familie.mp4" aria-label="Одна родина, дві мови"></video><figcaption><b>Одна родина, дві мови</b>Переклад і SOS</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/zeitkapsel.jpg" src="/video/zeitkapsel.mp4" aria-label="Капсула часу"></video><figcaption><b>Капсула часу</b>Повідомлення, що відкриються пізніше</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/anklopfen.jpg" src="/video/anklopfen.mp4" aria-label="Стук-стук"></video><figcaption><b>Стук-стук</b>Спершу постукай, потім дзвони</figcaption></figure><figure><video controls preload="none" playsinline poster="/video/schach.jpg" src="/video/schach.mp4" aria-label="Шахи проти бабусі"></video><figcaption><b>Шахи проти бабусі</b>Грайте просто в чаті</figcaption></figure></div></section>
+  <!-- /wz-videos -->
   <!-- wz-pakete -->
   <section class="pk"><h2>Пакети й ціни</h2><p class="sub">Тексти, стікери, переклад на телефоні та SOS – завжди включено.</p><div class="cards"><a class="c" href="https://wuzzo.de/app/"><h3>🎟️ Start-Pass</h3><div class="pr"><b data-p="wuzzo_startpass"></b> на рік</div><ul><li>Необмежено писати, стікери, переклад</li><li>Приймати дзвінки й долучатися до групових</li><li>50 МБ фото й голосових на місяць</li><li>🆘 SOS для родини</li></ul><span class="buy">▶️ Отримати в застосунку</span></a><a class="c" href="https://wuzzo.de/app/"><h3>🎫 Mini-Pass</h3><div class="pr"><span class="pr-two"><b data-p="wuzzo_start"></b> у 1-й рік, далі <b data-p="wuzzo_jahr"></b> на рік</span><span class="pr-one" hidden><b data-p="wuzzo_jahr"></b> на рік</span></div><ul><li>Чати, фото, відео й голосові</li><li>Голосові та групові дзвінки</li><li>Участь у відеодзвінках</li><li>🤖 ШІ-помічник: 20 запитань на місяць</li></ul><span class="buy">▶️ Отримати в застосунку</span></a><a class="c top" href="https://wuzzo.de/app/"><h3>⭐ Premium</h3><div class="pr"><b data-p="wuzzo_premium_6m"></b> на 6 місяців · річний пропуск включено</div><ul><li>🎥 Починати відеодзвінки – у групах до 8 осіб</li><li>🖥️ Показ екрана</li><li>✨ Професійний переклад зі ШІ</li><li>Більше місця для фото й відео</li></ul><span class="buy">▶️ Отримати в застосунку</span></a><a class="c" href="https://wuzzo.de/app/"><h3>👑 VIP-сім&#x27;я</h3><div class="pr"><b data-p="wuzzo_vip_6m"></b> на 6 місяців · до 5 осіб</div><ul><li>Усе з Premium для всієї родини</li><li>🎥 Групові відеодзвінки до 12 осіб</li><li>Найбільше місця й хвилин відео</li></ul><span class="buy">▶️ Отримати в застосунку</span></a></div><p class="pay">Оплата безпечно через Google Play. Ціни з ПДВ.</p></section>
   <section class="wzfaq"><h2>Часті запитання</h2><details><summary>Чи захищені мої повідомлення?</summary><p>Так. Чати на двох мають наскрізне шифрування – прочитати їх можете лише ви двоє.</p></details><details><summary>Як працює переклад?</summary><p>Повідомлення перекладаються прямо на телефоні – безкоштовно, без обмежень і навіть без інтернету.</p></details><details><summary>Як оплатити?</summary><p>Безпечно через Google Play – так, як налаштовано у вашому Google. Wuzzo ніколи не бачить ваших платіжних даних.</p></details><details><summary>Чи є Wuzzo для iPhone або ПК?</summary><p>Зараз Wuzzo доступний для Android-смартфонів; версії для iPhone поки немає. На ПК Wuzzo вже працює на wuzzo.de/pc.</p></details></section>
