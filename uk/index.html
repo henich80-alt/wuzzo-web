@@ -93,6 +93,7 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
       <p>Месенджер для тебе й твоєї родини – зашифрований, з перекладачем, голосовими й відеодзвінками.</p>
       <a class="btn" href="https://wuzzo.de/app/">▶️ Завантажити Wuzzo з Google Play</a>
       <div class="note" id="wz-start-note" data-after="🚀 Тепер для всіх у Google Play">🚀 Тепер для всіх у Google Play</div>
+      <div id="wz-aktion" hidden style="margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid rgba(53,240,208,.6);background:linear-gradient(90deg,rgba(53,240,208,.16),rgba(138,92,255,.14));max-width:440px"><b data-t="🎁 Перші {g} отримують 🎟️ Старт-пропуск безкоштовно на {m} місяці" style="display:block;font-size:16px"></b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.12);margin:10px 0 6px;overflow:hidden"><i id="wz-aktion-bar" style="display:block;height:100%;width:0;background:#35f0d0;border-radius:6px"></i></div><b data-t="Залишилося {f} з {g} місць" style="color:#35f0d0"></b><small data-t="Просто встанови застосунок і зареєструйся – пропуск увімкнеться автоматично. Без підписки." style="display:block;opacity:.8;margin-top:4px"></small></div>
     </div>
     <div class="qr"><img src="../qr-installieren.png" alt="QR-код: встановити Wuzzo"><small>Скануй камерою телефону</small></div>
   </section>
@@ -159,6 +160,15 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
   try { fetch("https://hbusxiioorpsskzvjxza.supabase.co/rest/v1/rpc/app_prices", { method:"POST",
     headers:{ "apikey":"sb_publishable_ZUZ5BuGvwXJWtzaN9OrASQ_mzcCslb1", "Content-Type":"application/json" }, body:"{}" })
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(p){ if (p) show(p); }).catch(function(){}); } catch(e){}
+
+  // 🎁 Willkommens-Aktion: Zähler „Noch X von 100 Plätzen frei“ (live vom Wuzzo-Server)
+  try { fetch("https://hbusxiioorpsskzvjxza.supabase.co/rest/v1/rpc/aktion_info", { method:"POST",
+    headers:{ "apikey":"sb_publishable_ZUZ5BuGvwXJWtzaN9OrASQ_mzcCslb1", "Content-Type":"application/json" }, body:"{}" })
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(a){
+      var box = document.getElementById("wz-aktion"); if (!box || !a || !a.aktiv) return;
+      box.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = el.dataset.t.replace("{g}", a.gesamt).replace("{m}", a.monate).replace("{f}", a.frei).replace("{g}", a.gesamt); });
+      document.getElementById("wz-aktion-bar").style.width = Math.round((a.vergeben || 0) / (a.gesamt || 100) * 100) + "%";
+      box.hidden = false; }).catch(function(){}); } catch(e){}
   // 🚀 Start-Datum: ab 17.12.2026 automatisch „Jetzt für alle“
   var n = document.getElementById("wz-start-note");
   if (n && new Date() >= new Date("2026-12-17T00:00:00+01:00")) n.textContent = n.dataset.after;
