@@ -1959,14 +1959,22 @@ function renderNewUsers(main){
   const items = d.items || [];
   if (!items.length){ main.append($("div","empty","Seit der Eröffnung hat sich noch niemand Neues angemeldet. Sobald jemand kommt, steht er hier – und du bekommst eine Nachricht.")); return; }
   const list = $("div","ulist");
-  const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Bezahlt?"), $("span","c3","Angemeldet"), $("span","c4","Aktivität"), $("span")); list.append(head);
+  const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Gekauftes Paket"), $("span","c3","Angemeldet"), $("span","c4","Aktivität"), $("span")); list.append(head);
   const ST = { bezahlt:["ok","✅ bezahlt"], frei:["free","🏅 kostenlos"], wartet:["inv","⏳ wartet auf Zahlung"] };
   items.forEach(u => {
     const r = $("button","urow"); const nm = $("span","nm");
     const land = u.phone ? "" : u.country ? (/^\d+$/.test(u.country) ? " · +" + u.country : " · " + String(u.country).toUpperCase()) : "";
     nm.append($("b",null,(SPRACHE[u.language] ? SPRACHE[u.language] + " " : "") + u.name + (u.banned ? " 🚫" : "")),
               $("small",null,(u.phone ? "+" + String(u.phone).replace(/^\+/,"") : u.email || "") + land + (u.invited_by ? " · eingeladen von " + u.invited_by : "")));
-    const st = ST[u.status] || ST.wartet; const pl = $("span"); pl.append($("span","pill " + st[0], st[1]));
+    const st = ST[u.status] || ST.wartet; const pl = $("span");
+    // 🛒 ab 28.12.2026: welches Paket gekauft wurde (letzter Kauf aus Google Play)
+    const PK = { free:"🏅 Für immer kostenlos", vip:"👑 VIP-Familie", premium:"⭐ Premium", mini:"🎫 Mini-Pass", startpass:"🎟️ Start-Pass" };
+    const KN = { wuzzo_startpass:"🎟️ Start-Pass", wuzzo_start:"🎫 Mini-Pass", wuzzo_jahr:"🔄 Verlängerung", wuzzo_premium_6m:"⭐ Premium 6 Monate", wuzzo_vip_6m:"👑 VIP-Familie 6 Monate" };
+    const k = u.kauf;
+    if (k) pl.append($("span","pill " + (k.storniert ? "inv" : "ok"), (k.storniert ? "↩️ storniert: " : "✅ ") + (KN[k.product] || k.product) + " · " + euro(k.cents || 0)));
+    else if (u.paket) pl.append($("span","pill " + (u.paket === "free" ? "free" : "ok"), PK[u.paket] || u.paket));
+    else pl.append($("span","pill " + st[0], st[1]));
+    if (k && k.am) pl.title = "Gekauft am " + new Date(k.am).toLocaleString("de-DE") + (u.kaeufe > 1 ? " · insgesamt " + u.kaeufe + " Käufe" : "");
     const c3 = $("span","c3", new Date(u.seit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + " Uhr");
     const c4 = $("span","c4", nf(u.msgs || 0) + " Nachrichten" + (u.last_seen ? " · " + ago(u.last_seen) : ""));
     r.append(nm, pl, c3, c4, $("span","ch","›"));
