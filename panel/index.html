@@ -1925,9 +1925,19 @@ function renderNewUsers(main){
   const d = S.newUsers;
   if (!d){ main.append($("p","note","Noch nicht eingerichtet – plus98-neue-nutzer.sql in Supabase ausführen.")); return; }
   const g = grid(main);
-  [["🆕","Heute", d.today], ["📅","Letzte 7 Tage", d.week], ["🚀","Seit Eröffnung", d.total], ["💶","Davon bezahlt", d.paid]].forEach(([i,t,n]) => {
-    const c = $("div","card"); c.append($("small",null,i + " " + t), $("b",null,nf(n || 0))); c.querySelector("b").style.cssText = "display:block;font-size:30px;margin-top:4px"; g.append(c);
+  const ai = d.aktion_info || null;
+  [["🆕","Heute", d.today], ["📅","Letzte 7 Tage", d.week], ["🚀","Seit Eröffnung", d.total], ["💶","Davon bezahlt", d.paid]].concat(ai ? [["🎁","Gratis-Plätze vergeben", (ai.vergeben || 0) + " / " + (ai.gesamt || 100)]] : []).forEach(([i,t,n]) => {
+    const c = $("div","card"); c.append($("small",null,i + " " + t), $("b",null,typeof n === "string" ? n : nf(n || 0))); c.querySelector("b").style.cssText = "display:block;font-size:30px;margin-top:4px"; g.append(c);
   });
+  // 🎁 ab 28.12.2026: Willkommens-Aktion „die ersten 100 – Start-Pass 3 Monate gratis“ (läuft automatisch)
+  if (ai){
+    const ac = $("div","card wide"); ac.style.margin = "12px 0";
+    ac.append($("b",null, ai.aktiv ? "🎁 Aktion läuft: noch " + ai.frei + " von " + ai.gesamt + " Gratis-Plätzen frei" : "🎁 Aktion beendet – alle " + ai.gesamt + " Gratis-Plätze sind vergeben"),
+      $("p","note","Die ersten " + ai.gesamt + " neuen Nutzer bekommen automatisch den 🎟️ Start-Pass " + ai.monate + " Monate gratis (sonst 4,99 €). Alle anderen Pakete kosten normal. Der Zähler steht für alle sichtbar auf wuzzo.de und auf der Anmelde-Seite der App. Der Wuzzo Bot begrüßt jeden und erinnert 7 Tage und 1 Tag vor Ablauf. Aktions-Nutzer zählen nicht als „bezahlt“."));
+    const bar = $("div"); bar.style.cssText = "height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px";
+    const fill = $("i"); fill.style.cssText = "display:block;height:100%;background:var(--volt);width:" + Math.round((ai.vergeben || 0) / (ai.gesamt || 100) * 100) + "%"; bar.append(fill); ac.append(bar);
+    main.append(ac);
+  }
   const info = $("div","card wide"); info.style.margin = "12px 0";
   const top = $("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap";
   const bell = $("button","btn", d.notify ? "🔔 Meldung an mich: AN" : "🔕 Meldung an mich: AUS");
@@ -1960,7 +1970,7 @@ function renderNewUsers(main){
   if (!items.length){ main.append($("div","empty","Seit der Eröffnung hat sich noch niemand Neues angemeldet. Sobald jemand kommt, steht er hier – und du bekommst eine Nachricht.")); return; }
   const list = $("div","ulist");
   const head = $("div","urow head"); head.append($("span",null,"Name"), $("span",null,"Gekauftes Paket"), $("span","c3","Angemeldet"), $("span","c4","Aktivität"), $("span")); list.append(head);
-  const ST = { bezahlt:["ok","✅ bezahlt"], frei:["free","🏅 kostenlos"], wartet:["inv","⏳ wartet auf Zahlung"] };
+  const ST = { bezahlt:["ok","✅ bezahlt"], frei:["free","🏅 kostenlos"], aktion:["free","🎁 Aktion"], wartet:["inv","⏳ wartet auf Zahlung"] };
   items.forEach(u => {
     const r = $("button","urow"); const nm = $("span","nm");
     const land = u.phone ? "" : u.country ? (/^\d+$/.test(u.country) ? " · +" + u.country : " · " + String(u.country).toUpperCase()) : "";
@@ -1972,6 +1982,7 @@ function renderNewUsers(main){
     const KN = { wuzzo_startpass:"🎟️ Start-Pass", wuzzo_start:"🎫 Mini-Pass", wuzzo_jahr:"🔄 Verlängerung", wuzzo_premium_6m:"⭐ Premium 6 Monate", wuzzo_vip_6m:"👑 VIP-Familie 6 Monate" };
     const k = u.kauf;
     if (k) pl.append($("span","pill " + (k.storniert ? "inv" : "ok"), (k.storniert ? "↩️ storniert: " : "✅ ") + (KN[k.product] || k.product) + " · " + euro(k.cents || 0)));
+    else if (u.aktion_bis) pl.append($("span","pill free", "🎁 Aktion Platz " + (u.aktion_platz || "?") + " · Start-Pass gratis bis " + fmtDate(u.aktion_bis)));
     else if (u.paket) pl.append($("span","pill " + (u.paket === "free" ? "free" : "ok"), PK[u.paket] || u.paket));
     else pl.append($("span","pill " + st[0], st[1]));
     if (k && k.am) pl.title = "Gekauft am " + new Date(k.am).toLocaleString("de-DE") + (u.kaeufe > 1 ? " · insgesamt " + u.kaeufe + " Käufe" : "");
