@@ -3690,6 +3690,7 @@ function renderSystem(main){
     { id:"ops", t:"🚦 Betrieb", need:"programmierer" },
     { id:"neu49", t:"📍🎨 Standort & Sticker", need:"admin" },
     { id:"broadcast", t:"📢 Nachricht an alle", need:"admin" },
+    { id:"neu107", t:"✂️🤖🔐 Ausschneiden · Begleiter · Konten", need:"admin" },
   ]);
   const g = grid(main);
   if (sub === "today") legacyCards(g, ["sysday","usage"]);
@@ -3698,9 +3699,111 @@ function renderSystem(main){
   else if (sub === "family") legacyCards(g, ["sos","care"]);
   else if (sub === "ops") renderOperation(g);
   else if (sub === "neu49") renderFeatures49(g);
+  else if (sub === "neu107") renderNeu107(g);
   else { const c = broadcastCard(); c.style.marginTop = "0"; g.append(c); }
 }
 
+
+
+/* ---------- ✂️ Profi-Ausschneiden · 🤖 Begleiter · 🔐 Meine Konten (plus106/plus107, 30.12.2026) ---------- */
+const KONTEN_START = [
+  { name:"Modal", anmeldung:"mit GitHub (henich80-alt)", zweck:"✂️ Ausschneide-Server (Profi-Ausschneiden)", kosten:"0 € – 1 $ Gratis-Guthaben im Monat, KEINE Karte hinterlegt", link:"https://modal.com/apps/henich80-alt/main/deployed/wuzzo-freistellen" },
+  { name:"GitHub", anmeldung:"henich80-alt", zweck:"Code von App und Webseite, Bauen in der Cloud", kosten:"0 €", link:"https://github.com/henich80-alt" },
+  { name:"Supabase", anmeldung:"", zweck:"Datenbank, Anmeldung, Server-Funktionen", kosten:"siehe Supabase-Rechnung", link:"https://supabase.com/dashboard/project/hbusxiioorpsskzvjxza" },
+  { name:"Oracle Cloud", anmeldung:"", zweck:"Gratis-Server (Platz-Jäger wartet auf großen Server)", kosten:"0 € – Always Free, NIE auf „Pay As You Go“ umstellen", link:"https://cloud.oracle.com/" },
+  { name:"Google Play Console", anmeldung:"", zweck:"Wuzzo im Play Store", kosten:"einmalig bezahlt", link:"https://play.google.com/console/" },
+  { name:"Brevo", anmeldung:"", zweck:"Code-Mails und SMS", kosten:"Mails kostenlos (300/Tag), SMS mit Guthaben", link:"https://app.brevo.com/" },
+];
+function renderNeu107(g){
+  const line = (t, v) => { const r = $("div"); r.style.cssText = "display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)"; r.append($("span",null,t), $("b",null,v)); return r; };
+  const prog = darf("programmierer");
+  const c1 = $("div","card"), c2 = $("div","card"), c3 = $("div","card");
+  c1.append($("b",null,"✂️ Profi-Ausschneiden (Modal-Server)")); c1.append($("p","note","Lädt …"));
+  c2.append($("b",null,"🤖 Wuzzo-Begleiter")); c2.append($("p","note","Lädt …"));
+  c3.append($("b",null,"🔐 Wo ich angemeldet bin")); c3.append($("p","note","Lädt …"));
+  g.append(c1, c2, c3);
+  rpc("admin_cut_stats").then(d => {
+    if (!d || d.ampel === undefined) throw new Error("keine Daten");
+    [c1, c2].forEach(c => { const n = c.querySelector(".note"); if (n) n.remove(); });
+    const ampel = { gruen:"🟢 läuft", gelb:"🟡 läuft – Guthaben wird knapp", rot:"🔴 Bremse aktiv – bis Monatsende auf dem Handy", aus:"⚪ ausgeschaltet" }[d.ampel] || d.ampel;
+    const pct = d.monat_limit ? Math.round(d.monat / d.monat_limit * 100) : 0;
+    c1.append(line("Ampel", ampel),
+      line("Heute ausgeschnitten", nf(d.heute) + " Bilder · " + nf(d.nutzer_heute) + " Nutzer"),
+      line("Diesen Monat", nf(d.monat) + " von " + nf(d.monat_limit) + " (" + pct + " %)"),
+      $("p","note","Kosten: 0 €. Bei Modal ist keine Karte hinterlegt – es kann nichts abgebucht werden. " +
+        "Die Monatsbremse stoppt rechtzeitig vor dem Ende des Gratis-Guthabens (1 $). Danach schneidet die App bis Monatsende auf dem Handy aus, am 1. geht es von selbst weiter. " +
+        "Tageslimit: ⭐ Premium 30 · 👑 VIP 100 Bilder."));
+    if (prog){
+      const on = !!d.server;
+      const box = $("div"); box.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px";
+      const tb = $("button","btn" + (on ? " danger" : ""), on ? "Ausschneiden-Server ausschalten" : "Wieder einschalten");
+      tb.onclick = () => {
+        if (on){ if (!confirm("Profi-Ausschneiden ausschalten?\n\nDann schneiden alle wieder nur auf dem Handy aus.")) return;
+          act_(() => rpc("admin_set_setting", { p_key:"cut_server", p_value:"" })); }
+        else act_(() => rpc("admin_set_setting", { p_key:"cut_server", p_value:"henich80-alt--wuzzo-freistellen-freisteller-web.us-east.modal.run" }));
+      };
+      const inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.max = "1000"; inp.value = d.monat_limit;
+      inp.style.cssText = "width:90px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--abyss);color:var(--text)";
+      const sv = $("button","btn","Monatslimit speichern");
+      sv.onclick = () => { const n = Math.max(0, Math.min(1000, Math.round(Number(inp.value) || 0)));
+        if (n > 220 && !confirm("Über 220 Bilder im Monat kann das Gratis-Guthaben (1 $) knapp werden. Trotzdem speichern?")) return;
+        act_(() => rpc("admin_set_setting", { p_key:"cut_monat_limit", p_value:String(n) })); };
+      box.append(tb, $("span",null,"Bilder pro Monat:"), inp, sv);
+      c1.append(box);
+    }
+    const lk = $("a",null,"→ Verbrauch bei Modal ansehen"); lk.href = "https://modal.com/settings/henich80-alt/usage"; lk.target = "_blank"; lk.rel = "noopener";
+    lk.style.cssText = "display:block;margin-top:8px;color:var(--volt)"; c1.append(lk);
+    const bon = d.begleiter === "alle";
+    const bx = $("div"); bx.style.cssText = "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:10px;border-radius:10px;border:1px solid " + (bon ? "var(--good)" : "var(--line)");
+    bx.append($("b",null, bon ? "🟢 Begleiter ist für ALLE an" : "⚪ Begleiter nur für Entwickler"),
+      $("span","note","Wirkt ohne App-Update (ab Wuzzo 1.0.7). Einstellen ist kostenlos, Reden mit dem Begleiter zählt zu den KI-Anfragen des Pakets."));
+    if (prog){
+      const b2 = $("button","btn" + (bon ? " danger" : ""), bon ? "Nur für Entwickler" : "Für alle einschalten");
+      b2.onclick = () => { if (!confirm(bon ? "Begleiter wieder nur für Entwickler?" : "Begleiter für ALLE Nutzer einschalten?")) return;
+        act_(() => rpc("admin_set_setting", { p_key:"begleiter", p_value: bon ? "dev" : "alle" })); };
+      bx.append(b2);
+    }
+    c2.append(bx);
+  }).catch(() => { [c1, c2].forEach(c => { let n = c.querySelector(".note"); if (!n){ n = $("p","note",""); c.append(n); }
+      n.textContent = S.mode === "demo" ? "In der Demo ohne Zahlen – nach dem Anmelden siehst du hier die echten Werte." : "Noch nicht eingerichtet – plus106 und plus107 ausführen."; }); });
+  // 🔐 Konten: im Panel-Speicher (admin_kv „wz_konten“) – NIE Passwörter
+  const zeichne = (liste) => {
+    c3.innerHTML = ""; c3.append($("b",null,"🔐 Wo ich angemeldet bin"));
+    c3.append($("p","note","Nur Name, Anmeldung, Zweck und Kosten – hier kommen NIE Passwörter oder Codes hinein."));
+    liste.forEach((k, i) => {
+      const r = $("div"); r.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line)";
+      const t = $("div"); t.style.cssText = "display:flex;justify-content:space-between;gap:8px;align-items:center";
+      const a = $("a",null,"🔗 " + k.name); a.href = k.link || "#"; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "color:var(--volt);font-weight:700";
+      const del = $("button","btn danger","Entfernen"); del.style.cssText = "padding:2px 8px;font-size:12px";
+      del.onclick = async () => { if (!confirm(k.name + " aus der Liste entfernen?")) return; liste.splice(i, 1); await speichern(liste); };
+      t.append(a, del); r.append(t);
+      if (k.anmeldung) r.append($("div","note","👤 Anmeldung: " + k.anmeldung));
+      if (k.zweck) r.append($("div","note","🎯 " + k.zweck));
+      if (k.kosten) r.append($("div","note","💶 " + k.kosten));
+      c3.append(r);
+    });
+    const f = $("div"); f.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:10px";
+    const feld = (ph) => { const i = document.createElement("input"); i.placeholder = ph; i.style.cssText = IN_STYLE; f.append(i); return i; };
+    const n = feld("Name (z. B. Modal)"), an = feld("Anmeldung (z. B. mit GitHub)"), zw = feld("Wofür?"), ko = feld("Kosten"), li = feld("Link (https://…)");
+    const add = $("button","btn","➕ Hinzufügen");
+    add.onclick = async () => {
+      if (!n.value.trim()) { alert("Bitte einen Namen eintragen."); return; }
+      if (/passw|kennwort|pin|token|secret|schlüssel/i.test([an.value, zw.value, ko.value].join(" "))) { alert("Bitte keine Passwörter, PINs oder Schlüssel eintragen."); return; }
+      liste.push({ name:n.value.trim(), anmeldung:an.value.trim(), zweck:zw.value.trim(), kosten:ko.value.trim(), link:/^https:\/\//.test(li.value.trim()) ? li.value.trim() : "" });
+      await speichern(liste);
+    };
+    f.append(add); c3.append(f);
+  };
+  const speichern = async (liste) => {
+    try { await rpc("admin_kv_set", { p_key:"wz_konten", p_value: JSON.stringify(liste) }); zeichne(liste); }
+    catch(e){ alert("Speichern hat nicht geklappt:\n\n" + e.message); }
+  };
+  rpc("admin_kv_get").then(all => {
+    let liste = null;
+    try { if (all && all.wz_konten) liste = JSON.parse(all.wz_konten.v); } catch(e){}
+    zeichne(Array.isArray(liste) ? liste : KONTEN_START.map(x => ({ ...x })));
+  }).catch(() => zeichne(KONTEN_START.map(x => ({ ...x }))));
+}
 
 /* ---------- 📍🎨 Neu in 0.49: Standort finden, Sticker, Ereignisse, Listen (plus49-jetzt.sql) ---------- */
 function renderFeatures49(g){
