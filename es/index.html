@@ -16,6 +16,27 @@
 <link rel="alternate" hreflang="fr" href="https://wuzzo.de/fr/">
 <link rel="alternate" hreflang="it" href="https://wuzzo.de/it/">
 <link rel="alternate" hreflang="pt" href="https://wuzzo.de/pt/">
+<link rel="alternate" hreflang="ro" href="https://wuzzo.de/ro/">
+<link rel="alternate" hreflang="nl" href="https://wuzzo.de/nl/">
+<link rel="alternate" hreflang="cs" href="https://wuzzo.de/cs/">
+<link rel="alternate" hreflang="sk" href="https://wuzzo.de/sk/">
+<link rel="alternate" hreflang="hu" href="https://wuzzo.de/hu/">
+<link rel="alternate" hreflang="bg" href="https://wuzzo.de/bg/">
+<link rel="alternate" hreflang="sr" href="https://wuzzo.de/sr/">
+<link rel="alternate" hreflang="hr" href="https://wuzzo.de/hr/">
+<link rel="alternate" hreflang="el" href="https://wuzzo.de/el/">
+<link rel="alternate" hreflang="sv" href="https://wuzzo.de/sv/">
+<link rel="alternate" hreflang="da" href="https://wuzzo.de/da/">
+<link rel="alternate" hreflang="nb" href="https://wuzzo.de/nb/">
+<link rel="alternate" hreflang="fi" href="https://wuzzo.de/fi/">
+<link rel="alternate" hreflang="et" href="https://wuzzo.de/et/">
+<link rel="alternate" hreflang="lv" href="https://wuzzo.de/lv/">
+<link rel="alternate" hreflang="lt" href="https://wuzzo.de/lt/">
+<link rel="alternate" hreflang="kk" href="https://wuzzo.de/kk/">
+<link rel="alternate" hreflang="uz" href="https://wuzzo.de/uz/">
+<link rel="alternate" hreflang="az" href="https://wuzzo.de/az/">
+<link rel="alternate" hreflang="ka" href="https://wuzzo.de/ka/">
+<link rel="alternate" hreflang="hy" href="https://wuzzo.de/hy/">
 <link rel="alternate" hreflang="x-default" href="https://wuzzo.de/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wuzzo">
@@ -33,11 +54,11 @@
 <script>
 /* 🌍 Sprache: einmal gewählt = gemerkt. Sonst Handy-Sprache erkennen (nur auf den deutschen Seiten). */
 (function(){
-  var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="es", page="", s=null;
+  var L=['de',  'uk',  'ru',  'en',  'pl',  'tr',  'es',  'fr',  'it',  'pt',  'ro',  'nl',  'cs',  'sk',  'hu',  'bg',  'sr',  'hr',  'el',  'sv',  'da',  'nb',  'fi',  'et',  'lv',  'lt',  'kk',  'uz',  'az',  'ka',  'hy'], here="es", page="", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
   if(/bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){ return; }
-  if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
+  if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b==="no"||b==="nn"){b="nb";} if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
 function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} location.href=u; }
@@ -83,7 +104,7 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 <div class="wrap">
   <header class="top">
     <div class="brand"><a class="logo" href="./"><img class="brandlogo" src="/wuzzo-logo.png" alt="WUZZO"></a></div>
-    <nav class="nav"><a href="./" class="on">Inicio</a><a href="hilfe.html">Ayuda</a><select class="lang" aria-label="Idioma" onchange="var v=this.value.split('|');wzLang(v[0],v[1])"><option value="de|/">🇩🇪 Deutsch</option><option value="uk|/uk/">🇺🇦 Українська</option><option value="ru|/ru/">🇷🇺 Русский</option><option value="en|/en/">🇬🇧 English</option><option value="pl|/pl/">🇵🇱 Polski</option><option value="tr|/tr/">🇹🇷 Türkçe</option><option value="es|/es/" selected>🇪🇸 Español</option><option value="fr|/fr/">🇫🇷 Français</option><option value="it|/it/">🇮🇹 Italiano</option><option value="pt|/pt/">🇵🇹 Português</option></select></nav>
+    <nav class="nav"><a href="./" class="on">Inicio</a><a href="hilfe.html">Ayuda</a><select class="lang" aria-label="Idioma" onchange="var v=this.value.split('|');wzLang(v[0],v[1])"><option value="de|/">🇩🇪 Deutsch</option><option value="uk|/uk/">🇺🇦 Українська</option><option value="ru|/ru/">🇷🇺 Русский</option><option value="en|/en/">🇬🇧 English</option><option value="pl|/pl/">🇵🇱 Polski</option><option value="tr|/tr/">🇹🇷 Türkçe</option><option value="es|/es/" selected>🇪🇸 Español</option><option value="fr|/fr/">🇫🇷 Français</option><option value="it|/it/">🇮🇹 Italiano</option><option value="pt|/pt/">🇵🇹 Português</option><option value="ro|/ro/">🇷🇴 Română</option><option value="nl|/nl/">🇳🇱 Nederlands</option><option value="cs|/cs/">🇨🇿 Čeština</option><option value="sk|/sk/">🇸🇰 Slovenčina</option><option value="hu|/hu/">🇭🇺 Magyar</option><option value="bg|/bg/">🇧🇬 Български</option><option value="sr|/sr/">🇷🇸 Српски</option><option value="hr|/hr/">🇭🇷 Hrvatski</option><option value="el|/el/">🇬🇷 Ελληνικά</option><option value="sv|/sv/">🇸🇪 Svenska</option><option value="da|/da/">🇩🇰 Dansk</option><option value="nb|/nb/">🇳🇴 Norsk</option><option value="fi|/fi/">🇫🇮 Suomi</option><option value="et|/et/">🇪🇪 Eesti</option><option value="lv|/lv/">🇱🇻 Latviešu</option><option value="lt|/lt/">🇱🇹 Lietuvių</option><option value="kk|/kk/">🇰🇿 Қазақша</option><option value="uz|/uz/">🇺🇿 Oʻzbekcha</option><option value="az|/az/">🇦🇿 Azərbaycanca</option><option value="ka|/ka/">🇬🇪 ქართული</option><option value="hy|/hy/">🇦🇲 Հայերեն</option></select></nav>
   </header>
 
   <section class="hero2">

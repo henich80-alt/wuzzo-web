@@ -22,10 +22,10 @@
 <script>
 /* 🌍 Sprache: einmal gewählt = gemerkt. Sonst Handy-Sprache erkennen (nur auf den deutschen Seiten). */
 (function(){
-  var L=['de', 'uk', 'ru', 'en', 'pl', 'tr', 'es', 'fr', 'it', 'pt'], here="it", page="hilfe.html", s=null;
+  var L=['de',  'uk',  'ru',  'en',  'pl',  'tr',  'es',  'fr',  'it',  'pt',  'ro',  'nl',  'cs',  'sk',  'hu',  'bg',  'sr',  'hr',  'el',  'sv',  'da',  'nb',  'fi',  'et',  'lv',  'lt',  'kk',  'uz',  'az',  'ka',  'hy'], here="it", page="hilfe.html", s=null;
   try{ s=localStorage.getItem("wz_lang"); }catch(e){}
   if(here!=="de"){ return; }
-  if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
+  if(s===null){ var b=((navigator.languages&&navigator.languages[0])||navigator.language||"de").slice(0,2).toLowerCase(); if(b==="no"||b==="nn"){b="nb";} if(b!=="de"){ s=L.indexOf(b)>=0?b:"en"; } }
   if(s && s!=="de" && L.indexOf(s)>=0){ location.replace("/"+s+"/"+page+location.search+location.hash); }
 })();
 function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} location.href=u; }
@@ -35,7 +35,7 @@ function wzLang(c,u){ try{ localStorage.setItem("wz_lang",c); }catch(e){} locati
 <div class="wrap">
   <header class="top">
     <div class="brand"><a class="logo" href="./"><img class="brandlogo" src="/wuzzo-logo.png" alt="WUZZO"></a></div>
-    <nav class="nav"><a href="./">Home</a><a href="hilfe.html" class="on">Aiuto</a><select class="lang" aria-label="Lingua" onchange="var v=this.value.split('|');wzLang(v[0],v[1])"><option value="de|/hilfe.html">🇩🇪 Deutsch</option><option value="uk|/uk/hilfe.html">🇺🇦 Українська</option><option value="ru|/ru/hilfe.html">🇷🇺 Русский</option><option value="en|/en/hilfe.html">🇬🇧 English</option><option value="pl|/pl/hilfe.html">🇵🇱 Polski</option><option value="tr|/tr/hilfe.html">🇹🇷 Türkçe</option><option value="es|/es/hilfe.html">🇪🇸 Español</option><option value="fr|/fr/hilfe.html">🇫🇷 Français</option><option value="it|/it/hilfe.html" selected>🇮🇹 Italiano</option><option value="pt|/pt/hilfe.html">🇵🇹 Português</option></select></nav>
+    <nav class="nav"><a href="./">Home</a><a href="hilfe.html" class="on">Aiuto</a><select class="lang" aria-label="Lingua" onchange="var v=this.value.split('|');wzLang(v[0],v[1])"><option value="de|/hilfe.html">🇩🇪 Deutsch</option><option value="uk|/uk/hilfe.html">🇺🇦 Українська</option><option value="ru|/ru/hilfe.html">🇷🇺 Русский</option><option value="en|/en/hilfe.html">🇬🇧 English</option><option value="pl|/pl/hilfe.html">🇵🇱 Polski</option><option value="tr|/tr/hilfe.html">🇹🇷 Türkçe</option><option value="es|/es/hilfe.html">🇪🇸 Español</option><option value="fr|/fr/hilfe.html">🇫🇷 Français</option><option value="it|/it/hilfe.html" selected>🇮🇹 Italiano</option><option value="pt|/pt/hilfe.html">🇵🇹 Português</option><option value="ro|/ro/">🇷🇴 Română</option><option value="nl|/nl/">🇳🇱 Nederlands</option><option value="cs|/cs/">🇨🇿 Čeština</option><option value="sk|/sk/">🇸🇰 Slovenčina</option><option value="hu|/hu/">🇭🇺 Magyar</option><option value="bg|/bg/">🇧🇬 Български</option><option value="sr|/sr/">🇷🇸 Српски</option><option value="hr|/hr/">🇭🇷 Hrvatski</option><option value="el|/el/">🇬🇷 Ελληνικά</option><option value="sv|/sv/">🇸🇪 Svenska</option><option value="da|/da/">🇩🇰 Dansk</option><option value="nb|/nb/">🇳🇴 Norsk</option><option value="fi|/fi/">🇫🇮 Suomi</option><option value="et|/et/">🇪🇪 Eesti</option><option value="lv|/lv/">🇱🇻 Latviešu</option><option value="lt|/lt/">🇱🇹 Lietuvių</option><option value="kk|/kk/">🇰🇿 Қазақша</option><option value="uz|/uz/">🇺🇿 Oʻzbekcha</option><option value="az|/az/">🇦🇿 Azərbaycanca</option><option value="ka|/ka/">🇬🇪 ქართული</option><option value="hy|/hy/">🇦🇲 Հայերեն</option></select></nav>
   </header>
 
   <section class="faq">
