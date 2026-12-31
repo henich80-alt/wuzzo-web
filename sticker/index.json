@@ -2,6 +2,32 @@
  "v": 2,
  "packs": [
   {
+   "id": "wuzzo-neon",
+   "name": "💜 Wuzzo Neon",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "files": [
+    "01_super-daumen-hoch.gif",
+    "02_herz-umarmen.gif",
+    "03_yeah-jubel.gif",
+    "04_peace.gif",
+    "05_hallo-handy.gif",
+    "06_pryvit-ukraine.gif",
+    "07_nachdenklich.gif",
+    "08_w-umarmen.gif",
+    "09_cool.gif",
+    "10_hi.gif",
+    "11_bitte-traurig.gif",
+    "12_schlafen.gif",
+    "13_danke-geschenk.gif",
+    "14_musik.gif",
+    "15_lets-go-laptop.gif",
+    "16_wuzzo-winken.gif",
+    "17_daumen-hoch-gross.gif",
+    "18_winken-gross.gif"
+   ]
+  },
+  {
    "id": "smileys-plus",
    "name": "Smileys Plus",
    "by": "Wuzzo",
