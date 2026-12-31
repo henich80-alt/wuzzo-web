@@ -1,0 +1,22 @@
+{
+ "v": 2,
+ "packs": [
+  {
+   "id": "wuzzo-boss",
+   "name": "👑 W-BOSS (nur Entwickler)",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "files": [
+    "01_daumen-laptop.gif",
+    "02_idee-code.gif",
+    "03_cool-brille.gif",
+    "04_du-da.gif",
+    "05_kaffee.gif",
+    "06_jubel.gif",
+    "07_programmieren.gif",
+    "08_w-umarmen.gif",
+    "09_verliebt.gif"
+   ]
+  }
+ ]
+}

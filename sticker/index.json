@@ -83,6 +83,564 @@
    ]
   },
   {
+   "id": "wuzzo-gruesse-de",
+   "name": "💬 Wuzzo-Grüße · Deutsch",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "de",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-en",
+   "name": "💬 Wuzzo-Grüße · English",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "en",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-uk",
+   "name": "💬 Wuzzo-Grüße · Українська",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "uk",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-ru",
+   "name": "💬 Wuzzo-Grüße · Русский",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "ru",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-pl",
+   "name": "💬 Wuzzo-Grüße · Polski",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "pl",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-tr",
+   "name": "💬 Wuzzo-Grüße · Türkçe",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "tr",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-es",
+   "name": "💬 Wuzzo-Grüße · Español",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "es",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-fr",
+   "name": "💬 Wuzzo-Grüße · Français",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "fr",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-it",
+   "name": "💬 Wuzzo-Grüße · Italiano",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "it",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-pt",
+   "name": "💬 Wuzzo-Grüße · Português",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "pt",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-ro",
+   "name": "💬 Wuzzo-Grüße · Română",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "ro",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-nl",
+   "name": "💬 Wuzzo-Grüße · Nederlands",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "nl",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-cs",
+   "name": "💬 Wuzzo-Grüße · Čeština",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "cs",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-sk",
+   "name": "💬 Wuzzo-Grüße · Slovenčina",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "sk",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-hu",
+   "name": "💬 Wuzzo-Grüße · Magyar",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "hu",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-bg",
+   "name": "💬 Wuzzo-Grüße · Български",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "bg",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-sr",
+   "name": "💬 Wuzzo-Grüße · Српски",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "sr",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-hr",
+   "name": "💬 Wuzzo-Grüße · Hrvatski",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "hr",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-el",
+   "name": "💬 Wuzzo-Grüße · Ελληνικά",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "el",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-sv",
+   "name": "💬 Wuzzo-Grüße · Svenska",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "sv",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-da",
+   "name": "💬 Wuzzo-Grüße · Dansk",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "da",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-nb",
+   "name": "💬 Wuzzo-Grüße · Norsk",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "nb",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-fi",
+   "name": "💬 Wuzzo-Grüße · Suomi",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "fi",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-et",
+   "name": "💬 Wuzzo-Grüße · Eesti",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "et",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-lv",
+   "name": "💬 Wuzzo-Grüße · Latviešu",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "lv",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-lt",
+   "name": "💬 Wuzzo-Grüße · Lietuvių",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "lt",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-kk",
+   "name": "💬 Wuzzo-Grüße · Қазақша",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "kk",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-uz",
+   "name": "💬 Wuzzo-Grüße · Oʻzbekcha",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "uz",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-az",
+   "name": "💬 Wuzzo-Grüße · Azərbaycanca",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "az",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-ka",
+   "name": "💬 Wuzzo-Grüße · ქართული",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "ka",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
+   "id": "wuzzo-gruesse-hy",
+   "name": "💬 Wuzzo-Grüße · Հայերեն",
+   "by": "Wuzzo",
+   "kind": "gif",
+   "lang": "hy",
+   "files": [
+    "01_hallo.gif",
+    "02_super.gif",
+    "03_geschenk.gif",
+    "04_geburtstag.gif",
+    "05_weihnachten.gif",
+    "06_ostern.gif",
+    "07_gute-nacht.gif",
+    "08_gute-besserung.gif",
+    "09_lachen.gif"
+   ]
+  },
+  {
    "id": "smileys-plus",
    "name": "Smileys Plus",
    "by": "Wuzzo",
