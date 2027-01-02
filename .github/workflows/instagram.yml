@@ -1,0 +1,28 @@
+name: Instagram-Werbung
+on:
+  schedule:
+    - cron: "17 16 * * *"   # 17:17 Uhr Winterzeit, 18:17 Uhr Sommerzeit
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: "pruefen = nur testen, posten = faelligen Beitrag veroeffentlichen"
+        type: choice
+        options: [pruefen, posten]
+        default: pruefen
+permissions:
+  contents: read
+concurrency:
+  group: instagram
+jobs:
+  posten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Beitrag pruefen oder veroeffentlichen
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          MODUS: ${{ github.event_name == 'schedule' && 'posten' || inputs.modus }}
+        run: python3 .github/instagram/poster.py "$MODUS"
